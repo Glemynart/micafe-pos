@@ -4,7 +4,7 @@ export const scalar = 'scalar';
 export const tenantAssetReference = 'tenantAssetReference';
 export const fields = (names) => Object.fromEntries(names.split(/\s+/).filter(Boolean).map(name => [name, scalar]));
 export const recordOf = schema => ({ $record: schema });
-const privateUrlParameter = /^(token|access_token|id_token|sig|signature|auth|authorization|credential|googleaccessid|x-goog-(signature|credential|security-token)|x-amz-(signature|credential|security-token))$/i;
+const privateUrlParameter = /^(token|access_token|id_token|sig|signature|auth|authorization|credential|credentials|secret|client_secret|api_key|apikey|access_key|awsaccesskeyid|googleaccessid|x-goog-(signature|credential|security-token)|x-amz-(signature|credential|security-token))$/i;
 
 export function hasPrivateUrlCredentials(url) {
   return [...url.searchParams.keys()].some(name => privateUrlParameter.test(name));

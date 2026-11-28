@@ -515,6 +515,8 @@ test('canonical root is queried by document name and signed asset URLs do not le
     'https://cdn.example.test/image?sv=2025-01-01&se=2026-01-01&sp=r&sig=SYNTHETIC_SECRET',
     'https://cdn.example.test/image?X-Amz-Credential=synthetic&X-Amz-Signature=SYNTHETIC_SECRET',
     'https://cdn.example.test/image?Policy=synthetic&Signature=SYNTHETIC_SECRET&Key-Pair-Id=synthetic',
+    'https://cdn.example.test/image?api_key=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?client_secret=SYNTHETIC_SECRET',
   ]) {
     const source = fixture({ readPage: async ctx => ({ readTime: ctx.readTime, documents: ctx.path === 'productos' ? [{ id: 'a', data: { ...product, imagenUrl } }] : [], hasMore: false }) });
     await assert.rejects(exportTenant({ ...input, source }), /^Error: EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE$/);
@@ -526,6 +528,7 @@ test('schema projection rejects signed credential URLs in asset and scalar field
     'https://cdn.example.test/image?sig=SYNTHETIC_SECRET',
     'https://cdn.example.test/image?Signature=SYNTHETIC_SECRET',
     'https://cdn.example.test/image?X-Goog-Credential=synthetic&X-Goog-Signature=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?api_key=SYNTHETIC_SECRET',
   ]) {
     assert.throws(() => projectDocument({ value: url }, { value: tenantAssetReference }), /EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE/);
     assert.throws(() => projectDocument({ value: url }, { value: scalar }), /EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE/);

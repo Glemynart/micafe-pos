@@ -21,7 +21,8 @@ conservaba `?sig=SYNTHETIC_SECRET` antes de la corrección.
 - Se centralizó la detección de parámetros de credenciales para referencias de
   activos externos y campos escalares.
 - Se bloquearon `sig`, `signature`, `auth`, `authorization`, `credential`,
-  `id_token`, parámetros de token y nombres de firma/credencial Google y AWS.
+  `client_secret`, `api_key`, `access_key`, `id_token`, parámetros de token y
+  nombres de firma/credencial Google, AWS, CloudFront y Azure SAS.
 - Se agregaron casos sintéticos para SAS de Azure, URLs firmadas de AWS y
   CloudFront/Google, tanto en la exportación como en la proyección del esquema.
 - URLs externas sin parámetros reconocidos como credenciales siguen siendo
