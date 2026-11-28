@@ -25,6 +25,25 @@ supresión real o cambios IAM productivos.
   sintéticos; aislamiento, denegación y limpieza se verifican. Los screenshots
   están en `evidence/screenshots/2026-11-28-pr706-staging/`.
 
+### Revalidación de staging — bundle v0.10, 2026-11-28
+
+- El rollout de App Hosting sirvió el SHA `f2203854ecfc631bb5024798727640d8f7216b81`
+  en `micafe-pos-build-2026-11-28-007`, con 100 % del tráfico de staging.
+  Las cuatro páginas indican `BORRADOR` y los cuatro assets v0.10 coinciden con
+  los hashes del bundle.
+- El smoke visual autenticado de Backoffice pasó 2/2 con fixtures sintéticos,
+  incluyendo acceso autorizado, consulta y cierre, aislamiento y denegación por
+  facultad. Capturas revisadas: [caso abierto](evidence/screenshots/PR706-staging-reclamo-abierto-sintetico-2026-11-28.png)
+  y [caso resuelto](evidence/screenshots/PR706-staging-reclamo-resuelto-sintetico-2026-11-28.png).
+- Exportación/aprobación sintéticas en Emulator: 2/2; supresión sintética en
+  Emulator: 2/2; funciones legales en Emulator: 8/8. Las pruebas no ejecutaron
+  exportación/supresión reales ni verificaron vencimiento físico de backups.
+- Evidencia detallada de CI, rutas, hashes, comandos y límites:
+  [`ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md).
+- Producción no se modificó. Los documentos siguen `BORRADOR/PREPARACION`; las
+  rutas públicas productivas y los gates legales/operativos no quedan resueltos
+  por el rollout de staging.
+
 ### Producción
 
 - No se desplegaron App Hosting, Functions, Rules ni IAM en producción durante

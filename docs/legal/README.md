@@ -259,6 +259,8 @@ solo a staging en el rollout documentado en
 Las páginas públicas de staging, los cuatro hashes y el smoke visual autenticado
 de Backoffice (2/2) se verificaron después del rollout; no hubo despliegue ni
 cambios en producción.
+La matriz documento por documento de redacción, validación, aprobación,
+publicación y aceptación está en la [revisión v0.10](REVISION-V0.10-2026-11-28.md).
 
 ## Decisión técnica posterior — 2026-11-28
 

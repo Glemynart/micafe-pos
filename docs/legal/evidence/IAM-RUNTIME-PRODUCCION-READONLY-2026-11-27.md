@@ -177,3 +177,21 @@ Simulator y rollback. No hubo cambios IAM ni despliegues productivos.
 - [Identidad de Cloud Run functions](https://docs.cloud.google.com/functions/docs/concepts/iam)
 - [Configurar identidad de Functions](https://docs.cloud.google.com/functions/docs/securing/function-identity)
 - [Tipos de cuentas de servicio y agentes de servicio](https://docs.cloud.google.com/iam/docs/service-account-types)
+
+## Revalidación read-only — 2026-11-28T21:56Z
+
+Se repitieron `gcloud functions list --project=micafe-pos --regions=us-central1 --v2`
+y `gcloud projects get-iam-policy micafe-pos`; se redujo la salida a conteos y
+presencia del binding, sin hacer cambios:
+
+- 117 Functions listadas; 117 están `ACTIVE`.
+- Las 117 Functions `ACTIVE` usan la cuenta Compute predeterminada como runtime.
+- La política IAM directa del proyecto conserva `roles/editor` para esa cuenta.
+- No se cambió IAM, no se desplegaron Functions y no se simularon permisos.
+
+La documentación vigente de [IAM para Cloud Run functions](https://docs.cloud.google.com/functions/docs/concepts/iam)
+describe ese runtime predeterminado y recomienda sustituir `Editor` por roles
+menos permisivos después de evaluar el impacto. La lectura confirma que el gate
+productivo sigue abierto; el inventario por codebase, atribución de los otros
+principales `Editor` y Policy Simulator aún son necesarios antes de proponer una
+migración ejecutable.

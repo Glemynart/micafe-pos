@@ -27,6 +27,24 @@ corrección factual descrita. Esta revisión no constituye aprobación jurídica
 no activa aceptación, no publica textos definitivos y no autoriza cambios en
 producción.
 
+## Matriz de estado por documento
+
+| Documento | Redactado v0.10 | Validación técnica | Aprobación jurídica y factual | Staging | Producción | Aceptación contractual |
+|---|---|---|---|---|---|---|
+| Términos del servicio | Sí | Sí | Pendiente | Servido como borrador | No publicado | Deshabilitada |
+| Política de tratamiento | Sí | Sí | Pendiente | Servida como borrador | No publicada | Deshabilitada |
+| Aviso de autorización | Sí | Sí | Pendiente | Servido como borrador | No publicado | Deshabilitada |
+| Anexo de tratamiento | Sí | Sí | Pendiente | Servido como borrador | No publicado | Deshabilitada |
+
+La validación técnica de v0.10 corresponde al SHA del bundle desplegado
+`f2203854ecfc631bb5024798727640d8f7216b81`: pruebas del bundle, CI y smoke
+autenticado sintético en staging. Los commits posteriores de evidencia no
+modifican esos assets ni el runtime; el CI obligatorio del HEAD más reciente del
+PR debe completarse por separado antes del dictamen técnico. En el código, la
+aceptación requiere que el bundle sea `EXIGIBLE` y que cada documento contractual
+requerido esté `PUBLICADO`; por ello el estado `PREPARACION` mantiene la
+aceptación cerrada.
+
 ## SHA-256 UTF-8/LF
 
 | Documento | SHA-256 |
