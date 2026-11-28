@@ -26,6 +26,13 @@
 | `aviso-autorizacion.md` | Sí | `cba900e3411ddbf93abbced925284bffb38e7ac48d8a53187e4857a6ae57a5e5` |
 | `anexo-tratamiento.md` | Sí | `bce1963d3009e8ae35df2f665aec92ec81b4578ba0c5a622d2aafcb0bd423502` |
 
+## Smoke visual autenticado de Backoffice
+
+- Comando: `npm run e2e:privacy:staging`; resultado **2/2 PASS** en Chromium, 38,2 s.
+- El recorrido creó operadores, tenants, clientes y un reclamo sintéticos; verificó acceso autorizado, registro y consulta del caso, constancia de respuesta, cierre, aislamiento entre tenants y denegación para un operador sin la facultad. La prueba eliminó los fixtures y verificó que no quedaran usuarios ni documentos de prueba.
+- Capturas revisadas y guardadas sin datos reales: [caso abierto](screenshots/PR706-staging-reclamo-abierto-sintetico-2026-11-28.png) y [caso resuelto](screenshots/PR706-staging-reclamo-resuelto-sintetico-2026-11-28.png).
+- La prueba no cubre recepción de un reclamo de un cliente real ni la entrega de una respuesta por un canal externo.
+
 ## Comprobación de producción
 
 - En `https://pos.dusema.com`, `/terminos` responde HTTP 200 y todavía contiene la referencia histórica a Café Atrato; `/privacidad`, `/aviso-autorizacion` y `/anexo-tratamiento` responden HTTP 404.

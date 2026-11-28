@@ -256,8 +256,9 @@ bundle continúan `BORRADOR/PREPARACION`; esta actualización no es aprobación
 jurídica, publicación ni autorización de aceptación real. v0.10 fue desplegada
 solo a staging en el rollout documentado en
 [`ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md).
-Las páginas públicas de staging y los cuatro hashes se verificaron después del
-rollout; no hubo despliegue ni cambios en producción.
+Las páginas públicas de staging, los cuatro hashes y el smoke visual autenticado
+de Backoffice (2/2) se verificaron después del rollout; no hubo despliegue ni
+cambios en producción.
 
 ## Decisión técnica posterior — 2026-11-28
 
