@@ -1,7 +1,7 @@
 # Revisión de credenciales en URLs exportadas — PR #706 — 2026-11-28
 
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**Rama:** `codex/e2-2-legal-acceptance`  
+**Goal:** `G-SAAS-02 → M2 → E2.2`
+**Rama:** `codex/e2-2-legal-acceptance`
 **Estado:** corrección local validada; pendiente CI del nuevo HEAD.
 
 ## Hallazgo
