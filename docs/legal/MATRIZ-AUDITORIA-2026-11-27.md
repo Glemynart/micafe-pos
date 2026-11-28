@@ -648,3 +648,25 @@ jurídica, IAM productivo, Storage y release permanecían pendientes.
 - ADR-SAAS-111 sigue propuesto; la alternativa de revocar una identidad
   presuntamente desconocida no aplica a esta cuenta de servicio. La corrección
   no cierra los otros gates de producción ni modifica el dictamen de #706.
+
+## Reconciliación de clasificación RNBD del prestador — 2026-11-28
+
+- El RUT entregado por el prestador identifica el tipo de contribuyente como
+  persona natural. La orientación oficial publicada por la SIC describe como
+  obligados al RNBD a las sociedades y entidades sin ánimo de lucro que superan
+  el umbral de activos aplicable, y a las personas jurídicas públicas; no incluye
+  a una persona natural por ese solo carácter. Por tanto, queda resuelta la
+  clasificación del prestador para este supuesto: no se le atribuye obligación
+  de inscribirse en el RNBD únicamente por operar Dusema como persona natural.
+- Esto no exime al prestador de las demás obligaciones de la Ley 1581 ni
+  determina la obligación de cada negocio cliente, que debe analizarse según su
+  naturaleza, activos y papel en cada tratamiento.
+- La conclusión corrige el pendiente de clasificación citado en el ejercicio
+  documental del 2026-11-25. Ese ejercicio sigue siendo de escritorio: no se
+  verificó acceso a un canal de reporte ni se presentó un incidente o reporte
+  real. La designación operativa del contacto y el procedimiento de respuesta
+  deben conservarse, y cada incidente requiere determinar primero el sujeto,
+  rol, obligación y canal aplicable.
+- Fuente oficial: [SIC — personas obligadas a registrar bases de datos en el
+  RNBD](https://sedeelectronica.sic.gov.co/index.php/publicaciones/boletin-juridico/concepto/cuales-personas-estan-obligadas-realizar-el-registro-de-bases-de-datos-personales-en-el-rnbd),
+  contrastada con el [Decreto 90 de 2018](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85039).
