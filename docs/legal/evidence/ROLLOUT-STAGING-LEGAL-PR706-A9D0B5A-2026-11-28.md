@@ -1,9 +1,9 @@
 # Verificación de borradores legales v0.9 en staging — 2026-11-28
 
-**Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`  
-**PR:** [#706](https://github.com/Glemynart/micafe-pos/pull/706)  
-**Entorno:** Firebase App Hosting `micafe-pos-staging`, `us-central1`  
-**Resultado:** verificación técnica; los documentos siguen en borrador y no se publicaron ni habilitaron para aceptación en producción.
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`
+- **PR:** [#706](https://github.com/Glemynart/micafe-pos/pull/706)
+- **Entorno:** Firebase App Hosting `micafe-pos-staging`, `us-central1`
+- **Resultado:** verificación técnica; los documentos siguen en borrador y no se publicaron ni habilitaron para aceptación en producción.
 
 ## CI, build y tráfico
 
