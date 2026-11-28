@@ -19,10 +19,11 @@ de proveedores y de mecanismos todavía no implementados.
 
 La [comprobación de proveedores](PROVEEDORES-EVIDENCIA-2026-11.md) confirmó Vercel
 Hobby y sus límites. PR #704 retiró Analytics y deshabilitó nuevos despliegues Git
-automáticos; después se retiraron 106 previews y el alias público Café Atrato.
-Quedan cuatro deployments directos de producción restringidos por SSO; no se
-cambió el plan ni se borraron esos deployments. La aptitud contractual del uso
-residual sigue sin resolverse. La exportación se diseña en
+automáticos. El inventario encontró 106 previews y cuatro deployments de
+producción; las previews no se eliminaron. Se retiró el alias público Café Atrato,
+que luego respondió 404. Las cuatro URLs directas de producción consultadas
+redirigieron a SSO; no se cambió el plan ni se borraron esos deployments. La
+aptitud contractual del uso residual sigue sin resolverse. La exportación se diseña en
 [ADR-SAAS-100 aceptado para implementación controlada](../../ADR-SAAS-100-exportacion-salida-tenant.md).
 Ninguno de esos resultados acredita firma de contratos o entrega de datos reales.
 

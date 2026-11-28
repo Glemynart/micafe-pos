@@ -51,6 +51,25 @@ deployment, dominio o proyecto.
   igual. La configuración de retención reporta vencimiento de deployments API
   a 30 días y conservar 10; no equivale a una medición de borrado efectivo.
 
+### Inspección estática del repositorio ligado a `saa-s-web` — 2026-11-28
+
+Se revisó en modo solo lectura el repositorio público `Glemynart/SaaS`, commit
+`686a4f60ff52ae0a7a8e446a693107c396ebb65b`. El
+[`package.json` de `apps/web`](https://github.com/Glemynart/SaaS/blob/686a4f60ff52ae0a7a8e446a693107c396ebb65b/apps/web/package.json)
+declara Next.js 15.5.29 y React 19.1; sus
+[`layout.tsx`](https://github.com/Glemynart/SaaS/blob/686a4f60ff52ae0a7a8e446a693107c396ebb65b/apps/web/src/app/layout.tsx)
+identifica “Dusema Gestión” y gestión laboral para operadores educativos. El
+[`server-api.ts`](https://github.com/Glemynart/SaaS/blob/686a4f60ff52ae0a7a8e446a693107c396ebb65b/apps/web/src/lib/server-api.ts)
+obtiene la URL del backend de `API_URL` o `NEXT_PUBLIC_API_URL`; el
+[`schema.prisma`](https://github.com/Glemynart/SaaS/blob/686a4f60ff52ae0a7a8e446a693107c396ebb65b/apps/api/prisma/schema.prisma)
+usa PostgreSQL. El barrido estático de `apps/web` y `apps/api` no encontró
+referencias a Firebase, `micafe-pos`, `pos.dusema.com` ni `cloudfunctions.net`,
+y el paquete web no declara una dependencia directa de Firebase.
+
+Esto apoya que el producto tiene una pila separada, pero no prueba el destino
+del API configurado en runtime, el flujo efectivo de datos ni su relación
+comercial con el POS. No se consultaron secretos ni valores de configuración.
+
 ## Evaluación y límite operativo
 
 Queda un bloqueo de aptitud comercial para el uso observado de Vercel: el

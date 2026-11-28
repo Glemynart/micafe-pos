@@ -166,10 +166,12 @@ La revisión técnica identificó Google/Firebase/GCP para infraestructura,
 autenticación, archivos y notificaciones; Vercel para builds/previews históricos
 y para un proyecto separado de staging asociado a Dusema; y el correo Gmail de
 contacto declarado. PR #704 retiró Analytics y deshabilitó nuevos despliegues
-Git automáticos del proyecto histórico `cafeatrato`. En la revisión del
-2026-11-26 se retiraron 106 previews y su alias público histórico; cuatro
-deployments marcados `Production` permanecen en Vercel y redirigen a SSO.
-Producción POS sirve desde Firebase App Hosting.
+Git automáticos del proyecto histórico `cafeatrato`. El inventario autenticado
+del 2026-11-25 encontró 106 previews y cuatro deployments de producción; las
+previews no se eliminaron. Se retiró el alias público histórico
+`cafeatrato.vercel.app`, que el 2026-11-28 respondió 404; las cuatro URLs
+directas de producción consultadas redirigieron a SSO. Producción POS sirve
+desde Firebase App Hosting. Véase la [evidencia detallada de Vercel](evidence/VERCEL-PROYECTOS-DUSEMA-READONLY-2026-11-28.md).
 
 La revalidación del 2026-11-28 encontró además un proyecto Vercel de staging
 separado, cuya portada identifica una aplicación de gestión laboral distinta
