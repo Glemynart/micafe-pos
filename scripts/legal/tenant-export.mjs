@@ -3,14 +3,13 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   CHILD_COLLECTIONS, DECLARED_ROOT_COLLECTIONS, EXCLUDED_CHILD_COLLECTIONS,
   SCHEMAS, SCHEMA_VERSION, INTERNAL_ROOTS, PENDING_ROOTS, SINGLETON_ROOTS,
-  projectDocument, validateCollectionClassification,
+  hasPrivateUrlCredentials, projectDocument, validateCollectionClassification,
 } from './export-schema.mjs';
 import { createExportReconciliation, reconcileExportBundle } from './export-reconciliation.mjs';
 
 const idPattern = /^[a-zA-Z0-9_-]{1,120}$/;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const fail = code => { throw new Error(code); };
-const urlTokenParameters = /^(token|access_token|x-goog-signature|googleaccessid|x-amz-signature)$/i;
 const encryptedEnvelopeOverheadBytes = Buffer.byteLength('DUSEMA-EXIT-V3\n') + 12 + 16;
 
 function resolveTenantAssetUrl(value, { project, tenant, assetsByName }) {
@@ -23,7 +22,7 @@ function resolveTenantAssetUrl(value, { project, tenant, assetsByName }) {
   if (url.username || url.password) fail('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
   if (url.protocol !== 'https:') fail('EXPORT_INSECURE_ASSET_URL');
   if (url.hostname.toLowerCase() !== 'firebasestorage.googleapis.com') {
-    if ([...url.searchParams.keys()].some(key => urlTokenParameters.test(key))) fail('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
+    if (hasPrivateUrlCredentials(url)) fail('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
     return value;
   }
   const match = /^\/v0\/b\/([^/]+)\/o\/(.+)$/.exec(url.pathname);

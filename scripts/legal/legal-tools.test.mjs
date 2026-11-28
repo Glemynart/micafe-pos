@@ -8,7 +8,7 @@ import { createOperatorAuthorizer } from './operator-authority.mjs';
 import { createStorageReader } from './storage-source.mjs';
 import { savePrivateBundle } from './private-output.mjs';
 import { runPrivateTenantExport } from './tenant-export-runner.mjs';
-import { inspectCoverage, INTERNAL_ROOTS, projectDocument, SCHEMAS } from './export-schema.mjs';
+import { inspectCoverage, INTERNAL_ROOTS, projectDocument, SCHEMAS, scalar, tenantAssetReference } from './export-schema.mjs';
 import { mkdtemp, readFile, unlink, rmdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -510,7 +510,26 @@ test('canonical root is queried by document name and signed asset URLs do not le
   await source.readPage({ ...input, path: 'configuraciones', limit: 200 });
   assert.equal(body.structuredQuery.where.fieldFilter.field.fieldPath, '__name__');
   assert.match(body.structuredQuery.where.fieldFilter.value.referenceValue, /configuraciones\/tenant-a$/);
-  await assert.rejects(exportTenant({ ...input, source: fixture({ readPage: async ctx => ({ readTime: ctx.readTime, documents: ctx.path === 'productos' ? [{ id: 'a', data: { ...product, imagenUrl: 'https://example.test/image?token=SYNTHETIC_SECRET' } }] : [], hasMore: false }) }) }), /^Error: EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE$/);
+  for (const imagenUrl of [
+    'https://example.test/image?token=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?sv=2025-01-01&se=2026-01-01&sp=r&sig=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?X-Amz-Credential=synthetic&X-Amz-Signature=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?Policy=synthetic&Signature=SYNTHETIC_SECRET&Key-Pair-Id=synthetic',
+  ]) {
+    const source = fixture({ readPage: async ctx => ({ readTime: ctx.readTime, documents: ctx.path === 'productos' ? [{ id: 'a', data: { ...product, imagenUrl } }] : [], hasMore: false }) });
+    await assert.rejects(exportTenant({ ...input, source }), /^Error: EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE$/);
+  }
+});
+
+test('schema projection rejects signed credential URLs in asset and scalar fields', () => {
+  for (const url of [
+    'https://cdn.example.test/image?sig=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?Signature=SYNTHETIC_SECRET',
+    'https://cdn.example.test/image?X-Goog-Credential=synthetic&X-Goog-Signature=SYNTHETIC_SECRET',
+  ]) {
+    assert.throws(() => projectDocument({ value: url }, { value: tenantAssetReference }), /EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE/);
+    assert.throws(() => projectDocument({ value: url }, { value: scalar }), /EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE/);
+  }
 });
 
 test('tenant Storage URLs are replaced with verified encrypted-bundle asset references', async () => {

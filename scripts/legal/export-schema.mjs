@@ -4,6 +4,12 @@ export const scalar = 'scalar';
 export const tenantAssetReference = 'tenantAssetReference';
 export const fields = (names) => Object.fromEntries(names.split(/\s+/).filter(Boolean).map(name => [name, scalar]));
 export const recordOf = schema => ({ $record: schema });
+const privateUrlParameter = /^(token|access_token|id_token|sig|signature|auth|authorization|credential|googleaccessid|x-goog-(signature|credential|security-token)|x-amz-(signature|credential|security-token))$/i;
+
+export function hasPrivateUrlCredentials(url) {
+  return [...url.searchParams.keys()].some(name => privateUrlParameter.test(name));
+}
+
 const common = fields('id empresaId schemaVersion version revision catalogoId creadoEn creadaEn actualizadoEn actualizadaEn fecha estado activo espacioId');
 const item = fields(`id productoId articuloId articuloTipo productoNombreSnapshot productoNombre nombre articuloNombre
   unidad unidadBase unidadBaseSnapshot presentacionId presentacionNombre presentacionNombreSnapshot cantidad
@@ -253,7 +259,7 @@ export function projectDocument(data, schema, depth = 0, context = {}) {
         if (/^https:\/\/firebasestorage\.googleapis\.com\//i.test(value)) throw new Error('EXPORT_ASSET_RESOLVER_REQUIRED');
         let url;
         try { url = new URL(value); } catch {}
-        if (url && (url.username || url.password || [...url.searchParams.keys()].some(name => /^(token|access_token|x-goog-signature|googleaccessid|x-amz-signature)$/i.test(name)))) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
+        if (url && (url.username || url.password || hasPrivateUrlCredentials(url))) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
         result[key] = value;
       } else result[key] = context.resolveTenantAsset(value);
     } else if (rule === scalar) {
@@ -262,7 +268,7 @@ export function projectDocument(data, schema, depth = 0, context = {}) {
         let url;
         try { url = new URL(value); } catch { throw new Error('EXPORT_INVALID_URL'); }
         if (url.username || url.password) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
-        if ([...url.searchParams.keys()].some(k => /^(token|access_token|x-goog-signature|googleaccessid|x-amz-signature)$/i.test(k))) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
+        if (hasPrivateUrlCredentials(url)) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
       }
       result[key] = value;
     } else if (rule && typeof rule === 'object' && !Array.isArray(rule) && Object.hasOwn(rule, '$record')) {
