@@ -253,8 +253,11 @@ alias público histórico fue el que se retiró. Se incorpora además evidencia
 estática acotada del repositorio ligado a `saa-s-web`, sin afirmar un destino
 de API runtime ni un flujo de datos no comprobados. Los cuatro documentos y el
 bundle continúan `BORRADOR/PREPARACION`; esta actualización no es aprobación
-jurídica, publicación ni autorización de aceptación real. v0.10 todavía no se
-ha desplegado a staging.
+jurídica, publicación ni autorización de aceptación real. v0.10 fue desplegada
+solo a staging en el rollout documentado en
+[`ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md).
+Las páginas públicas de staging y los cuatro hashes se verificaron después del
+rollout; no hubo despliegue ni cambios en producción.
 
 ## Decisión técnica posterior — 2026-11-28
 

@@ -1,0 +1,38 @@
+# Verificación de borradores legales v0.10 en staging — 2026-11-28
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`
+- **PR:** [#706](https://github.com/Glemynart/micafe-pos/pull/706)
+- **SHA:** `f2203854ecfc631bb5024798727640d8f7216b81`
+- **Entorno:** Firebase App Hosting `micafe-pos-staging`, `us-central1`
+- **Resultado:** rollout verificado en staging. Los cuatro documentos siguen en `BORRADOR`, el bundle en `PREPARACION`; no están vigentes ni habilitados para aceptación real.
+
+## CI, rollout y tráfico
+
+- El check `Tipos y pruebas` del SHA exacto completó `SUCCESS`: [run 46189952991](https://github.com/Glemynart/micafe-pos/actions/runs/46189952991).
+- El check de App Hosting `micafe-pos-staging/us-central1/micafe-pos` completó `SUCCESS` en el mismo PR/SHA.
+- Rollout manual dirigido al SHA verificado: `firebase --project micafe-pos-staging apphosting:rollouts:create micafe-pos --git-commit f2203854ecfc631bb5024798727640d8f7216b81 --force`.
+- Cloud Run reportó `micafe-pos-build-2026-11-28-007` como última revisión lista y con 100 % del tráfico de staging.
+- No se cambió la configuración de rollouts automáticos ni se desplegó a producción.
+
+## Páginas y assets
+
+- `/terminos`, `/privacidad`, `/aviso-autorizacion` y `/anexo-tratamiento`: HTTP 200; las cuatro páginas indican borrador y versión v0.10.
+- Los cuatro assets `/legal/v0.10/` responden HTTP 200. SHA-256 remoto calculado sobre UTF-8 con saltos LF coincide con el hash del bundle:
+
+| Asset | Coincide | SHA-256 esperado |
+|---|---:|---|
+| `terminos-servicio.md` | Sí | `d8534063e073b37ac0a4c30d38d1ad47fc7d4c2aad21cf0b33b6753ccd6a9ec5` |
+| `politica-tratamiento.md` | Sí | `af40d88e5eac28f3de2c3daa5fa4877ca6211ebac2385f5ac3ce69895df6c1e8` |
+| `aviso-autorizacion.md` | Sí | `cba900e3411ddbf93abbced925284bffb38e7ac48d8a53187e4857a6ae57a5e5` |
+| `anexo-tratamiento.md` | Sí | `bce1963d3009e8ae35df2f665aec92ec81b4578ba0c5a622d2aafcb0bd423502` |
+
+## Comprobación de producción
+
+- En `https://pos.dusema.com`, `/terminos` responde HTTP 200 y todavía contiene la referencia histórica a Café Atrato; `/privacidad`, `/aviso-autorizacion` y `/anexo-tratamiento` responden HTTP 404.
+- Esta comprobación fue solo HTTP de lectura. No se modificó producción. La publicación de una versión legal revisada allí sigue bloqueada por revisión jurídica y gates operativos pendientes.
+
+## Límites
+
+- Esta evidencia certifica CI, rollout técnico y respuestas HTTP/hashes; no certifica cumplimiento legal ni aprobación de los textos.
+- No se ejecutaron exportaciones, supresiones, escrituras en tenants, pruebas con datos personales reales, ni cambios de Functions, Rules, IAM o Storage.
+- Los gates jurídicos, de proveedores, exportación/supresión real, IAM y Storage siguen abiertos.

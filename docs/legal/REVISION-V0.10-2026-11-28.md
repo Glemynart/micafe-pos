@@ -42,7 +42,8 @@ producción.
   debe continuar rechazando aceptaciones de este bundle.
 - `npm run test:legal-bundle` verifica fuentes, assets, hashes y preservación
   de v0.9/v0.8/v0.7/v0.6.
-- CI del commit candidato y cualquier rollout/smoke posterior en staging deben
-  terminar antes de declarar v0.10 verificada. Producción no se modifica mientras
+- CI del commit candidato y rollout/smoke en staging terminaron; la evidencia
+  está en `evidence/ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md`.
+  Producción no se modifica mientras
   sigan abiertos los gates jurídicos, de proveedores, exportación/supresión,
   Storage e IAM.
