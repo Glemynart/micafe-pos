@@ -1,13 +1,13 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisiones documentales: 2026-11-25, 2026-11-26 y 2026-11-28. Versión de trabajo: `0.9`.
+Preparación: 2026-11-23; revisiones documentales: 2026-11-25, 2026-11-26 y 2026-11-28. Versión de trabajo: `0.10`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
-`0.2` a `0.5` permanecen como versiones históricas inmutables en sus rutas
-públicas. La `0.9` es el borrador vigente de trabajo, todavía no exigible; los
-assets históricos `0.6`, `0.7` y `0.8` ya servidos en staging se conservan sin cambios.
+`0.2` a `0.9` permanecen como versiones inmutables en sus rutas públicas. La
+`0.10` es el borrador vigente de trabajo, todavía no exigible; los assets `0.6`
+a `0.9` ya servidos en staging se conservan sin cambios.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión no cierra los pendientes ni convierte el texto en exigible.
@@ -64,7 +64,7 @@ sintético. El mecanismo para tramitar reclamos reales está en el
    validación independiente ante DIAN.
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.9 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.10 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
@@ -229,7 +229,7 @@ en la [revalidación ACL Storage](evidence/REVALIDACION-ACL-STORAGE-2026-11-28-0
 Consulta la [revalidación operativa y de seguridad](evidence/REVALIDACION-CIERRE-2026-11-28-0732Z.md)
 y el [ADR-SAAS-111 propuesto](../../ADR-SAAS-111-acceso-acls-storage.md).
 
-## Estado vigente de staging — v0.9, 2026-11-28
+## Revalidación de staging — v0.9, 2026-11-28
 
 El rollout `build-2026-11-28-005` sirvió el commit `a9d0b5a` en staging con
 100 % del tráfico; CI `46148192083` terminó en verde. Las cuatro rutas legales
@@ -243,6 +243,18 @@ Producción no recibió cambios en esta validación. La revisión jurídica,
 exportación y supresión con datos reales, validación de proveedores y los gates
 de IAM/Storage siguen abiertos; consulta la [matriz de auditoría](MATRIZ-AUDITORIA-2026-11-27.md)
 y la [revalidación de cierre](evidence/REVALIDACION-CIERRE-2026-11-28-0732Z.md).
+
+## Borrador v0.10 — 2026-11-28
+
+La v0.10 crea una nueva ruta para preservar sin cambios los cuatro assets v0.9
+ya servidos en staging. Corrige en la política la afirmación de que las 106
+previews de Vercel fueron retiradas: fueron inventariadas, no eliminadas; el
+alias público histórico fue el que se retiró. Se incorpora además evidencia
+estática acotada del repositorio ligado a `saa-s-web`, sin afirmar un destino
+de API runtime ni un flujo de datos no comprobados. Los cuatro documentos y el
+bundle continúan `BORRADOR/PREPARACION`; esta actualización no es aprobación
+jurídica, publicación ni autorización de aceptación real. v0.10 todavía no se
+ha desplegado a staging.
 
 ## Decisión técnica posterior — 2026-11-28
 
