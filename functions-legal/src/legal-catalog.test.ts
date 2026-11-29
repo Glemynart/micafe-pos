@@ -41,7 +41,7 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
   for (const [pageKey, documentId] of publicDocuments) {
     const document = obtenerDocumentoLegalPublico(pageKey);
     assert.equal(document.id, documentId);
-    assert.equal(document.version, "0.11");
+    assert.equal(document.version, "0.13");
     assert.equal(document.estado, "BORRADOR");
     assert.ok(document.rutaPublica.startsWith(`/legal/v${document.version}/`));
     assert.ok(readFileSync(resolve(repository, "public", document.rutaPublica.slice(1)), "utf8"));
@@ -52,7 +52,7 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
   assert.doesNotMatch(page, /v0\.5/);
 });
 
-test("la revisión 0.11 conserva intactos los borradores 0.10, 0.9, 0.8 y 0.7 servidos previamente", () => {
+test("el historial conserva intactos los borradores 0.10, 0.9, 0.8 y 0.7 servidos previamente", () => {
   const archived: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
     "0.10": [
       ["terminos-servicio.md", "d8534063e073b37ac0a4c30d38d1ad47fc7d4c2aad21cf0b33b6753ccd6a9ec5"],
@@ -85,6 +85,19 @@ test("la revisión 0.11 conserva intactos los borradores 0.10, 0.9, 0.8 y 0.7 se
       const bytes = bytesLf(resolve(repository, `public/legal/v${version}`, file));
       assert.equal(createHash("sha256").update(bytes).digest("hex"), expectedHash, `${file} v${version} debe permanecer inmutable`);
     }
+  }
+});
+
+test("la revisión 0.13 conserva intactos los borradores públicos 0.12", () => {
+  const archived = [
+    ["terminos-servicio.md", "8682f3fcf2f5814701c4bbddbc74d1f4e908f3d5b60cc03f1186a919c7e81238"],
+    ["politica-tratamiento.md", "ff95992d86ca906e8f3fb73fc201106699384cc87e64c04cb408432d9c10c9fd"],
+    ["aviso-autorizacion.md", "165b3360cda27e119d22fa33a3d1a7968e5167285edbc737c5d32878c1a88ad2"],
+    ["anexo-tratamiento.md", "4832de06845e32d554bb41feae51cb6eacfacf3bbf7ca844a5650e3f4556de75"],
+  ] as const;
+  for (const [file, expectedHash] of archived) {
+    const bytes = bytesLf(resolve(repository, `public/legal/v0.12/${file}`));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), expectedHash, `${file} v0.12 debe permanecer inmutable`);
   }
 });
 

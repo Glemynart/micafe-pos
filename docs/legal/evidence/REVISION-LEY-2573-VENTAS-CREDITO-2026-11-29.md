@@ -33,21 +33,58 @@ que procesa datos según instrucciones.
 La Ley 2573 está fechada el 19 de mayo de 2026 y fue publicada en el Diario
 Oficial 53.496 del 20 de mayo de 2026. Su artículo 13 fija vigencia general
 dentro de los seis meses siguientes a la promulgación, excepto los parágrafos 1
-y 2 del artículo 5, que rigen desde la promulgación. La Ley 4 de 1913, artículos
-52 y 59–62, entiende promulgación como inserción en el periódico oficial y
-ordena computar meses según el calendario. La CRC, en su radicado oficial
-2026539543 del 20 de noviembre, identifica la Ley 2573 como vigente desde el 19
-de noviembre de 2026. Ese es el día de vigencia utilizado en este corte; la
+y 2 del artículo 5, que rigen desde la promulgación. El artículo 52 de la Ley 4
+de 1913 define la promulgación por la publicación en el periódico oficial;
+aplicando esa regla y el cómputo calendario de los artículos 59–62, la lectura
+más sólida es vigencia general desde el 20 de noviembre de 2026. La CRC, en su
+radicado oficial 2026539543 del 20 de noviembre, reporta el 19 de noviembre sin
+explicar la diferencia. Se registra como discrepancia de fuentes y como
+INTERPRETACIÓN JURÍDICA RAZONABLE, no como certeza incontrovertible. Al corte
+del 29 de noviembre la ley ya habría entrado en vigor bajo ambas fechas; la
 aplicabilidad material a cada actor sigue dependiendo de sus funciones.
 
 ## Obligaciones que pueden ser relevantes
 
-- **Artículo 5:** medidas suficientes y razonables de verificación de identidad
-  en la adquisición; trámite oportuno de solicitudes por posible suplantación;
-  suspensión inmediata del bien o servicio adquirido fraudulentamente cuando
-  se informa la suplantación; información sobre el término del artículo 7; y
-  entrega de los documentos de adquisición al titular que los solicite. Algunos
-  numerales tienen destinatarios y supuestos diferenciados.
+El artículo 5 contiene deberes distintos y condicionados al ámbito personal de
+la ley. Si el negocio está comprendido, debe: (1) adoptar medidas razonables de
+verificación de identidad y documentos al adquirir el producto o servicio; (2)
+marcar ante operadores de información el reporte por falsedad personal cuando
+exista denuncia y el negocio sea fuente que reporte; (3) validar razonablemente
+la información del adquirente; (4) dar trámite a las solicitudes o quejas de
+personas suplantadas dentro de diez días hábiles; (5) suspender inmediatamente
+la prestación/suministro adquiridos fraudulentamente al recibir el aviso; (6)
+comunicar los términos del artículo 7 para la suspensión de cobros y reportes;
+(7) entregar, a solicitud de la persona, copia de la información y documentos
+aportados para aprobar el producto/servicio; (8) emitir el reporte a DIAN que
+corresponda para prevenir perjuicios tributarios; (9) si actúa como fuente y
+advierte discrepancias documentales de la obligación, denunciar el posible
+delito de estafa; y (10) investigar la eventual participación de funcionarios
+y acudir a las acciones pertinentes cuando existan indicios o pruebas. La ley
+no convierte a Dusema en responsable de las decisiones de crédito de Diana,
+pero un proveedor tecnológico debe facilitar los datos y soportes que controle
+cuando exista una instrucción lícita o un deber propio.
+
+El artículo 5.4 fija diez días hábiles para «dar trámite» a las solicitudes o
+quejas de personas suplantadas. La Corte precisó que el parágrafo 3 del artículo
+5 se refiere al numeral 4, aunque el texto publicado contiene el yerro
+«numeral 3»; la elusión de respuesta tiene los efectos de silencio previstos en
+la Ley 2157. El artículo 7 de la Ley 2573, que modifica la Ley 1266, fija para
+la fuente diez días hábiles para cotejar documentos y solicitar la modificación
+del dato, que el operador debe materializar dentro de diez días desde que la
+fuente le informa. El artículo 16.II.8 de la Ley 1266 conserva para las
+peticiones/reclamos el término de quince días hábiles, prorrogable por ocho,
+con silencio positivo. Son hitos relacionados, pero no el mismo reloj. El
+artículo 5.4 no aclara si «dar trámite» exige decisión final o gestión oportuna;
+posición prudente: abrir y documentar la actuación sustantiva antes del día 10,
+procurar responder entonces y, cuando se active Ley 1266, conservar también
+sus plazos y efectos. No se afirma que toda cartera interna active el régimen
+de fuente o reporte crediticio.
+
+- **Acceso a documentos:** el numeral 7 del artículo 5 permite solicitar copia
+  de la información usada para aprobar un producto/servicio. C-413/25 declaró
+  inexequibles las frases que condicionaban esa entrega a presentar denuncia o
+  cumplir requisitos adicionales. Verificar identidad de forma proporcionada
+  para evitar entrega a un tercero, pero no exigir denuncia como prerrequisito.
 - **Artículo 7, que modifica la Ley 1266:** si la obligación se reporta mediante
   una fuente, establece cotejo de documentos en diez días hábiles, actualización
   de datos e inclusión de la leyenda «Víctima de Falsedad Personal», según el
@@ -74,6 +111,20 @@ aplicabilidad material a cada actor sigue dependiendo de sus funciones.
   denuncia; el negocio no puede declarar que no hubo suplantación. La Corte
   armonizó los artículos 8–10 con condiciones vinculantes; el informe anterior
   que describía una tensión irresuelta queda supersedido en este punto.
+
+El parágrafo 1 del artículo 5 ordenó a la SIC y a la SFC, coordinadas con
+MinTIC y dentro de sus competencias, reglamentar los protocolos de atención y
+validación dentro de seis meses desde la expedición. La Ley está fechada el 19
+de mayo y publicada el 20; al corte del 29 de noviembre ese plazo aparece
+transcurrido bajo cualquiera de esas referencias. La búsqueda oficial localizó la
+Carta Circular 77 de la SFC, del 18 de noviembre, con orientaciones/protocolo
+dirigido a entidades vigiladas por esa Superintendencia. La SFC describe sus
+cartas circulares como informativas; no se localizó publicación conjunta
+SIC/SFC/MinTIC de alcance general. Esto no prueba que no exista otra publicación
+ni permite declarar incumplimiento de una autoridad. Tampoco suspende las
+obligaciones legales vigentes de sujetos comprendidos. Revalidar el instrumento
+aplicable antes de un caso real y ajustar la guía a cualquier publicación que
+se identifique.
 
 ## Aplicación al modelo de Diana
 
@@ -130,8 +181,10 @@ que hubo fraude o que debe reportarse.
 - Consulta de cartera y registro de abonos:
   `functions/src/bodega-vendedor/credit-payments.ts`.
 - No se encontró pantalla/caso específico para alegación de suplantación,
-  suspensión de la cobranza, reloj de veinte días, expediente documental ni
-  integración con operadores de información.
+  suspensión de la cobranza, relojes de diez y veinte días, reporte a DIAN,
+  expediente documental, investigación interna ni integración con operadores
+  de información. La gestión debe ser manual mientras no exista un Epic/ADR
+  aprobado para esos procesos.
 - La revisión es estática. No acredita las prácticas de cobranza externas de
   Diana ni los formularios/soportes que usa al vender.
 
@@ -151,10 +204,12 @@ afirma que la capacidad ya exista.
 ## Fuentes oficiales consultadas — 2026-11-29
 
 - [Ley Estatutaria 2573 de 2026, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), artículos 1, 5–10 y 13.
+- [Ley 2573 de 2026 — Gestor Normativo de Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=277136), artículos 5–13 (texto, plazos y publicación).
 - [Sentencia C-413/25 — Corte Constitucional](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), condicionamientos vinculantes a los artículos 8 y 9 y alcance del archivo de la indagación.
-- [Radicado 2026539543 — CRC](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), que indica vigencia de la Ley 2573 desde el 19 de noviembre de 2026.
+- [Radicado 2026539543 — CRC](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), que indica 19-11-2026; se deja constancia de la diferencia frente al cómputo desde la publicación oficial de 20-05-2026 conforme al artículo 52 de la Ley 4 de 1913.
 - [Ley 4 de 1913 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426), artículos 52 y 59–62: promulgación y términos por meses.
 - [Boletín Jurídico 124 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/), Concepto 2026159628-004 y traslado a SIC de consultas sobre el alcance general.
+- [Cartas Circulares 2026 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10115975/cartas-circulares-2026/), Circular 77 del 18-11-2026 y carácter informativo de estas comunicaciones.
 - [Ley 1266 de 2008 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488), artículo 3 (fuente de información) y artículo 16.
 - [Ley 2157 de 2021 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=173246), modificaciones al régimen de información financiera y crediticia.
 - [Ley 1581 de 2012 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981), responsables, encargados y derechos del titular.

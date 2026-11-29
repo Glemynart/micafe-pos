@@ -1,6 +1,6 @@
 # Procedimiento operativo de consultas de datos personales
 
-**BORRADOR OPERATIVO — revisión 2026-11-26. No está activado para titulares.**
+**BORRADOR OPERATIVO — revisión 2026-11-29. No está activado para titulares.**
 
 Las rutas y Functions de privacidad están disponibles en staging; producción
 recibió únicamente el corte aislado de Firestore Rules. Una sesión autenticada
@@ -40,16 +40,52 @@ cuyo artículo 8 contempla la suspensión inmediata del cobro al recibir el avis
 de suplantación. La expresión «establecimientos comerciales con esta
 competencia» sigue sin delimitación oficial general para comercios no vigilados.
 
-Si el negocio resulta comprendido, debe informar a la persona que tiene veinte
-(20) días hábiles para presentar denuncia y soportes, y aplicar las medidas de
-suspensión previstas en los artículos 8 y 9. El artículo 8, parágrafo 1, permite
-reanudar el cobro si faltan esos soportes dentro del plazo; el artículo 9 dispone
-esperar la decisión judicial y el artículo 10 reserva a la autoridad judicial la
-decisión de que no hubo suplantación. Por esa tensión, no reanudar el cobro
-automáticamente por vencimiento de los veinte días: exigir decisión humana
-documentada sobre el caso y la regla aplicable. El negocio no debe declarar por
-sí mismo que no hubo suplantación. Dusema facilita la recepción y el traslado
-según las instrucciones y sus roles; no es el acreedor ni decide el caso.
+Si el negocio resulta comprendido, debe suspender inmediatamente el cobro de la
+obligación discutida cuando recibe el aviso de suplantación, comunicar que la
+persona cuenta con veinte (20) días hábiles para denunciar y presentar los
+soportes previstos, y tramitar oportunamente la solicitud o queja especial. El
+artículo 5.4 establece diez (10) días hábiles para dar trámite a solicitudes o
+quejas de personas suplantadas. Como control prudente, iniciar y documentar la
+gestión sustantiva dentro de esos diez días y procurar responder en ese término.
+Este plazo especial no se confunde con los veinte días de la persona ni con los
+quince días, prorrogables por ocho, del artículo 16 de la Ley 1266 cuando se
+active ese régimen. La Corte precisó que el parágrafo 3 del artículo 5, aunque
+el texto publicado remite por yerro al numeral 3, se refiere al numeral 4 y
+conserva el efecto de silencio de la Ley 2157. Son relojes relacionados, pero
+no idénticos: la guía procura respuesta en diez días y exige conservar también
+el plazo de Ley 1266 si el negocio actúa como fuente ante un operador. Para una
+cartera interna sin ese flujo no se presume automáticamente la aplicación de
+todo el régimen de información crediticia.
+
+La persona puede pedir copia de la información y documentos utilizados para
+aprobar el producto o servicio. Conforme a C-413/25, no se puede negar ni
+condicionar esa entrega a presentar denuncia o cumplir los demás requisitos del
+artículo 6. Se verifica identidad de manera proporcional para proteger la
+información, sin convertir esa validación en una barrera indebida.
+
+Dentro del mismo término de veinte días hábiles comunicado a la persona, el
+negocio comprendido también debe formular la denuncia penal correspondiente,
+según el condicionamiento de C-413/25. Si la persona no aporta denuncia y
+soportes dentro del plazo, el artículo 8 permite al acreedor valorar la
+reanudación; el POS no cambia el estado automáticamente. Si los aporta y el
+negocio no cancela la obligación, la suspensión se mantiene hasta el
+pronunciamiento judicial penal indicado por la Corte, incluido el archivo de la
+indagación, o una decisión judicial civil que defina la obligación. El archivo
+no es cosa juzgada ni extingue la acción penal. Si la verificación propia del
+negocio encuentra elementos de suplantación, puede exonerar sin exigir denuncia
+a la persona; no puede declarar que no existió suplantación.
+
+Si la ley resulta aplicable, el negocio también debe revisar las obligaciones
+del artículo 5 sobre verificación razonable de identidad e información al
+contratar, reporte a DIAN para prevenir perjuicios tributarios, investigación
+interna cuando corresponda y acciones por indicios de participación de personal.
+Los deberes de reporte a operadores de información y de denuncia de discrepancias
+del artículo 7 se evalúan cuando el negocio actúe como fuente y efectivamente
+reporte información. Dusema facilita recepción, evidencia y traslado conforme a
+una instrucción lícita; no es acreedor de la venta de Diana ni decide si hubo
+suplantación. El alcance de la categoría de establecimientos no vigilados sigue
+sin delimitación oficial general; aplicar esta guía es una postura preventiva,
+no una declaración vinculante de cobertura.
 
 La Ley 1266 cobra relevancia si datos de la obligación se suministran a un
 operador de información; el POS revisado solo muestra cartera interna y no una

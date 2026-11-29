@@ -1,14 +1,14 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.12`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.13`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
 `0.2` a `0.11` permanecen como versiones inmutables en sus rutas públicas. La
-`0.10` y `0.11` se sirvieron en staging; `0.12` es la revisión vigente de
-trabajo, no desplegada ni exigible. Los assets `0.6` a `0.11` se conservan sin
-cambios.
+`0.10` y `0.11` se sirvieron en staging; `0.13` es el borrador vigente de
+trabajo, no desplegado ni exigible. Los snapshots `0.2` a `0.12` se conservan
+inmutables.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
@@ -69,7 +69,7 @@ no hay una fecha de entrada en vigor fijada. El mecanismo para tramitar reclamos
    interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.12 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.13 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
@@ -284,8 +284,9 @@ regla general de aviso a titulares. El
 anexo, el procedimiento y el manual incorporan una posición prudente sobre la
 Ley 2573: las ventas a crédito de Diana pueden quedar cubiertas; el POS no es el
 acreedor ni tiene una integración observada con operadores de información, y
-no se debe automatizar el reinicio de cobros por la tensión entre los artículos
-8–10. La expresión legal aún no está delimitada para comercios no vigilados.
+no se debe automatizar el reinicio de cobros. La descripción de los artículos
+8–10 de este corte fue supersedida por la lectura de C-413/25; véase el corte
+v0.13, que también precisa las obligaciones del artículo 5.
 
 Los cuatro textos del bundle suben a `0.12`, con snapshots nuevos en
 `public/legal/v0.12/`; `0.11` permanece inmutable. Los documentos siguen
@@ -294,6 +295,34 @@ publicación del 15 de diciembre. El detalle, niveles de certeza y fuentes está
 en el [informe jurídico interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md)
 y la [revisión documental v0.12](REVISION-V0.12-2026-11-29.md). Esto no activa
 aceptaciones reales ni certifica producción, exportación, supresión o correo.
+
+## Revisión complementaria y borrador v0.13 — 2026-11-29
+
+La v0.13 añade el término especial de diez días hábiles para dar trámite a
+solicitudes de personas suplantadas, el acceso a documentos sin exigir denuncia
+penal conforme a C-413/25, y las obligaciones condicionadas de investigación,
+reporte a DIAN y denuncia por discrepancias cuando correspondan. La Corte
+aclara que el parágrafo 3 del artículo 5 contiene un yerro de referencia: donde
+el texto publicado dice numeral 3, debe entenderse numeral 4. La guía diferencia
+el trámite especial de diez días de la resolución de reclamos de Ley 1266
+(quince días, prorrogables por ocho cuando aplique) y conserva ambos controles
+sin tratarlos como plazos idénticos. No presenta la cautela operativa como
+interpretación vinculante.
+
+La Carta Circular 77 de la SFC, de 18-11-2026, compila orientaciones para sus
+entidades vigiladas; no es el protocolo general conjunto previsto en el
+parágrafo 1 ni resuelve el alcance de los comercios no vigilados. La ley dio a
+las autoridades seis meses desde su expedición para reglamentar los protocolos;
+al corte, esa ventana aparece transcurrida, pero la búsqueda oficial no permite
+afirmar que no exista otra publicación ni declarar incumplimiento. Para la
+vigencia general, el Diario Oficial fecha la publicación el 20-05-2026 y el
+artículo 52 de la Ley 4 define la promulgación por esa fecha; el cómputo más
+sólido del artículo 13 arroja 20-11-2026. El radicado CRC 2026539543 dice
+19-11-2026 y no explica esa diferencia; al 29-11 la ley ya estaba vigente bajo
+cualquiera de los dos cómputos. Las demás obligaciones vigentes no quedan
+suspendidas por esta discrepancia.
+Los cuatro documentos continúan `BORRADOR` en `PREPARACION`; v0.12 permanece
+como snapshot inmutable y v0.13 no se desplegó. Véanse la [revisión v0.13](REVISION-V0.13-2026-11-29.md) y el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 
 ## Decisión técnica posterior — 2026-11-28
 
@@ -305,8 +334,12 @@ abiertos.
 
 ## Hallazgo legal adicional — Ley 2573 y cartera a crédito — 2026-11-29
 
-La Ley 2573 rige desde el 19 de noviembre de 2026, según el radicado oficial
-2026539543 de la CRC. El POS registra ventas Bodega a crédito y abonos, pero no
+La Ley 2573 tiene vigencia general desde noviembre de 2026. Aplicando que la
+promulgación es la publicación del Diario Oficial del 20 de mayo, el cómputo más
+sólido del plazo del artículo 13 lleva al 20 de noviembre; el radicado oficial
+2026539543 de la CRC informa el 19 de noviembre. Se conserva como interpretación
+razonable y discrepancia de fuentes, no como fecha incontrovertible. El POS
+registra ventas Bodega a crédito y abonos, pero no
 tiene un proceso específico para disputas de deuda por suplantación. La
 Sentencia C-413/25 condicionó los artículos 8 y 9: si el negocio queda cubierto,
 debe formular su denuncia dentro del mismo plazo de veinte días hábiles; cuando
@@ -324,3 +357,5 @@ Esta lectura reemplaza la anterior descripción de una tensión irresuelta entre
 los artículos 8–10. La revisión detallada y su impacto están en la [evaluación
 de la Ley 2573 y ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
 Una función POS para estos casos requiere decisión de alcance y ADR separados.
+La v0.13 aclara el deber especial de diez días, la entrega de documentos sin
+denuncia y los deberes de reporte tributario/investigación cuando apliquen.

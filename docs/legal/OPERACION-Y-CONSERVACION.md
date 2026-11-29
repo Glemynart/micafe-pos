@@ -153,8 +153,12 @@ no sustituye un procedimiento operativo completo.
 
 Las funciones de cartera registran cuentas por cobrar entre negocios; no
 acreditan por sí solas autorización para reportar datos a operadores de
-información o para perfilar riesgo. La Ley 2573 de 2026 está vigente desde el 19
-de noviembre de 2026, según la CRC. Como el negocio vende con plazo y cobra
+información o para perfilar riesgo. La Ley 2573 de 2026 está vigente desde
+noviembre de 2026. La lectura más sólida del artículo 13, conforme a la
+definición de promulgación del artículo 52 de la Ley 4 de 1913, cuenta seis
+meses desde su publicación oficial el 20 de mayo y arroja el 20 de noviembre;
+la CRC informa el 19 de noviembre. Se registra esa diferencia como
+interpretación razonable, no como certeza incontrovertible. Como el negocio vende con plazo y cobra
 obligaciones, la posición prudente es tratarlo como potencialmente cubierto por
 las reglas de suplantación y suspensión, aunque la SIC no ha delimitado en
 general «establecimientos comerciales con esta competencia» para comercios no
@@ -171,6 +175,26 @@ el negocio no declara que no hubo suplantación. Dusema no es acreedor ni decide
 si hubo delito. La Ley 2300 de 2023 se aplica a gestiones de cobranza frente a
 consumidores; para venta mayorista a revendedores, la calidad de consumidor debe
 evaluarse por relación.
+
+Si el negocio está comprendido por la Ley 2573, el artículo 5.4 exige dar
+trámite a solicitudes o quejas de personas suplantadas dentro de diez días
+hábiles. El negocio debe asignar responsable, preservar fecha y documentar la
+gestión sustantiva dentro del plazo, procurando responder en diez días. La
+Corte precisó que el parágrafo 3 del artículo 5 remite al numeral 4, aunque el
+texto publicado conserva el yerro «numeral 3»; la elusión de respuesta tiene
+los efectos de silencio previstos por la Ley 2157. Dusema conserva la recepción
+original y coopera como encargado sin decidir la deuda. La persona puede pedir
+copia de los documentos usados para aprobar el producto/servicio sin denuncia
+penal (C-413/25); verificar identidad proporcionalmente no equivale a exigirla.
+
+La Ley 2573 también prevé, para sujetos comprendidos, el reporte tributario a
+DIAN, la investigación interna y acciones por indicios de participación de
+personal. Si el negocio actúa como fuente ante un operador, se aplican además
+los hitos de cotejo/modificación y denuncia por discrepancias del artículo 7;
+cuando corresponda Ley 1266, se conserva también su plazo de resolución de
+quince días hábiles, prorrogable por ocho. Son controles relacionados, pero no
+un mismo reloj. No se declara que el POS automatice estas obligaciones ni que
+el alcance a comercios no vigilados esté resuelto.
 
 ## 3. Inventario de proveedores
 

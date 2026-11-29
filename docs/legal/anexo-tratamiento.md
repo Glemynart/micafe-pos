@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.12 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -57,8 +57,12 @@ fuente u operador de información. Cualquier integración, consulta, perfil,
 circulación externa o reporte exige analizar de nuevo los roles, la finalidad,
 la base jurídica, la instrucción y las obligaciones ante el titular.
 
-La Ley 2573 de 2026 rige desde el 19 de noviembre de 2026, según el radicado
-oficial 2026539543 de la CRC. Su expresión «demás establecimientos comerciales
+La Ley 2573 de 2026 rige desde noviembre de 2026. El artículo 52 de la Ley 4
+de 1913 define promulgación por la fecha de publicación en el Diario Oficial
+(20 de mayo), por lo que la lectura más sólida del plazo general de seis meses
+es el 20 de noviembre. El radicado oficial 2026539543 de la CRC señala el 19 de
+noviembre; se registra la discrepancia y esta fecha se trata como interpretación
+razonable, no certeza incontrovertible. Su expresión «demás establecimientos comerciales
 con esta competencia» no está delimitada en general para comercios no
 vigilados. Como el negocio puede conceder crédito y cobrar ventas, se adopta la
 posición prudente de tratarlo como potencialmente comprendido, sin presentar
@@ -81,6 +85,24 @@ extingue la acción penal. Si la verificación del negocio encuentra elementos
 de suplantación, el artículo 10 permite exonerar sin exigir denuncia a la
 persona; el negocio no puede declarar que no hubo suplantación. Dusema no decide
 si ocurrió suplantación ni sustituye al negocio en el análisis y la cobranza.
+
+El artículo 5.4 de la Ley 2573 fija diez días hábiles para dar trámite a las
+solicitudes o quejas de personas suplantadas si el negocio está comprendido.
+Dusema conservará la fecha de recepción y cooperará con el negocio dentro de
+sus funciones de encargado, sin asumir la decisión crediticia ni demorar una
+instrucción lícita. Como control prudente, el negocio debe documentar la gestión
+sustantiva antes del día diez y procurar responder en ese término. La Corte
+precisó que el parágrafo 3 del artículo 5 remite al numeral 4 aunque el texto
+publicado conserva el yerro «numeral 3»; la elusión de respuesta tiene los
+efectos de silencio previstos por la Ley 2157. La persona puede pedir copia de
+los datos y documentos utilizados para aprobar el producto/servicio sin
+presentar denuncia penal; la entrega no se condicionará a ella, con verificación
+proporcional de identidad. Cuando correspondan, el negocio también debe evaluar
+el reporte a DIAN, la investigación interna y los deberes de denuncia de la
+fuente por discrepancias. Si aplica Ley 1266, se registran por separado los
+plazos de cotejo/modificación de diez días y el plazo de resolución de quince
+días hábiles, prorrogable por ocho. La referencia a asistencia del encargado
+no certifica que el POS automatice estos plazos o funciones.
 
 La Ley 2300 de 2023 regula la cobranza frente a consumidores y alcanza a quienes
 la realizan directa o indirectamente. La calidad de consumidor en ventas para

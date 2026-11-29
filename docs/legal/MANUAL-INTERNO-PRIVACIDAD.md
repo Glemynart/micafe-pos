@@ -125,8 +125,12 @@ Abrir un caso separado, conservar la fecha y soportes mínimos, y notificar sin
 demora al negocio acreedor. Como precaución, detener recordatorios y cobros de la
 obligación discutida mientras se confirma el alcance; no afectar cuentas distintas.
 
-La Ley 2573 de 2026 rige desde el 19 de noviembre de 2026, según la CRC. La
-posición prudente es que un negocio que concede crédito puede estar dentro de
+La Ley 2573 de 2026 está vigente desde noviembre de 2026. La lectura más sólida
+del artículo 13, con la definición de promulgación del artículo 52 de la Ley 4
+de 1913, cuenta seis meses desde su publicación oficial el 20 de mayo y arroja
+el 20 de noviembre. La CRC informa el 19 de noviembre; registrar esa discrepancia
+como interpretación razonable, no como certeza incontrovertible. La posición
+prudente es que un negocio que concede crédito puede estar dentro de
 «demás establecimientos comerciales con esta competencia», aunque la SIC aún
 no ha delimitado públicamente esa categoría para comercios no vigilados. Si
 resulta aplicable, el negocio debe suspender de inmediato el cobro y comunicar
@@ -142,6 +146,33 @@ exonerar cuando la verificación del negocio encuentra elementos de suplantació
 el negocio no decide que no hubo suplantación. Dusema es proveedor
 tecnológico/encargado en la cartera del tenant; no es acreedor, no declara la
 deuda válida y no decide si hubo delito.
+
+Si el negocio resulta comprendido, el artículo 5.4 de la Ley 2573 exige dar
+trámite a las solicitudes o quejas de personas suplantadas en diez días hábiles.
+El negocio responsable debe abrir el caso y documentar la gestión sustantiva
+antes de ese vencimiento, procurando responder en el mismo término. La Corte
+precisó que el parágrafo 3 del artículo 5 remite al numeral 4, aunque el texto
+publicado conserva el yerro «numeral 3»; la elusión de respuesta tiene los
+efectos de silencio previstos por la Ley 2157. Dusema conservará la fecha
+original, avisará sin demora por canal restringido y cooperará sobre la
+información que trata. Si Dusema es directamente el proveedor del producto o
+servicio presuntamente adquirido por suplantación, evaluará y atenderá sus
+propios deberes; no presume exclusión por ser proveedor SaaS. Esto es distinto
+de los veinte días hábiles comunicados a la persona para denunciar y entregar
+soportes y de los quince días hábiles, prorrogables por ocho, de las
+reclamaciones de información crediticia cuando se active Ley 1266.
+
+La persona puede solicitar copia de la información y documentos usados para
+aprobar el producto/servicio sin presentar denuncia penal; C-413/25 eliminó esa
+condición. Verificar identidad de forma proporcionada, sin convertirla en una
+barrera. Si el sujeto está comprendido, verificar además los deberes de
+identificación al adquirir, reporte a DIAN para evitar perjuicios tributarios,
+investigación interna y acciones por indicios de participación de personal;
+cuando se actúe como fuente, cumplir los deberes de reporte/cotejo y denuncia
+por discrepancias que ordena la ley; la fuente tiene diez días para cotejar y
+pedir la modificación, y el operador dispone de diez días desde el aviso de la
+fuente para materializarla. No afirmar que el POS automatiza estos deberes: el
+proceso actual es manual y requiere una persona asignada.
 
 El artículo 7 de la Ley 2573 modifica el trámite de hábeas data de la Ley 1266
 cuando actúa una fuente de información. El POS revisado registra cartera

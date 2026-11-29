@@ -6,7 +6,7 @@
 
 ## 1. Conclusión ejecutiva
 
-La versión documental 0.12 corrige dos puntos jurídicos relevantes: el alcance
+La versión documental 0.13 corrige puntos jurídicos relevantes: el alcance
 del reembolso por retracto según la Sentencia C-192 de 2026, y el tratamiento
 prudente de las ventas a crédito de Diana ante la Ley 2573 de 2026. Se precisó
 además el reporte de incidentes de datos personales ante la SIC. La evidencia
@@ -61,11 +61,17 @@ persona natural; no acredita una sociedad distinta ni una marca registrada.
 
 ## 4. Ley 2573 de 2026 y Diana
 
-La Ley 2573 fue promulgada el 19 de mayo y publicada en el Diario Oficial del
-20 de mayo de 2026. El artículo 13 difirió la vigencia general seis meses,
-excepto los parágrafos 1 y 2 del artículo 5. El radicado oficial de la CRC
-2026539543 identifica el 19 de noviembre de 2026 como fecha de entrada en vigor;
-este informe adopta esa fecha.
+La Ley 2573 está fechada el 19 de mayo y aparece en el Diario Oficial 53.496,
+publicado el 20 de mayo de 2026. El artículo 52 de la Ley 4 de 1913 define la
+promulgación como la inserción en el periódico oficial y la consuma en la fecha
+del número publicado. Por eso, la lectura más sólida del artículo 13 sitúa la
+vigencia general seis meses después de la publicación, el 20 de noviembre de
+2026, excepto los parágrafos 1 y 2 del artículo 5, vigentes desde la
+promulgación. La CRC, en su radicado 2026539543 del 20 de noviembre, indica el
+19 de noviembre; ese dato oficial informativo no explica la diferencia y
+contradice la fecha que resulta de aplicar la definición legal de promulgación.
+Clasificación: INTERPRETACIÓN JURÍDICA RAZONABLE; al corte del 29 de noviembre
+la ley general ya habría entrado en vigor bajo cualquiera de las dos fechas.
 
 La ley incluye operadores de telecomunicaciones, entidades financieras o
 crediticias y demás establecimientos comerciales con competencia para ofrecer
@@ -110,6 +116,49 @@ permanece incierto para comercio no vigilado; por el modelo de venta a crédito
 de Diana, la posición de trabajo más prudente es considerarla potencialmente
 cubierta, sin presentar esa calificación como pronunciamiento vinculante.
 
+Además, si el sujeto está comprendido, el artículo 5.4 requiere tramitar las
+solicitudes o quejas de personas suplantadas dentro de diez días hábiles. El
+artículo 5.7 obliga a entregar, a petición de la persona, copia de la información
+y documentos usados para aprobar el producto/servicio; C-413/25 eliminó las
+condiciones de exigir denuncia o los otros requisitos del artículo 6 para ese
+acceso. El artículo 5.8 prevé el reporte a DIAN que corresponda para prevenir
+perjuicios tributarios, el numeral 5.9 ordena a la fuente denunciar posible
+estafa cuando encuentre discrepancias documentales y el 5.10 exige investigar
+la eventual participación de funcionarios y actuar si hay indicios o pruebas.
+Estos deberes no deben asignarse a Dusema por el solo hecho de alojar cartera;
+sí deben revisarse si Dusema es directamente sujeto respecto de una adquisición
+de su propio servicio o actúa en una función legalmente comprendida.
+
+El artículo 5.4 habla de dar trámite dentro de diez días hábiles. La Corte
+precisó que el parágrafo 3 del mismo artículo, aunque el texto publicado remite
+por error al «numeral 3», se refiere al numeral 4; la elusión de respuesta
+tiene efectos de silencio conforme a la Ley 2157. Si el negocio también es
+fuente ante un operador de información, el artículo 7 de la Ley 2573 modifica
+la Ley 1266: fija diez días para cotejar los documentos y solicitar la
+modificación del dato, y el operador debe materializarla dentro de diez días
+desde que la fuente lo informa. Para las peticiones/reclamos del artículo
+16.II.8 de la Ley 1266 continúa el plazo de quince días hábiles, prorrogable por
+ocho, con silencio positivo. Son deberes y relojes relacionados, pero no
+idénticos. La guía recomienda iniciar y documentar la gestión sustantiva dentro
+de diez días y procurar responder dentro de ese plazo; si concurren los
+supuestos de Ley 1266, mantener también sus plazos y efectos. Esta es una
+cautela operativa, no una conclusión de que todos los comercios deban aplicar
+la totalidad del régimen de fuente de información.
+
+El parágrafo 1 del artículo 5 ordenó a SIC y SFC, coordinadas con MinTIC y cada
+cual dentro de sus competencias, reglamentar protocolos dentro de seis meses
+desde la expedición. La Ley está fechada el 19 de mayo y publicada el 20; al
+corte del 29 de noviembre el plazo aparece transcurrido bajo cualquiera de
+esas referencias.
+En la búsqueda oficial se localizó la Carta Circular 77 de la SFC (18-11-2026),
+que informa un protocolo dirigido a entidades vigiladas por esa Superintendencia;
+la propia SFC describe sus cartas circulares como comunicaciones informativas.
+No se localizó una publicación conjunta SIC/SFC/MinTIC de alcance general. Esto
+no demuestra que no exista otra publicación ni permite declarar incumplimiento
+de las autoridades. Tampoco suspende las obligaciones directamente vigentes del
+artículo 5 para sujetos comprendidos. Antes de un caso real debe revalidarse el
+canal oficial y el instrumento vigente aplicable al actor.
+
 ## 5. Responsabilidades por actividad
 
 | Actividad | Dusema | Negocio cliente |
@@ -123,12 +172,12 @@ cubierta, sin presentar esa calificación como pronunciamiento vinculante.
 
 ## 6. Auditoría de los cuatro documentos
 
-| Documento | Revisión y corrección v0.12 | Límite actual |
+| Documento | Revisión y corrección v0.13 | Límite actual |
 |---|---|---|
-| Términos del servicio | Identifica al prestador según RUT aportado; distingue suscripción y condiciones particulares; preserva derechos irrenunciables; corrige retracto/reembolso; aclara crédito de Diana, roles y límites del POS; no presenta recibo interno como factura electrónica. | No vigente; contacto, canal, oferta, suspensión, SLA y flujo real del prestador necesitan verificación y detalle contractual por cliente. |
-| Política de tratamiento | Separa datos propios de Dusema y datos tratados por instrucciones del tenant; informa derechos, plazos, proveedores condicionales, retención por categorías y límites reales; incorpora cómputo ADR-SAAS-110 como interpretación operativa; añade reporte SIC de incidentes cuando aplique. | No se probaron todos los canales/proveedores, expiración física, exportación real ni supresión; tratamiento de formularios y datos por tenant requiere completar ficha y avisos. |
-| Aviso y autorización | Separa contrato empresarial de autorización personal; no autoriza en bloque publicidad/terceros; aclara titular, finalidades y manifestación afirmativa; advierte que representante del tenant no consiente por todos sus clientes. | No existe en el POS el flujo final por titular/finalidad; el aviso y la política todavía requieren URL/versión publicadas y canal de derechos operativo. |
-| Anexo de tratamiento | Define el encargo por finalidad, instrucciones, seguridad, asistencia, incidentes, proveedores, salida y supresión; especifica que anexos por tenant deben completarse. | Sigue plantilla incompleta; no acredita acuerdo de transmisión con Diana ni subencargados, destinos, seguridad pactada o instrucciones particulares aceptadas. |
+| Términos del servicio | Identifica al prestador según RUT aportado; distingue suscripción y condiciones particulares; preserva derechos irrenunciables; corrige retracto/reembolso; aclara crédito de Diana, roles y límites del POS; reconoce la vía de suplantación cuando resulte aplicable. | No vigente; contacto, canal, oferta, suspensión, SLA y flujo real del prestador necesitan verificación y detalle contractual por cliente. |
+| Política de tratamiento | Separa datos propios de Dusema y datos tratados por instrucciones del tenant; informa derechos, plazos, proveedores condicionales, retención por categorías y límites reales; incorpora cómputo ADR-SAAS-110 y distingue la vía especial de Ley 2573; añade reporte SIC de incidentes cuando aplique. | No se probaron todos los canales/proveedores, expiración física, exportación real ni supresión; tratamiento de formularios y datos por tenant requiere completar ficha y avisos. |
+| Aviso y autorización | Separa contrato empresarial de autorización personal; no autoriza en bloque publicidad/terceros; aclara titular, finalidades y manifestación afirmativa; advierte que representante del tenant no consiente por todos sus clientes y que la consulta de los documentos no depende de denuncia penal. | No existe en el POS el flujo final por titular/finalidad; el aviso y la política todavía requieren URL/versión publicadas y canal de derechos operativo. |
+| Anexo de tratamiento | Define el encargo por finalidad, instrucciones, seguridad, asistencia, incidentes, proveedores, salida y supresión; especifica que anexos por tenant deben completarse y mantiene la decisión crediticia en el negocio. | Sigue plantilla incompleta; no acredita acuerdo de transmisión con Diana ni subencargados, destinos, seguridad pactada o instrucciones particulares aceptadas. |
 
 No se identificó una cláusula que deba conservarse a pesar de contradecir una
 norma imperativa. Se corrigió la limitación principal observada en retracto y se
@@ -146,12 +195,11 @@ la casilla, por sí sola, en firma digital ni convalidan una representación
 inexistente. La evidencia se valora atendiendo a autenticidad, integridad,
 identificación, fiabilidad del método y contexto contractual.
 
-Bundle actual de trabajo: v0.12, `PREPARACION`; documentos `BORRADOR`. No se
-debe habilitar aceptación real hasta aprobar versión, ficha contractual por
-tenant y publicación exacta. El último check remoto observado para el commit
-`a08b02a` fue `Tipos y pruebas: SUCCESS`; no cubre los cambios locales v0.12.
-La nueva suite del bundle y el diff de esta revisión deben ejecutarse antes de
-actualizar el PR.
+Bundle candidato: v0.13, `PREPARACION`; documentos `BORRADOR`. No se debe
+habilitar aceptación real hasta aprobar versión, ficha contractual por tenant
+y publicación exacta. A la revisión del 29 de noviembre, PR #706 conserva en
+GitHub el HEAD previo a este complemento y su último check remoto reportado
+falló; los cambios v0.13 del worktree aún requieren pruebas y una nueva CI.
 
 ## 8. Proveedores, circulación y RNBD
 
@@ -212,7 +260,7 @@ autoridad es un bloqueo real para la exportación real.
 Staging contiene un piloto de funciones legales con identidad dedicada y una
 prueba sintética de reclamos. Producción tiene una superficie distinta; las
 funciones de reclamos/exportación/supresión no están todas publicadas, no hay
-smoke autenticado final sobre v0.12 y no se revisaron datos reales.
+smoke autenticado final sobre v0.13 y no se revisaron datos reales.
 
 La SIC indica reporte de incidentes definidos (violación de códigos, pérdida,
 robo o acceso no autorizado a una base con datos personales) dentro de quince
@@ -233,12 +281,13 @@ de mesa; no se ha certificado detección ni respuesta real.
 | Reclamos/privacidad reales | Probar canal, expediente, legitimación, asignación y constancia; migrar los permisos requeridos a producción con revisión de IAM y smoke autenticado, respetando el bloqueo global de identidad Compute/Editor. |
 | Exportación integral real | Contacto autorizado verificado, enlace de aprobación de un uso funcional, inventario completo de payloads/subcolecciones/archivos, prueba de integridad y aislamiento con tenant y entrega restringida; sin exponer el paquete en evidencias. |
 | Supresión | Procedimiento verificable por categoría, dependencias/holds, Storage/Auth/cachés y ciclos de backups; ensayo real solo con instrucción legítima y plan controlado. No afirmar borrado global mientras haya copias recuperables. |
-| Cobranza por suplantación Ley 2573 | Informar a Diana el procedimiento manual conforme a C-413/25. Decidir en otro Epic/ADR si el POS tendrá expediente/pausa/avisos, incluida denuncia del negocio y las salidas penales/civiles; no introducir ese flujo en #706 silenciosamente. |
-| Release legal | Corregir/aceptar v0.12, servir cuatro rutas iguales al bundle, correr pruebas, smoke autenticado staging, auditar PR, después planificar corte coordinado. Producción requiere autorización y gates separados. |
+| Protocolos Ley 2573 | La búsqueda al 2026-11-29 localizó la Carta Circular 77 de la SFC para vigiladas, pero no una publicación conjunta SIC/SFC/MinTIC de alcance general. Verificar en canales oficiales si existe instrumento posterior; esta falta de evidencia no suspende las obligaciones vigentes ni permite afirmar incumplimiento estatal. |
+| Cobranza por suplantación Ley 2573 | Informar a Diana el procedimiento manual conforme a C-413/25 y al artículo 5 (10 días de trámite, entrega de documentos, pausa, denuncia del negocio, reporte DIAN e investigación cuando correspondan). Decidir en otro Epic/ADR si el POS tendrá expediente/pausa/avisos; no introducir la automatización en #706 silenciosamente. |
+| Release legal | Revisar/aceptar v0.13, servir cuatro rutas iguales al bundle, correr pruebas, smoke autenticado staging, auditar PR, después planificar corte coordinado. Producción requiere autorización y gates separados. |
 
 ## 12. Conclusión final
 
-**Estado interno:** revisión normativa y redacción v0.12 completables como
+**Estado interno:** revisión normativa y redacción v0.13 completables como
 borrador, con una interpretación prudente y explícita sobre la cartera a crédito
 de Diana. **Estado de salida:** NO LISTO para aceptación contractual en
 producción ni para declarar cumplimiento legal integral. La razón no es una
@@ -260,8 +309,10 @@ prestador y de cada negocio.
 - [Ley 1266 de 2008 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488).
 - [Ley 2157 de 2021 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=173246).
 - [Ley Estatutaria 2573 de 2026, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf).
+- [Ley 2573 de 2026 — Gestor Normativo de Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=277136).
 - [Sentencia C-413/25 — Corte Constitucional](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), condicionamientos a los artículos 8 y 9.
 - [Radicado 2026539543 — CRC](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), fecha de vigencia indicada para la Ley 2573.
+- [Cartas Circulares 2026 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10115975/cartas-circulares-2026/), registro oficial de la Carta Circular 77 y descripción del carácter informativo de estas comunicaciones.
 - [Ley 4 de 1913, arts. 52 y 59–62 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426).
 - [Boletín Jurídico 124, Concepto 2026159628-004 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
 - [Ley 2300 de 2023 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990).

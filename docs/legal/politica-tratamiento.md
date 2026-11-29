@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.12 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -153,6 +153,29 @@ los tipos de datos.
 Si Dusema actúa como encargado, canaliza y colabora con el responsable sin
 divulgar información de otros titulares ni alterar datos sin instrucción válida.
 
+### Alegaciones de suplantación en adquisiciones o cartera
+
+Si se recibe una solicitud de alguien que alega que otra persona usó su identidad
+para adquirir un producto o servicio, se registra por separado de la consulta o
+reclamo ordinario de datos y se escala al responsable de la obligación. La
+solicitud de copia de los datos y documentos usados para aprobar el producto o
+servicio no se condiciona a presentar denuncia penal; se aplica una comprobación
+de identidad proporcional para evitar entregas a terceros, conforme a la
+Sentencia C-413/25.
+
+Cuando el responsable esté dentro del ámbito de la Ley 2573 de 2026, el artículo
+5.4 establece diez días hábiles para dar trámite a las solicitudes o quejas de
+personas suplantadas. Se procurará iniciar y documentar la gestión sustantiva en
+ese término y responder dentro de él cuando sea posible. Ese plazo especial no
+se confunde con los veinte días hábiles comunicados a la persona para presentar
+denuncia y soportes, ni con el término de quince días hábiles, prorrogable por
+ocho, de los reclamos de información crediticia bajo la Ley 1266. Si ambos
+regímenes concurren se registran y cumplen los plazos aplicables en paralelo;
+su interacción no se presenta como resuelta de manera vinculante. Dusema no
+califica la deuda ni declara si hubo suplantación. La cobertura de comerciantes
+no vigilados continúa siendo interpretativa; el negocio debe activar su
+procedimiento si su operación queda comprendida.
+
 ## 5. Proveedores, seguridad y circulación
 
 El acceso debe limitarse a personas y proveedores que lo necesiten y sujetarse a
@@ -237,7 +260,7 @@ sistemas. No se instala un banner que afirme cookies inexistentes.
 
 ## 6. Conservación y cambios
 
-Las categorías y plazos de conservación de este borrador 0.12 retoman decisiones
+Las categorías y plazos de conservación de este borrador 0.13 retoman decisiones
 operativas propuestas inicialmente en el borrador 0.6 y revisadas en la versión
 0.8. Siguen sujetas a comprobar que el proceso pueda ejecutarlas. Este borrador
 no fija una fecha de entrada en vigor; antes de publicarlo se debe aprobar el
