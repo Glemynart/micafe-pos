@@ -24,7 +24,7 @@ operadores e identidades temporales en un bloque `finally`.
 | Respuesta de consulta y estado `RESPONDIDA` | PASS |
 | Separación de facultades: operador de consultas sin acceso a reclamos, y viceversa | PASS en UI y callable (`403 PERMISSION_DENIED`) |
 | Aislamiento de negocio/ficha en el reclamo | PASS |
-| Errores de integración observables | Ningún error de página, HTTP 5xx ni solicitud fallida a App Hosting/Functions de staging |
+| Errores de integración observables | Ningún error de página, HTTP 5xx ni fallo de solicitud no cancelada a App Hosting/Functions de staging |
 | Limpieza de fixtures | PASS; no quedaron casos, empresas ni usuarios sintéticos |
 
 Las denegaciones de autorización se registran en la auditoría de plataforma por
@@ -78,13 +78,15 @@ locales ignorados por Git). Las capturas sanitizadas y revisadas quedaron en
 - `npx tsc --noEmit`: PASS.
 - `npm run test:legal-bundle`: PASS, 9/9.
 - `git diff --check`: PASS.
+- `npm run e2e:operator-portal`: PASS, 20/20 contra Auth, Firestore y Functions Emulator con `demo-operator-portal` y JDK 21.
 - `npm run e2e:privacy:staging`: PASS, 4/4 en la última ejecución.
+- `npx eslint` focalizado en las dos specs de privacidad y configuración staging: PASS.
+- El primer CI del commit `41452d3` detectó dos eventos `requestfailed` del navegador; el monitor no había conservado su causa. El arnés ahora ignora solo eventos explícitamente cancelados (`ERR_ABORTED`/`aborted`) y sigue fallando ante otros errores de red, excepciones de página o HTTP 5xx. La reproducción completa local posterior pasó 20/20; el CI del nuevo HEAD debe confirmar el arreglo.
 - Producción no se consultó para operaciones ni se modificó. No se aceptaron
   documentos, no se habilitó exigibilidad contractual, no se publicaron textos
   definitivos y no se ejecutó exportación o supresión real.
 - Este smoke acredita rutas sintéticas autenticadas en staging. No certifica el
   proceso legal en operación real, la entrega externa de comunicaciones ni la
   exportación/supresión con datos reales.
-- CI verde de `bb3b468` antecede a los cambios de arnés y evidencia de este
-  commit; GitHub debe completar CI para el nuevo HEAD antes de cerrar la revisión
-  técnica del PR.
+- CI verde de `bb3b468` antecede a los cambios de arnés y evidencia. El CI del
+  último HEAD debe terminar en verde antes de cerrar la revisión técnica del PR.

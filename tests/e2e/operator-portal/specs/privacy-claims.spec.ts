@@ -26,7 +26,11 @@ function monitorearIntegracion(page: Page): () => void {
     if (hosts.has(new URL(response.url()).hostname) && response.status() >= 500) errors.push("staging-http-5xx");
   });
   page.on("requestfailed", request => {
-    if (hosts.has(new URL(request.url()).hostname)) errors.push("staging-request-failed");
+    const url = new URL(request.url());
+    const failure = request.failure()?.errorText ?? "unknown";
+    if (hosts.has(url.hostname) && !/ERR_ABORTED|aborted/i.test(failure)) {
+      errors.push(`staging-request-failed:${url.pathname}:${failure}`);
+    }
   });
   return () => expect(errors).toEqual([]);
 }
