@@ -1,13 +1,14 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisiones documentales: 2026-11-25, 2026-11-26 y 2026-11-28. Versión de trabajo: `0.10`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.11`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
-`0.2` a `0.9` permanecen como versiones inmutables en sus rutas públicas. La
-`0.10` es el borrador vigente de trabajo, todavía no exigible; los assets `0.6`
-a `0.9` ya servidos en staging se conservan sin cambios.
+`0.2` a `0.10` permanecen como versiones inmutables en sus rutas públicas. La
+`0.10` es el borrador ya servido en staging; `0.11` es la revisión vigente de
+trabajo, todavía no desplegada ni exigible. Los assets `0.6` a `0.10` se
+conservan sin cambios.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión no cierra los pendientes ni convierte el texto en exigible.
@@ -64,7 +65,7 @@ sintético. El mecanismo para tramitar reclamos reales está en el
    validación independiente ante DIAN.
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.10 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.11 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
