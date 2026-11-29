@@ -1,23 +1,21 @@
 # Vigencia, reclamos y salida de datos
 
-**Decisión operativa delegada — 26 de noviembre de 2026**, bajo G-SAAS-02, M2,
-E2.2. El responsable delegó la selección de vigencia y plazos de conservación.
-Esta decisión orienta el borrador 0.6; no publica los documentos ni los hace
-exigibles. La fecha objetivo de release es 15 de diciembre de 2026, 00:00,
-hora de Colombia, condicionada a cerrar los gates técnicos, de proveedores,
-recepción de solicitudes, salida de datos y revisión jurídica. Si no se cierran,
-no habrá activación automática en esa fecha.
+**Decisión operativa revisada — 29 de noviembre de 2026**, bajo G-SAAS-02, M2,
+E2.2. Los plazos de conservación elegidos continúan como objetivos de borrador,
+no como promesas vigentes. Se retira la fecha objetivo del 15 de diciembre: no
+se asignará fecha de entrada en vigor hasta cerrar y comprobar los gates
+jurídicos, contractuales, técnicos y operativos. Este documento no publica los
+textos ni los hace exigibles.
 
 ## Vigencia
 
-Fecha objetivo de publicación: 15 de diciembre de 2026, 00:00, hora de Colombia.
-La fecha efectiva será la del release definitivo posterior al cierre de los
-gates; si el release se aplaza, también se aplaza la fecha efectiva. Términos y
-anexo contractual aplicarán a cada negocio solo después de que su administrador
-autorizado acepte la versión exacta y el servidor registre la aceptación. La
-política se hará pública desde el release; el aviso no sustituye una autorización
-personal cuando esta sea necesaria. No hay efecto retroactivo ni cambio de precio,
-Trial, vigencia comercial o acceso por la sola publicación.
+No hay fecha de publicación ni vigencia fijada. Términos y anexo contractual
+aplicarán a cada negocio solo después de que el texto final se apruebe, publique
+con su versión exacta y el administrador autorizado acepte, con recibo de
+servidor verificable. La política y el aviso deben estar accesibles antes del
+tratamiento correspondiente; el aviso no sustituye una autorización personal
+cuando esta sea necesaria. No hay efecto retroactivo ni cambio de precio, Trial,
+vigencia comercial o acceso por la sola publicación.
 
 ## Vigencia de las bases y conservación
 
@@ -88,12 +86,22 @@ del negocio. La asignación contractual no elimina los deberes legales propios d
 responsable o encargado según la operación.
 
 Una oposición al cobro por presunta suplantación debe salir de la cola ordinaria
-de cartera, evitar que el cobro continúe automáticamente y escalarse para
-determinar las medidas exigibles bajo las Leyes 1266 de 2008 y 2573 de 2026
-antes de cualquier circulación externa. Es una precaución operativa, no una
-conclusión de que la Ley 2573 aplique a todo comerciante. Su aplicabilidad a cada
-establecimiento requiere determinar si tiene la competencia descrita por esa
-norma; no se presume por conceder crédito en el POS.
+de cartera y comunicarse inmediatamente al negocio acreedor. La posición
+prudente es tratar al negocio que vende a crédito como potencialmente
+comprendido por la Ley 2573 de 2026; la SIC no ha delimitado públicamente el
+supuesto para establecimientos no vigilados. Si aplica, el negocio suspende el
+cobro de la obligación discutida y comunica el término de veinte días hábiles
+para que la persona presente denuncia y soportes. La Sentencia C-413/25 también
+exige que el negocio comprendido formule la denuncia penal correspondiente
+dentro del mismo término. Si no se presentan los documentos del titular, la
+ley permite al acreedor valorar la reanudación; el POS no la ejecuta
+automáticamente. Si se presentan y la obligación no se cancela, la suspensión
+continúa hasta decisión judicial penal (incluido el archivo de la indagación) o
+decisión judicial civil que defina la obligación. El negocio puede exonerar si
+su verificación encuentra elementos de suplantación, pero no declarar que no
+hubo. El tratamiento externo de información crediticia se analiza además bajo
+Ley 1266; las reglas de cobranza de Ley 2300 se aplican frente a consumidores
+según la relación concreta.
 
 1. Registrar fecha de recepción y consecutivo. Verificar identidad, facultad,
    dato afectado y motivo. Si falta información, requerirla dentro de los cinco
@@ -235,6 +243,7 @@ jurídico ni certifica su aplicación concreta a Dusema.
 - [SIC, alcance de Circular Externa 002 de 2025](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/alcance-de-la-circular-002-de-2025-sobre-transferencias-internacionales-de-datos).
 - [Ley 1480 de 2011, arts. 5, 49 y 50(g)](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306), [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116), and [SIC, concepto sobre relación de consumo](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/relacion-de-consumo).
 - [Ley 2573 de 2026](https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_2573_2026.htm) y [Ley 1266 de 2008](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488), para evaluar separadamente datos de cartera y alegaciones de suplantación.
+- [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), condicionamientos de los artículos 8 y 9; [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), fecha de vigencia de la Ley 2573.
 
 ## Actualización de despliegue — 25 de noviembre de 2026, 13:31 UTC
 

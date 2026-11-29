@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.11 — revisión operativa 2026-11-29. No está vigente ni aceptado. Fecha objetivo de release: 2026-12-15, condicionada a cerrar los gates; si no se cierran, se aplaza.**
+**BORRADOR 0.12 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -50,14 +50,43 @@ necesaria para prestar las funciones contratadas y conforme a instrucciones
 documentadas. La lista concreta de productos y subencargados debe cerrarse antes
 de aceptar este anexo.
 
-El uso de cartera o cuentas por cobrar dentro del POS no autoriza por sí solo
-consultas, perfiles, reportes a operadores de información ni cobros a nombre de
-Dusema. Cualquier circulación externa de datos de crédito, gestión de una
-suplantación o reporte requiere clasificar los roles y la norma aplicable,
-verificar competencia, finalidad, base jurídica, destinatario e instrucción. La
-aplicación de la Ley 1266 de 2008 o de la Ley 2573 de 2026 a un negocio concreto
-queda sujeta a revisión de su actividad; este borrador no presume que todo
-comerciante que concede plazo esté cubierto por cada régimen sectorial.
+El POS registra internamente ventas a crédito, abonos y saldos; el código
+revisado no mostró integración con operadores de información ni un proceso de
+reporte crediticio. La sola cartera interna no convierte a Dusema en acreedor,
+fuente u operador de información. Cualquier integración, consulta, perfil,
+circulación externa o reporte exige analizar de nuevo los roles, la finalidad,
+la base jurídica, la instrucción y las obligaciones ante el titular.
+
+La Ley 2573 de 2026 rige desde el 19 de noviembre de 2026, según el radicado
+oficial 2026539543 de la CRC. Su expresión «demás establecimientos comerciales
+con esta competencia» no está delimitada en general para comercios no
+vigilados. Como el negocio puede conceder crédito y cobrar ventas, se adopta la
+posición prudente de tratarlo como potencialmente comprendido, sin presentar
+esa evaluación como decisión vinculante. La SFC trasladó a la SIC preguntas
+generales sobre el alcance; su criterio para vigiladas no resuelve por sí solo
+el caso de un comercio no vigilado.
+
+La Sentencia C-413/25 condicionó los artículos 8 y 9. Si el negocio está
+comprendido, al recibir una alegación debe suspender inmediatamente el cobro de
+la obligación discutida y comunicar a la persona el plazo de veinte días
+hábiles para presentar denuncia y soportes. Dentro de ese mismo término, el
+negocio también debe formular la denuncia penal correspondiente. Si la persona
+no presenta la denuncia y los soportes, el artículo 8 permite al acreedor
+valorar la reanudación; el POS no la ejecuta automáticamente por vencimiento de
+un reloj. Si la persona presenta esos documentos y el negocio no cancela la
+obligación, la suspensión continúa hasta un pronunciamiento judicial, incluido
+el archivo de la indagación, o, en su defecto, una decisión judicial civil que
+defina la existencia de la obligación. El archivo no es cosa juzgada ni
+extingue la acción penal. Si la verificación del negocio encuentra elementos
+de suplantación, el artículo 10 permite exonerar sin exigir denuncia a la
+persona; el negocio no puede declarar que no hubo suplantación. Dusema no decide
+si ocurrió suplantación ni sustituye al negocio en el análisis y la cobranza.
+
+La Ley 2300 de 2023 regula la cobranza frente a consumidores y alcanza a quienes
+la realizan directa o indirectamente. La calidad de consumidor en ventas para
+reventa puede ser discutible; el negocio debe clasificar cada relación y, ante
+duda, aplicar al menos sus límites de canales, horario, periodicidad y respeto
+de intimidad. El anexo no autoriza a Dusema a cobrar por cuenta del negocio.
 
 Las instrucciones deben constar en el contrato, la configuración autorizada o
 una solicitud de representante cuya identidad, facultad, tenant, alcance y fecha
@@ -147,7 +176,12 @@ tiempo, consecuencias y contención; se complementará cuando haya información
 verificada. Las partes cooperarán en investigación, mitigación, preservación
 proporcional de evidencia y comunicaciones. Cada parte conserva los reportes a
 la SIC y a titulares que legalmente le correspondan; el acuerdo no presume que
-el encargado queda exento de sus deberes propios.
+el encargado queda exento de sus deberes propios. Cuando el evento corresponda
+a una violación de códigos de seguridad, pérdida, robo o acceso no autorizado a
+datos personales sujeta al Título V de la Circular Única de la SIC, cada parte
+evaluará y cumplirá el reporte que le corresponda, incluido el término de quince
+(15) días hábiles desde su detección y conocimiento por el área encargada. La
+cooperación contractual no sustituye ni retrasa ese análisis.
 
 ## 5. Subencargados y tratamiento internacional
 
@@ -245,7 +279,8 @@ y validación de la exportación/supresión que se ofrezca.
 - [Decreto 1074 de 2015, arts. 2.2.2.25.4.4, 2.2.2.25.5.1 y 2.2.2.25.5.2](https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf).
 - [SIC, concepto sobre Firebase y tratamiento por cuenta de responsable](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/uso-de-firebase-en-almacenamiento-de-datos-y-cumplimiento-normativo-en-colombia).
 - [SIC, alcance de Circular Externa 002 de 2025](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/alcance-de-la-circular-002-de-2025-sobre-transferencias-internacionales-de-datos).
-- [Ley 2573 de 2026](https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_2573_2026.htm), cuya aplicación al tratamiento de cartera de un negocio específico debe determinarse antes de habilitar ese uso.
+- [Ley 2573 de 2026, Diario Oficial 53.496](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf) y [Boletín Jurídico 124 de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/); el alcance para comercios no vigilados permanece interpretativo.
+- [Ley 2300 de 2023](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990), aplicable a las gestiones de cobranza frente a consumidores dentro de su ámbito.
 
 ## Ficha de tratamiento por tenant — completar antes de aceptar
 

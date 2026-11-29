@@ -30,11 +30,33 @@ leyenda de reclamo. Las solicitudes de consumo, suplantación, información
 crediticia o incidentes deben clasificarse aparte cuando tengan otro régimen o
 autoridad; no forzarles los plazos de esta guía. En especial, una oposición a
 una cuenta por cobrar que alegue suplantación no se debe tratar como consulta
-ordinaria ni dejar que la cola estándar continúe el cobro automáticamente. Como
-precaución operativa, poner el caso en revisión y escalarlo para determinar las
-medidas exigibles según las Leyes 1266 de 2008 y 2573 de 2026 y la competencia
-del negocio. Esto no concluye que la Ley 2573 aplique a todo comerciante que
-concede crédito; su alcance requiere análisis para cada establecimiento.
+ordinaria ni dejar que la cola estándar continúe el cobro automáticamente. Abrir
+un caso separado, preservar la fecha y comunicarlo de inmediato al negocio
+acreedor por un canal restringido. Mientras se determina la aplicación legal,
+pausar como precaución la gestión de la obligación disputada; no suspender otras
+deudas no cuestionadas sin fundamento. La posición prudente es tratar al negocio
+que vende a crédito como potencialmente comprendido por la Ley 2573 de 2026,
+cuyo artículo 8 contempla la suspensión inmediata del cobro al recibir el aviso
+de suplantación. La expresión «establecimientos comerciales con esta
+competencia» sigue sin delimitación oficial general para comercios no vigilados.
+
+Si el negocio resulta comprendido, debe informar a la persona que tiene veinte
+(20) días hábiles para presentar denuncia y soportes, y aplicar las medidas de
+suspensión previstas en los artículos 8 y 9. El artículo 8, parágrafo 1, permite
+reanudar el cobro si faltan esos soportes dentro del plazo; el artículo 9 dispone
+esperar la decisión judicial y el artículo 10 reserva a la autoridad judicial la
+decisión de que no hubo suplantación. Por esa tensión, no reanudar el cobro
+automáticamente por vencimiento de los veinte días: exigir decisión humana
+documentada sobre el caso y la regla aplicable. El negocio no debe declarar por
+sí mismo que no hubo suplantación. Dusema facilita la recepción y el traslado
+según las instrucciones y sus roles; no es el acreedor ni decide el caso.
+
+La Ley 1266 cobra relevancia si datos de la obligación se suministran a un
+operador de información; el POS revisado solo muestra cartera interna y no una
+integración de reporte. La Ley 2300 de 2023 regula las gestiones de cobranza
+frente a consumidores; en las ventas para reventa, la calidad de consumidor
+puede ser discutible. Como estándar prudente, limitar la cobranza a canales
+autorizados y horarios respetuosos y evitar contactos repetitivos o a terceros.
 
 Los roles se determinan por tratamiento. Si Dusema opera datos de clientes o
 proveedores por instrucciones de un negocio tenant, Dusema es encargado y el
@@ -113,8 +135,12 @@ se recibió la información faltante, no la fecha posterior en que el operador
 registró o verificó el caso. El plazo de cinco días para requerir subsanación
 conserva como origen la recepción inicial; la anotación del reclamo completo
 conserva su término propio de dos días. No recalcular vencimientos persistidos
-de expedientes históricos. Esta convención refleja ADR-SAAS-110 y sigue sujeta a
-revisión jurídica colombiana antes de activar el flujo con casos reales.
+de expedientes históricos. Esta convención refleja ADR-SAAS-110. La revisión
+jurídica interna la considera razonable, pero la ley no define expresamente en
+ese inciso el efecto de la subsanación y no se encontró una interpretación
+vinculante que resuelva esa lectura. Registrar siempre las fechas inicial, de
+subsanación y de vencimiento; el flujo real sigue sin habilitarse hasta probar
+los canales y permisos.
 Si no es posible responder dentro del término, comunicar antes de su vencimiento
 las razones y la nueva fecha de respuesta, que no puede superar ocho días
 hábiles adicionales.
@@ -153,8 +179,8 @@ Fuentes: [Ley 1581 de 2012, arts. 14, 15 y 18](https://www.funcionpublica.gov.co
 [Decreto 1074 de 2015, art. 2.2.2.25.4.4](https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf),
 y [ADR-SAAS-102](../../ADR-SAAS-102-tramite-reclamos-privacidad.md),
 [ADR-SAAS-103](../../ADR-SAAS-103-consultas-privacidad.md) y
-[ADR-SAAS-104](../../ADR-SAAS-104-tramite-reclamos-incompletos.md). La
-clasificación de cartera y suplantación también requiere revisar la
-[Ley 2573 de 2026](https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_2573_2026.htm)
-y la [Ley 1266 de 2008](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488)
-antes de habilitar ese flujo.
+[ADR-SAAS-104](../../ADR-SAAS-104-tramite-reclamos-incompletos.md). Véanse
+además [Ley 2573 de 2026, Diario Oficial 53.496](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf),
+[Ley 1266 de 2008](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488),
+[Ley 2300 de 2023](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990)
+y el [Boletín Jurídico 124 de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).

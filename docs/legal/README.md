@@ -1,17 +1,20 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.11`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.12`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
-`0.2` a `0.10` permanecen como versiones inmutables en sus rutas públicas. La
-`0.10` es el borrador ya servido en staging; `0.11` es la revisión vigente de
-trabajo, todavía no desplegada ni exigible. Los assets `0.6` a `0.10` se
-conservan sin cambios.
+`0.2` a `0.11` permanecen como versiones inmutables en sus rutas públicas. La
+`0.10` y `0.11` se sirvieron en staging; `0.12` es la revisión vigente de
+trabajo, no desplegada ni exigible. Los assets `0.6` a `0.11` se conservan sin
+cambios.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
-La revisión no cierra los pendientes ni convierte el texto en exigible.
+La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
+reembolso por retracto y evaluó la Ley 2573 para la cartera Bodega. No es una
+certificación profesional ni cierra los pendientes factuales y operativos; el
+texto sigue en borrador y no es exigible.
 
 La [decisión operativa inicialmente preparada para el borrador 0.6](OPERACION-Y-CONSERVACION.md)
 incorpora metadatos remotos de backups/regiones y fija objetivos por categoría
@@ -56,16 +59,17 @@ sociedad.
 ## Revisión necesaria antes de publicar
 
 La [decisión operativa de vigencia, reclamos y salida](VIGENCIA-Y-TRAMITE.md)
-fija la fecha prevista y los plazos por categoría, con el resultado del ensayo
-sintético. El mecanismo para tramitar reclamos reales está en el
+define los plazos propuestos por categoría y el resultado del ensayo sintético;
+no hay una fecha de entrada en vigor fijada. El mecanismo para tramitar reclamos reales está en el
 [ADR-SAAS-102 aceptado para implementación](../../ADR-SAAS-102-tramite-reclamos-privacidad.md).
 
-1. Completar la revisión jurídica de las cláusulas y conservar la trazabilidad
-   de los datos del prestador; el RUT suministrado fue cotejado, pero no hubo
-   validación independiente ante DIAN.
+1. Conservar la trazabilidad de los datos del prestador; el RUT suministrado fue
+   cotejado con la información del borrador, pero no hubo validación independiente
+   ante DIAN. La revisión jurídica interna y sus límites están en el [informe
+   interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.11 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.12 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
@@ -81,10 +85,9 @@ sintético. El mecanismo para tramitar reclamos reales está en el
    principal de privacidad. No hay suplente, lo que es un riesgo de continuidad,
    no un requisito legal autónomo identificado. Aún deben probarse los canales y
    el archivo restringido antes de activar casos reales.
-8. El objetivo de publicación es 2026-12-15 00:00, hora de Colombia, solo si
-   los gates cierran. Confirmar la fecha del release definitivo, comunicarla y
-   ofrecer aceptación de la versión exacta; no hay efecto retroactivo para
-   clientes existentes.
+8. No hay una fecha de entrada en vigor. Fijarla únicamente cuando se cierren
+   los gates, se apruebe el texto, se publique la versión exacta y el flujo de
+   aceptación esté comprobado; no hay efecto retroactivo para clientes existentes.
 
 Avance: backup diario Firestore de 35 días y snapshots recientes `READY`
 comprobados solo por metadatos; soporte temporal de diagnóstico y CSV parcial
@@ -262,7 +265,7 @@ de Backoffice (2/2) se verificaron después del rollout; no hubo despliegue ni
 cambios en producción.
 La matriz documento por documento de redacción, validación, aprobación,
 publicación y aceptación está en la [revisión v0.10](REVISION-V0.10-2026-11-28.md).
-La v0.11 corrige una referencia histórica de versión en los plazos de
+La v0.11 corrigió una referencia histórica de versión en los plazos de
 conservación y conserva los assets v0.10 como snapshot inmutable. Se desplegó
 solo a staging desde `8e0f798`; las cuatro rutas públicas y sus hashes se
 verificaron. Sigue como borrador y no está habilitada para aceptación. Producción
@@ -270,6 +273,27 @@ no recibió cambios. Detalle en la [revisión v0.11](REVISION-V0.11-2026-11-29.m
 y en la [evidencia del rollout](evidence/ROLLOUT-STAGING-LEGAL-PR706-8E0F798-2026-11-29.md).
 La revalidación anterior del PR está en
 [`ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md).
+
+## Revisión jurídica interna y borrador v0.12 — 2026-11-29
+
+La revisión interna consultó fuentes oficiales actualizadas y corrigió el
+reembolso por retracto a la interpretación de la Sentencia C-192 de 2026. También
+incorporó el reporte de incidentes a la SIC dentro de quince días hábiles cuando
+se configure el supuesto del Título V de la Circular Única; no equivale a una
+regla general de aviso a titulares. El
+anexo, el procedimiento y el manual incorporan una posición prudente sobre la
+Ley 2573: las ventas a crédito de Diana pueden quedar cubiertas; el POS no es el
+acreedor ni tiene una integración observada con operadores de información, y
+no se debe automatizar el reinicio de cobros por la tensión entre los artículos
+8–10. La expresión legal aún no está delimitada para comercios no vigilados.
+
+Los cuatro textos del bundle suben a `0.12`, con snapshots nuevos en
+`public/legal/v0.12/`; `0.11` permanece inmutable. Los documentos siguen
+`BORRADOR`, el bundle permanece `PREPARACION`, y se retira la fecha objetivo de
+publicación del 15 de diciembre. El detalle, niveles de certeza y fuentes están
+en el [informe jurídico interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md)
+y la [revisión documental v0.12](REVISION-V0.12-2026-11-29.md). Esto no activa
+aceptaciones reales ni certifica producción, exportación, supresión o correo.
 
 ## Decisión técnica posterior — 2026-11-28
 
@@ -281,16 +305,22 @@ abiertos.
 
 ## Hallazgo legal adicional — Ley 2573 y cartera a crédito — 2026-11-29
 
-La vigencia general diferida de la Ley 2573 ya había transcurrido al corte del
-29 de noviembre de 2026. La ley está fechada el 19 de mayo y aparece en el
-Diario Oficial 53.496 del 20 de mayo; este corte no fija el día exacto de inicio
-sin revisión jurídica del cómputo. El POS registra ventas Bodega a crédito y
-abonos, pero no tiene un proceso específico para disputas de deuda por
-suplantación. La Superfinanciera documentó que la expresión
-«establecimientos comerciales con esta competencia» no está definida en la ley
-y trasladó preguntas de alcance a la SIC. No se puede concluir con la evidencia
-actual si las ventas a crédito del tenant concreto quedan dentro de ese supuesto.
-La revisión y su impacto están en la [evaluación de la Ley 2573 y ventas a
-crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md). Este hallazgo
-no cambia la funcionalidad ni los textos del bundle v0.10; una capacidad de
-disputa de cartera requiere decisión de alcance y ADR separados.
+La Ley 2573 rige desde el 19 de noviembre de 2026, según el radicado oficial
+2026539543 de la CRC. El POS registra ventas Bodega a crédito y abonos, pero no
+tiene un proceso específico para disputas de deuda por suplantación. La
+Sentencia C-413/25 condicionó los artículos 8 y 9: si el negocio queda cubierto,
+debe formular su denuncia dentro del mismo plazo de veinte días hábiles; cuando
+se presentan denuncia y soportes, la suspensión sigue hasta decisión judicial
+penal (incluido archivo de indagación) o civil que defina la obligación. Si el
+cliente no presenta soportes, el artículo 8 permite valorar la reanudación; el
+POS no debe hacerlo automáticamente. La Corte también precisó que el negocio
+puede exonerar si su propia verificación encuentra elementos de suplantación,
+pero no declarar que no existió.
+
+La expresión «establecimientos comerciales con esta competencia» sigue sin
+delimitación general para comercios no vigilados. Por prudencia, el informe
+considera a Diana potencialmente cubierta, sin elevarlo a decisión vinculante.
+Esta lectura reemplaza la anterior descripción de una tensión irresuelta entre
+los artículos 8–10. La revisión detallada y su impacto están en la [evaluación
+de la Ley 2573 y ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
+Una función POS para estos casos requiere decisión de alcance y ADR separados.

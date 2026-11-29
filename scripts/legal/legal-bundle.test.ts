@@ -101,3 +101,18 @@ test("los assets v0.10 servidos en staging conservan sus hashes versionados", as
     assert.equal(sha256Utf8Lf(content), expectedSha256, `${fileName}: hash v0.10 alterado`);
   }
 });
+
+test("los assets v0.11 servidos en staging conservan sus hashes versionados", async () => {
+  const stagedHashes: Readonly<Record<string, string>> = {
+    "terminos-servicio.md": "2c394afdef8d1c7093bdaadbc37436b4eaa3af3b326eedd65c806e94868fc872",
+    "politica-tratamiento.md": "cab692b788a14ea969fe0668924b407e4a16151b90d1266b9ffa992f8e5b7400",
+    "aviso-autorizacion.md": "3b27afb6ed58df9057ec0eb5ec70659705db4f2dedb639d9d8d3ad9cf42ca03e",
+    "anexo-tratamiento.md": "60c56df74ec8a431c87c0a1de5bd38963959e23248c5d291f9accd9499ac5801",
+  };
+
+  for (const [fileName, expectedSha256] of Object.entries(stagedHashes)) {
+    const assetPath = path.join(process.cwd(), "public", "legal", "v0.11", fileName);
+    const content = normalizeLf(await readFile(assetPath));
+    assert.equal(sha256Utf8Lf(content), expectedSha256, `${fileName}: hash v0.11 alterado`);
+  }
+});

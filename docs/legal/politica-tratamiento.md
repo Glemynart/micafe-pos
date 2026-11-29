@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.11 — revisión 2026-11-29. No está vigente ni es exigible. Fecha objetivo de release: 2026-12-15 00:00, hora de Colombia, condicionada a cerrar los gates; si no se cierran, se aplaza.**
+**BORRADOR / PREPARACIÓN 0.12 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -125,12 +125,16 @@ negocio cliente debe designar respecto de sus propios tratamientos.
 Las consultas se atienden en hasta diez días hábiles desde su recepción. Si no
 es posible responder dentro de ese término, se comunica el motivo y la fecha de
 respuesta; la extensión no supera cinco días hábiles siguientes al vencimiento
-del término inicial. Los reclamos completos se atienden en hasta quince días
-hábiles desde el día siguiente a su recepción; si llegan incompletos, el plazo
-de respuesta se cuenta desde la recepción verificable de la información que los
-completa, conforme a ADR-SAAS-110 y sujeto a revisión jurídica antes de publicar
-esta política. Si no es posible responder, se informa el motivo y la fecha, con
-extensión máxima de ocho días hábiles. Se aplican las reglas
+del término inicial. Para los nuevos expedientes, Dusema cuenta los quince días
+hábiles de respuesta desde el día siguiente a la recepción verificable del
+reclamo completo; si hubo subsanación, conserva la fecha inicial y registra la
+fecha efectiva en que recibió la información faltante. Esta es la regla
+operativa adoptada en ADR-SAAS-110 para resolver una ambigüedad del artículo 15:
+la ley fija quince días desde el recibo del reclamo, pero no dice expresamente
+en ese inciso si un reclamo incompleto reinicia el cómputo al completarse. No es
+una interpretación vinculante de la SIC o de un juez. Los vencimientos
+históricos no se recalculan. Si no es posible responder, se informa el motivo y
+la fecha, con extensión máxima de ocho días hábiles. Se aplican las reglas
 legales para completar reclamos, remitirlos al competente y dejar constancia de
 su trámite. Antes de acudir a la SIC se agota la consulta o el reclamo cuando la
 ley así lo exige.
@@ -204,10 +208,18 @@ y alcance, conservando evidencia y limitando la entrega a lo exigible.
 
 Los incidentes deben evaluarse y gestionarse para determinar las comunicaciones
 al responsable, a los titulares o a la SIC que exijan las normas e instrucciones
-vigentes. El análisis de inscripción en el RNBD es independiente de la evaluación
-de incidentes. El procedimiento debe identificar responsable, fechas relevantes,
-alcance, medidas y seguimiento, sin exponer datos adicionales a los afectados;
-la operación y sus canales siguen pendientes de comprobación.
+vigentes. Para las violaciones de códigos de seguridad, pérdida, robo o acceso
+no autorizado a datos personales que deban reportarse conforme al Título V de la
+Circular Única de la SIC, el reporte corresponde dentro de los quince (15) días
+hábiles siguientes a su detección y conocimiento por la persona o área encargada
+de atenderlos; el deber también puede alcanzar a responsables no obligados al
+RNBD y a encargados. Se debe verificar el supuesto y canal aplicables, sin
+confundir ese término con una regla general de aviso a titulares. El análisis
+de inscripción en el RNBD es independiente del reporte de incidentes. El
+procedimiento debe identificar responsable, fechas relevantes, alcance,
+medidas y seguimiento, sin exponer datos adicionales a los afectados; la
+operación y sus canales siguen pendientes de comprobación ([SIC, reporte de
+incidentes](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad)).
 
 En los inicios de sesión de administración y del POS, la opción «Recordar usuario»
 o «Recordar código operativo» inicia desmarcada. Si la persona la activa, el código
@@ -225,14 +237,13 @@ sistemas. No se instala un banner que afirme cookies inexistentes.
 
 ## 6. Conservación y cambios
 
-Las categorías y plazos de conservación de este borrador 0.11 retoman decisiones
+Las categorías y plazos de conservación de este borrador 0.12 retoman decisiones
 operativas propuestas inicialmente en el borrador 0.6 y revisadas en la versión
-0.8. Siguen sujetas a revisión jurídica y a comprobar que el proceso pueda
-ejecutarlas. La fecha objetivo de release es el 15 de diciembre de 2026 a
-las 00:00, hora de Colombia. La fecha efectiva será la del release definitivo
-posterior al cierre de los gates; si el release se aplaza, también se aplaza la
-vigencia. Publicar la política informativa no equivale a autorización personal ni
-produce efecto retroactivo.
+0.8. Siguen sujetas a comprobar que el proceso pueda ejecutarlas. Este borrador
+no fija una fecha de entrada en vigor; antes de publicarlo se debe aprobar el
+contenido, validar los canales y confirmar que los plazos técnicos puedan
+cumplirse. Publicar la política informativa no equivale a autorización personal
+ni produce efecto retroactivo.
 
 | Categoría | Período previsto y disposición |
 |---|---|

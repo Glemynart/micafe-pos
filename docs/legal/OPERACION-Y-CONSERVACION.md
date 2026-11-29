@@ -1,9 +1,9 @@
 # Operación, proveedores y conservación — decisión operativa para borrador 0.6
 
 Fecha: 2026-11-26. Estado: **DECISIÓN OPERATIVA DEL PRESTADOR PARA EL BORRADOR 0.6; NO PUBLICADA NI ACTIVADA**.
-La fecha objetivo es 2026-12-15 00:00, hora de Colombia, condicionada a cerrar
-los gates. Esta decisión no activa contratos, no prueba capacidad técnica ni
-ejecuta borrado, exportación, migración o cambios de proveedor.
+Esta decisión no fija una fecha de entrada en vigor ni activa contratos. No
+prueba capacidad técnica ni ejecuta borrado, exportación, migración o cambios de
+proveedor; la publicación depende del cierre comprobable de los gates.
 
 La [comprobación posterior](CIERRE-COMPROBACIONES-2026-11.md) registró Gmail
 personal, términos online Google, soft delete de siete días en los buckets
@@ -153,12 +153,24 @@ no sustituye un procedimiento operativo completo.
 
 Las funciones de cartera registran cuentas por cobrar entre negocios; no
 acreditan por sí solas autorización para reportar datos a operadores de
-información o para perfilar riesgo. La Ley 2573 de 2026, junto con las Leyes
-1266 de 2008 y 1581 de 2012, debe revisarse antes de tramitar una oposición al
-cobro que alegue suplantación o de habilitar cualquier reporte. La definición de
-los «establecimientos comerciales con esta competencia» requiere evaluación
-jurídica para el negocio y la operación concretos; no se presume cobertura ni
-exclusión.
+información o para perfilar riesgo. La Ley 2573 de 2026 está vigente desde el 19
+de noviembre de 2026, según la CRC. Como el negocio vende con plazo y cobra
+obligaciones, la posición prudente es tratarlo como potencialmente cubierto por
+las reglas de suplantación y suspensión, aunque la SIC no ha delimitado en
+general «establecimientos comerciales con esta competencia» para comercios no
+vigilados. La Sentencia C-413/25 condicionó los artículos 8 y 9: si el supuesto
+aplica, el negocio debe presentar su denuncia penal dentro del mismo término de
+veinte días hábiles que se informa a la persona; si esta presenta denuncia y
+soportes y no se cancela la obligación, la suspensión dura hasta decisión
+judicial penal (incluido archivo de la indagación) o decisión judicial civil
+que defina la obligación. El artículo 8 permite valorar reanudación si la
+persona no presenta los documentos en el plazo; el POS no la ejecuta por reloj,
+sin revisar el expediente y el deber propio del negocio. Si la verificación del
+negocio encuentra elementos de suplantación, el artículo 10 permite exonerar;
+el negocio no declara que no hubo suplantación. Dusema no es acreedor ni decide
+si hubo delito. La Ley 2300 de 2023 se aplica a gestiones de cobranza frente a
+consumidores; para venta mayorista a revendedores, la calidad de consumidor debe
+evaluarse por relación.
 
 ## 3. Inventario de proveedores
 
@@ -429,7 +441,7 @@ revisión del caso y derechos aplicables; no autoriza una eliminación precipita
 - [Decreto 1074 de 2015, arts. 2.2.2.25.4.4 y 2.2.2.25.5.1–.2](https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf).
 - [SIC, concepto sobre Firebase y transmisión por cuenta del responsable](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/uso-de-firebase-en-almacenamiento-de-datos-y-cumplimiento-normativo-en-colombia).
 - [SIC, alcance de la Circular 002 de 2025](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/alcance-de-la-circular-002-de-2025-sobre-transferencias-internacionales-de-datos).
-- [Ley 2573 de 2026](https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_2573_2026.htm).
+- [Ley 2573 de 2026](https://www.cancilleria.gov.co/normograma/compilacion/docs/ley_2573_2026.htm), [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm) y [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf).
 
 Los plazos operativos 30/60 días y 12 meses, y la entrega de salida, no provienen
 de una obligación general de SaaS. El prestador los seleccionó para el borrador

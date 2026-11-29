@@ -1690,3 +1690,23 @@ completa está en [`PROVEEDORES-EVIDENCIA-2026-11.md`](PROVEEDORES-EVIDENCIA-202
   exista. No hay conclusión sobre la obligación de Diana ni sobre la función
   de Dusema como proveedor del POS.
 - Fuentes: [Ley 2573, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), [Ley 4 de 1913 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426) y [Boletín Jurídico 124 — SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
+
+## Actualización de alcance — Sentencia C-413/25 — 2026-11-29
+
+- La evidencia nueva de la Corte Constitucional supersede la lectura anterior
+  que dejaba los artículos 8–10 como tensión normativa irresuelta. El
+  condicionamiento al artículo 8 exige que el establecimiento cubierto formule
+  la denuncia penal correspondiente dentro del mismo término de veinte días
+  hábiles comunicado a la persona. El artículo 9, condicionado por la Corte,
+  mantiene suspendido el cobro hasta decisión judicial penal (incluido archivo
+  de indagación) o, en su defecto, decisión judicial civil que determine la
+  obligación. La verificación del negocio que encuentra elementos de
+  suplantación permite exonerar bajo el artículo 10; no permite declarar que no
+  hubo suplantación.
+- La CRC indicó en el radicado 2026539543 que la Ley 2573 rige desde el
+  2026-11-19. Se actualizan la guía interna, el anexo, la evidencia específica,
+  el informe jurídico y el borrador v0.12. El alcance de la frase «demás
+  establecimientos comerciales con esta competencia» continúa sin resolución
+  general localizada para comercios no vigilados; el informe considera a Diana
+  potencialmente cubierta como posición prudente de trabajo.
+- Fuentes oficiales: [Sentencia C-413/25 — Corte Constitucional](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), [Ley 2573/2026](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf) y [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf).

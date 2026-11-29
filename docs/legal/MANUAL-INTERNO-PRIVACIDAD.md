@@ -4,10 +4,12 @@
 
 Este borrador reúne las reglas internas de Dusema para tratar datos personales
 propios y los que procesa por instrucciones de los negocios que usan el POS.
-Debe revisarse y adoptarse por el prestador, y contrastarse con la operación y
-la asesoría jurídica, antes de tratarlo como procedimiento vigente. La política
-externa de tratamiento informa a los titulares; este documento organiza las
-prácticas internas y no la reemplaza. El repositorio donde se versiona es
+La revisión jurídica interna de documentos y normas se registró en
+[el informe de 2026-11-29](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
+Antes de tratar este texto como procedimiento vigente, el prestador debe
+adoptarlo y verificar los hechos, canales y capacidades operativas. La política
+externa informa a los titulares; este documento organiza las prácticas internas
+y no la reemplaza. El repositorio donde se versiona es
 público: no agregar aquí expedientes, identificaciones, credenciales ni otra
 información personal o confidencial.
 
@@ -98,21 +100,57 @@ requerimiento, registrar el desistimiento conforme a la ley. Recibido completo,
 incluir la leyenda «reclamo en trámite» y su motivo en el registro afectado en
 un máximo de dos días hábiles y mantenerla hasta decidirlo.
 
-El artículo 15 fija quince días hábiles contados desde el día siguiente al
-recibo del reclamo completo. Si no puede responderse en ese plazo, informar al
-solicitante los motivos y la fecha de respuesta; esa fecha no puede superar
-ocho días hábiles adicionales. Para nuevos expedientes, ADR-SAAS-110 fija el
-cómputo interno desde el día siguiente a la recepción verificable del reclamo
-completo; los vencimientos históricos se conservan. La regla de calendario de
-ADR-SAAS-104 es una convención operativa y no una interpretación oficial:
-mientras tenga revisión jurídica pendiente, el responsable debe proteger el
-término más corto razonablemente aplicable y escalar cualquier duda.
+El artículo 15 fija quince días hábiles desde el día siguiente al recibo del
+reclamo. Para los casos nuevos, ADR-SAAS-110 adopta como regla operativa contar
+desde la recepción verificable del reclamo completo; la ley no define
+expresamente en ese inciso el efecto de una subsanación. Esta es una
+interpretación jurídica razonable, no una lectura vinculante de la SIC o de un
+juez. Se conservan fechas y vencimientos históricos. Si no puede responderse en
+el plazo, informar antes del vencimiento los motivos y la fecha de respuesta,
+que no puede superar ocho días hábiles adicionales. La regla de calendario de
+ADR-SAAS-104 es una convención operativa versionada, no una interpretación
+oficial.
 
 No cerrar un caso sin registrar decisión, fundamento, respuesta, fecha,
 constancia de entrega o intento, anotación en el registro afectado cuando
 corresponda y el destino de la evidencia. Una queja que corresponda a un
 negocio se traslada con la fecha original y se coordina sin revelar datos del
 solicitante antes de verificar legitimación.
+
+### 3.3.1 Alegación de suplantación en una deuda del negocio
+
+Una disputa de deuda con alegación de suplantación no se tramita solo como
+reclamo ordinario de datos ni se deja seguir por el proceso normal de cobranza.
+Abrir un caso separado, conservar la fecha y soportes mínimos, y notificar sin
+demora al negocio acreedor. Como precaución, detener recordatorios y cobros de la
+obligación discutida mientras se confirma el alcance; no afectar cuentas distintas.
+
+La Ley 2573 de 2026 rige desde el 19 de noviembre de 2026, según la CRC. La
+posición prudente es que un negocio que concede crédito puede estar dentro de
+«demás establecimientos comerciales con esta competencia», aunque la SIC aún
+no ha delimitado públicamente esa categoría para comercios no vigilados. Si
+resulta aplicable, el negocio debe suspender de inmediato el cobro y comunicar
+el término de veinte días hábiles para aportar denuncia y soportes. La
+Sentencia C-413/25 condicionó el artículo 8: dentro del mismo término el propio
+negocio comprendido debe presentar la denuncia penal correspondiente. Si la
+persona no presenta denuncia y soportes, el artículo 8 permite al acreedor
+valorar reanudar; el POS no lo hace automáticamente al vencer el plazo. Si la
+persona los presenta y el negocio no cancela la obligación, la suspensión
+continúa hasta pronunciamiento judicial, incluido el archivo de la indagación,
+o decisión judicial civil que defina la obligación. El artículo 10 permite
+exonerar cuando la verificación del negocio encuentra elementos de suplantación;
+el negocio no decide que no hubo suplantación. Dusema es proveedor
+tecnológico/encargado en la cartera del tenant; no es acreedor, no declara la
+deuda válida y no decide si hubo delito.
+
+El artículo 7 de la Ley 2573 modifica el trámite de hábeas data de la Ley 1266
+cuando actúa una fuente de información. El POS revisado registra cartera
+internamente y no integra un operador de información; no habilitar reportes o
+consultas externas sin nuevo análisis jurídico, base jurídica, instrucción y
+controles. La Ley 2300 aplica a gestiones de cobranza frente a consumidores;
+ante relaciones B2B de reventa la calidad del deudor puede ser distinta, por lo
+que se aplicará un estándar prudente de canales autorizados, horarios y no
+hostigamiento.
 
 ### 3.4 Incidentes de seguridad
 
@@ -128,8 +166,15 @@ pueda afectar datos personales:
    Cuando actúe como encargado, informar al negocio responsable y asistirlo de
    acuerdo con el contrato y los hechos verificados.
 4. Evaluar obligaciones de comunicación a titulares y autoridades, destinatario,
-   contenido y plazo aplicables con asesoría competente. No inferir que un
-   evento es reportable o no reportable sin esa evaluación.
+   contenido y plazo aplicables. Para violaciones de códigos de seguridad,
+   pérdida, robo o acceso no autorizado a datos personales, comprobar si aplica
+   el reporte ante la SIC del Título V de su Circular Única: la guía oficial
+   fija quince (15) días hábiles desde que se detecta y llega a conocimiento de
+   la persona o área que atiende incidentes, también para responsables no
+   obligados al RNBD y encargados. Verificar el alcance del evento y el canal
+   vigente; no confundir este reporte con una regla general de aviso a titulares.
+   No inferir que un evento es reportable o no reportable sin documentar esa
+   evaluación.
 5. Documentar decisión, fundamento, comunicaciones, seguimiento y cierre.
 
 El simulacro documentado es de mesa; no certifica detección, notificación ni
@@ -185,7 +230,7 @@ incidente; también registra una revisión periódica y los elementos correctivo
 
 Este borrador no queda adoptado hasta cerrar y dejar evidencia de:
 
-- revisión jurídica colombiana de documentos, calendario y procesos;
+- adopción expresa del manual y asignación de responsables de continuidad;
 - contacto y canal de recepción/respuesta externos verificados, con medio
   restringido para expedientes y cobertura de continuidad;
 - implementación y pruebas sintéticas de la facultad/callables/UI dedicada
@@ -211,3 +256,4 @@ clientes ni declarar el servicio legalmente certificado.
 - [Política para titulares](politica-tratamiento.md), [aviso](aviso-autorizacion.md), [términos](terminos-servicio.md) y [anexo por negocio](anexo-tratamiento.md), todos borradores.
 - [Consultas y reclamos](PROCEDIMIENTO-CONSULTAS-PRIVACIDAD.md), [conservación](OPERACION-Y-CONSERVACION.md), [salida](IMPLEMENTACION-SALIDA.md) e [inventario de proveedores](PROVEEDORES-EVIDENCIA-2026-11.md).
 - [ADR-SAAS-104](../../ADR-SAAS-104-tramite-reclamos-incompletos.md), [ADR-SAAS-110](../../ADR-SAAS-110-plazo-reclamo-completo.md), [ADR-SAAS-109](../../ADR-SAAS-109-facultad-contacto-exportacion.md) y [ADR-SAAS-111](../../ADR-SAAS-111-acceso-acls-storage.md).
+- [Ley 2573 de 2026](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), [Boletín Jurídico 124 de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/) y [Ley 2300 de 2023](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990).

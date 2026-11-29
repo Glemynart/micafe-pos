@@ -1,6 +1,6 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.11 — 2026-11-29. No está vigente ni es exigible. Fecha objetivo de release: 2026-12-15 00:00, hora de Colombia, condicionada a cerrar los gates; si no se cierran, se aplaza.**
+**BORRADOR 0.12 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
@@ -59,14 +59,18 @@ celebración del contrato de servicios. Debe evaluarse la excepción legal cuand
 la prestación haya comenzado con acuerdo del consumidor; no se presume por
 crear la cuenta ni por una aceptación general que no documente ese acuerdo.
 
-En comercio electrónico, la devolución por retracto se realiza dentro del plazo
-legal de hasta quince días calendario desde el ejercicio del derecho y una vez
-se cumplan las condiciones legales aplicables, incluida la entrega de los datos
-correctos y completos requeridos y la devolución del producto cuando corresponda.
-El prestador debe informar claramente las opciones de devolución disponibles;
-no se presume que el sistema procese automáticamente reembolsos. La reversión
-de pagos es un mecanismo distinto y solo aplica cuando concurran sus requisitos
-legales.
+Cuando proceda el retracto en alguna de las modalidades contractuales previstas
+en el artículo 47 de la Ley 1480 de 2011, el reembolso de las sumas pagadas no
+excederá quince (15) días calendario desde el ejercicio del derecho, una vez se
+cumplan las condiciones legales aplicables, incluida la entrega de datos
+correctos y completos y la devolución del producto cuando corresponda. La Corte
+Constitucional fijó que este plazo se aplica de manera uniforme a esas
+modalidades, no solo al comercio electrónico. El prestador debe informar las
+opciones de devolución disponibles; no se presume que el POS procese
+automáticamente reembolsos. La reversión de pagos es distinta y solo aplica a
+operaciones electrónicas cuando concurran sus requisitos legales ([Ley 1480 de
+2011, art. 47](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306);
+[Sentencia C-192 de 2026](https://www.corteconstitucional.gov.co/relatoria/2026/c-192-26.htm)).
 
 Antes de contratar se informa precio total, impuestos y cargos aplicables,
 duración, prestaciones, restricciones y condiciones de activación, así como el
@@ -114,6 +118,22 @@ Los datos personales se rigen por la política y el anexo de tratamiento.
 El acceso de soporte debe tener una finalidad autorizada, limitarse a lo necesario
 y respetar los controles de acceso. Aceptar estos términos no concede acceso
 indiscriminado ni autoriza campañas publicitarias.
+
+El POS permite al negocio registrar ventas a crédito, abonos y saldos. El negocio
+decide si concede el plazo, verifica al comprador, pacta vencimientos, conserva
+soportes y realiza la cobranza. Dusema proporciona la herramienta y no es parte
+de esa venta, acreedor del comprador ni operador de información crediticia; la
+funcionalidad tampoco autoriza consultar o reportar datos a terceros. Esta
+asignación no excluye deberes legales propios de Dusema como proveedor o
+encargado. Si una persona disputa una deuda y alega suplantación, el negocio
+debe activar su procedimiento y analizar de inmediato la Ley 2573 de 2026; Dusema
+coordinará la solicitud dentro de sus roles y no decidirá por el negocio ni por
+las autoridades si ocurrió una suplantación.
+
+Si el negocio realiza gestiones de cobranza frente a consumidores, debe respetar
+los canales autorizados, horarios, periodicidad y demás límites de la Ley 2300
+de 2023. La aplicación a una obligación comercial B2B depende de la calidad del
+deudor y de la operación; el POS no automatiza ni certifica ese cumplimiento.
 
 ## 6. Alcance operativo y fiscal
 
