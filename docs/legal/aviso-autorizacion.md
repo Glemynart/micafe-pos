@@ -1,16 +1,17 @@
 # Aviso de privacidad de Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## Aviso propuesto para datos propios del servicio
 
 Sebastián Agudelo Muñoz, prestador declarado de Dusema POS, identificado según
 los datos suministrados con NIT 1000292576-3, con domicilio declarado en Apartadó,
-Antioquia y dirección indicada para notificaciones y correspondencia Calle 92
-#95A-119, es el contacto operativo de privacidad designado por el prestador. El
-correo segucor0526@gmail.com, el teléfono +57 310 333 7837 y la dirección se
-incorporan según lo informado; su recepción efectiva debe estar disponible
-antes de anunciarlos como canales habilitados.
+Antioquia y dirección principal declarada en el RUT: Calle 92 #95A-119, es el
+contacto operativo de privacidad designado por el prestador. El correo
+segucor0526@gmail.com, el teléfono +57 310 333 7837 y la
+dirección se incorporan según lo informado. La dirección no se presenta como
+canal de notificación judicial o de solicitudes, y la recepción efectiva de los
+demás canales debe comprobarse antes de anunciarlos como habilitados.
 
 Para los datos que Dusema trata con finalidades propias —como los de identificación
 y contacto del contratante, cuentas autorizadas, soporte y relación comercial—

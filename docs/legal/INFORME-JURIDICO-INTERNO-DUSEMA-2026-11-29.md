@@ -4,6 +4,13 @@
 **Ámbito:** preparación de G-SAAS-02 → M2 → E2.2, PR #706.  
 **Naturaleza:** revisión interna fundamentada en fuentes oficiales y en evidencia del repositorio. No es concepto vinculante de autoridad, dictamen de abogado ni certificación de cumplimiento.
 
+> **Actualización de vigencia documental:** la revisión jurídica sustantiva de
+> v0.14 continúa como base. El estado posterior del PR #706, el smoke autenticado
+> 4/4 de la v0.14 en staging y el borrador vigente v0.15 están en el
+> [cierre jurídico-operativo](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md). Las
+> referencias operativas anteriores de este informe son históricas y no
+> sustituyen ese cierre.
+
 ## 1. Conclusión ejecutiva
 
 La revisión documental 0.14 corrige la conclusión anterior sobre la Ley 2573:

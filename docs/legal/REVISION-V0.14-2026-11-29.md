@@ -1,5 +1,10 @@
 # Revisión jurídica complementaria — borrador legal v0.14
 
+> Esta revisión conserva el estado observado al redactarse. Después, la v0.14
+> se sirvió en staging y pasó el smoke autenticado 4/4 de #706; la v0.15 es el
+> borrador actual, no desplegado. Consulte el [cierre jurídico-operativo más
+> reciente](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md) para el estado vigente.
+
 **Consulta y corte:** 29 de noviembre de 2026.
 **Alcance:** revisión del modelo de Dusema POS y de los cuatro documentos de
 `G-SAAS-02 → M2 → E2.2`, para el PR #706.

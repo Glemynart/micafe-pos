@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -17,10 +17,13 @@ las finalidades y los medios esenciales de tratamiento de los datos personales
 que introduce o administra en Dusema POS para sus clientes, proveedores y
 personal; respecto de esas operaciones actúa como responsable. Sebastián Agudelo
 Muñoz, NIT 1000292576-3, persona natural prestadora de Dusema POS, con domicilio
-registrado para notificaciones en Calle 92 #95A-119, Apartadó, Antioquia,
-Colombia; correo segucor0526@gmail.com y teléfono 3103337837, contacto operativo
-de privacidad designado por el prestador, actúa como encargado únicamente cuando
-trata esos datos siguiendo instrucciones documentadas del negocio.
+declarado en Apartadó, Antioquia, y dirección principal informada en el RUT en
+Calle 92 #95A-119, Apartadó, Antioquia; correo segucor0526@gmail.com y teléfono
++57 310 333 7837, contacto operativo de privacidad designado por el prestador,
+actúa como encargado únicamente cuando trata esos datos siguiendo instrucciones
+documentadas del negocio. La dirección no se presenta como canal de notificación
+judicial ni se afirma que esté habilitada para recibir comunicaciones; su
+disponibilidad no ha sido comprobada.
 
 Los roles dependen de cada tratamiento, no solo del nombre que se les dé en este
 anexo. Dusema puede actuar como responsable independiente para datos que trata

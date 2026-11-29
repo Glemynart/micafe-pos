@@ -1,16 +1,18 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
 Sebastián Agudelo Muñoz, prestador de Dusema POS, identificado con NIT
-1000292576-3, con domicilio en Apartadó, Antioquia, y dirección para
-notificaciones y correspondencia en Calle 92 #95A-119, Colombia; correo
+1000292576-3, con domicilio declarado en Apartadó, Antioquia, y dirección
+principal declarada en el RUT en Calle 92 #95A-119, Apartadó, Antioquia; correo
 segucor0526@gmail.com y teléfono +57 310 333 7837, es el contacto operativo
 principal de privacidad designado por el prestador para los tratamientos propios
 de Dusema. La atención de solicitudes se asigna a este contacto; esta información
-no implica disponibilidad continua.
+no implica disponibilidad continua. La dirección no se anuncia como canal de
+notificación judicial o de solicitudes, pues su disponibilidad para recibirlas
+no se ha comprobado.
 
 Actúa como responsable respecto de los datos para los cuales determina las
 finalidades de contratación, soporte y administración propia del servicio.
@@ -267,7 +269,7 @@ sistemas. No se instala un banner que afirme cookies inexistentes.
 
 ## 6. Conservación y cambios
 
-Las categorías y plazos de conservación de este borrador 0.13 retoman decisiones
+Las categorías y plazos de conservación de este borrador 0.15 retoman decisiones
 operativas propuestas inicialmente en el borrador 0.6 y revisadas en la versión
 0.8. Siguen sujetas a comprobar que el proceso pueda ejecutarlas. Este borrador
 no fija una fecha de entrada en vigor; antes de publicarlo se debe aprobar el

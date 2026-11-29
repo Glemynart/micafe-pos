@@ -1,23 +1,25 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.14`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.15`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
-`0.2` a `0.13` permanecen como versiones inmutables en sus rutas públicas. La
-`0.10`, `0.11` y `0.13` se sirvieron en staging; `0.14` es el borrador vigente
-de trabajo, todavía no desplegado ni exigible. Los snapshots `0.2` a `0.13` se
-conservan inmutables.
+`0.2` a `0.14` permanecen como versiones inmutables en sus rutas públicas. Las
+versiones `0.10`, `0.11`, `0.13` y `0.14` se sirvieron en staging; la v0.14 se
+usó en el smoke autenticado 4/4 de #706. La v0.15 es el nuevo borrador de trabajo,
+no desplegado ni exigible. Se conservan inmutables los snapshots históricos.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
 reembolso por retracto y evaluó la Ley 2573 para la cartera Bodega. La revisión
 complementaria v0.14 concluye que la cobertura de Diana no está determinada y
-ajusta el análisis de proveedores. No es una certificación profesional ni cierra
-los pendientes factuales y operativos; el texto sigue en borrador y no es
-exigible. Véanse la [revisión v0.14](REVISION-V0.14-2026-11-29.md) y el
-[informe interno actualizado](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
+ajusta el análisis de proveedores. La v0.15 corrige la clasificación de la
+dirección del RUT y las referencias de versión; no cambia la conclusión legal.
+No es una certificación profesional ni cierra los pendientes factuales y
+operativos; el texto sigue en borrador y no es exigible. Véanse la
+[revisión v0.14](REVISION-V0.14-2026-11-29.md), el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md) y el
+[cierre jurídico-operativo](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md).
 
 La [decisión operativa inicialmente preparada para el borrador 0.6](OPERACION-Y-CONSERVACION.md)
 incorpora metadatos remotos de backups/regiones y fija objetivos por categoría
@@ -72,7 +74,7 @@ no hay una fecha de entrada en vigor fijada. El mecanismo para tramitar reclamos
    interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.14 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.15 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
@@ -381,10 +383,22 @@ contractual no resuelto, no incidente confirmado. Los términos Google se
 declararon aceptados online, pero la cuenta, versión aplicable y ubicaciones no
 se verificaron. Véase el [informe interno v0.14](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 
-El bundle permanece `PREPARACION`, los cuatro documentos `BORRADOR`, y el PR
-#706 sigue en draft. No se desplegó v0.14, no se activó aceptación, no se
-exportaron/borraron datos reales y ADR-SAAS-113 de enforcement global sigue
-propuesto, sujeto al gate de arquitectura.
+El bundle de aquella revisión permaneció `PREPARACION`, los cuatro documentos
+`BORRADOR`, y ADR-SAAS-113 siguió propuesto. Posteriormente, la v0.14 se sirvió
+en staging y el smoke de #706 la verificó; producción no cambió. La v0.15,
+incorporada en este PR, aún no se ha desplegado. No se activó aceptación ni se
+exportaron/borraron datos reales. El estado actual del PR y de los gates está en
+el [cierre jurídico-operativo](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md).
+
+## Actualización v0.15 — 2026-11-29
+
+La v0.15 conserva los cuatro documentos como borradores y el bundle en
+`PREPARACION`. Corrige la dirección principal indicada en el RUT: no la llama
+canal de notificación judicial ni afirma que esté habilitada para recibir
+solicitudes. Normaliza el teléfono y elimina una referencia obsoleta a v0.13 en
+la política. No cambia las conclusiones normativas ni autoriza publicación,
+aceptación o despliegue. La v0.14 de staging se conserva como evidencia del
+smoke ya realizado; no se repite ese recorrido por esta corrección editorial.
 
 ## Rollout v0.13 en staging — 2026-11-29
 

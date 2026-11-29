@@ -1,16 +1,18 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
 El servicio Dusema POS es prestado por Sebastián Agudelo Muñoz, con NIT
 1000292576-3 y domicilio declarado en Apartadó, Antioquia, Colombia. El prestador
-indica como dirección para notificaciones judiciales y correspondencia Calle 92
-#95A-119. Contacto: segucor0526@gmail.com y +57 310 333 7837. La dirección no
-implica atención presencial. El correo, el teléfono y el canal postal se
-incorporan según lo declarado por el prestador; su recepción, monitoreo y
-seguimiento deben estar disponibles para anunciarlos como canales operativos.
+declaró en su RUT como dirección principal Calle 92 #95A-119, Apartadó,
+Antioquia. Esta dirección no se presenta como canal de notificación judicial ni
+de atención presencial; no se ha probado su disponibilidad para recibir
+comunicaciones del servicio. Contacto declarado: segucor0526@gmail.com y
++57 310 333 7837. El correo, el teléfono y la dirección solo podrán anunciarse
+como canales operativos cuando se comprueben su disponibilidad, recepción,
+monitoreo y seguimiento.
 
 ## 2. Objeto y contratación
 
