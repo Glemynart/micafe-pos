@@ -41,7 +41,7 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
   for (const [pageKey, documentId] of publicDocuments) {
     const document = obtenerDocumentoLegalPublico(pageKey);
     assert.equal(document.id, documentId);
-    assert.equal(document.version, "0.10");
+    assert.equal(document.version, "0.11");
     assert.equal(document.estado, "BORRADOR");
     assert.ok(document.rutaPublica.startsWith(`/legal/v${document.version}/`));
     assert.ok(readFileSync(resolve(repository, "public", document.rutaPublica.slice(1)), "utf8"));
@@ -52,8 +52,14 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
   assert.doesNotMatch(page, /v0\.5/);
 });
 
-test("la revisión 0.10 conserva intactos los borradores 0.9, 0.8 y 0.7 servidos previamente", () => {
+test("la revisión 0.11 conserva intactos los borradores 0.10, 0.9, 0.8 y 0.7 servidos previamente", () => {
   const archived: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+    "0.10": [
+      ["terminos-servicio.md", "d8534063e073b37ac0a4c30d38d1ad47fc7d4c2aad21cf0b33b6753ccd6a9ec5"],
+      ["politica-tratamiento.md", "af40d88e5eac28f3de2c3daa5fa4877ca6211ebac2385f5ac3ce69895df6c1e8"],
+      ["aviso-autorizacion.md", "cba900e3411ddbf93abbced925284bffb38e7ac48d8a53187e4857a6ae57a5e5"],
+      ["anexo-tratamiento.md", "bce1963d3009e8ae35df2f665aec92ec81b4578ba0c5a622d2aafcb0bd423502"],
+    ],
     "0.9": [
       ["terminos-servicio.md", "7af90c5fc6c1bf2c4e06a5cedd1fe427bf698995bfa1b5a31bfcd1a9c25a2b7a"],
       ["politica-tratamiento.md", "440fdaa02e6b3c687e7f8cc35862269ebe7e8af45ed263121e7edf2daae8e554"],
