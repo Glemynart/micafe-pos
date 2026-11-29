@@ -171,8 +171,8 @@ export const SCHEMAS = Object.freeze({
   comandas_cocina: adapter('pedidoId mesaId nombreMesa espacioId cajeroId estado tipo creadoEn completadoEn', {
     items: [{ ...fields('uid name notas'), quantity: scalar, modificadores: [modifier] }],
   }),
-  reservas: adapter('mesaId espacioId fechaInicio fechaFin fechaLocal bloques montoTotal clienteNombre clienteEmail clienteTelefono referenciaPago referenciaTransaccion estadoPago estadoReserva fechaCreacion holdExpira ventaId', { items: [item] }),
-  agendas: adapter('mesaId espacioId actualizadoEn', { bloques: recordOf(fields('reservaId estado holdExpira creadoEn')) }),
+  reservas: adapter('mesaId espacioId fechaInicio fechaFin fechaLocal bloques montoTotal moneda clienteNombre clienteEmail clienteTelefono referenciaPago referenciaTransaccion estadoPago estadoReserva fechaCreacion fechaCancelada fechaCompletada holdExpira ventaId', { items: [item] }),
+  agendas: adapter('mesaId espacioId fecha materializado actualizadoEn', { bloques: recordOf(fields('reservaId estado holdExpira creadoEn')) }),
   numeraciones: adapter('numeracionId paisFiscal tipoDocumento scope prefijo resolucion rangoInicio rangoFin ultimoAsignado vigenciaDesde vigenciaHasta estado revision'),
   auditoria_logs: adapter(`accion detalle uid timestamp agregado comando revisionAnterior revisionNueva actorId actorUid actorTipo origen motivo impactoFiscal incorporacionId tokenVersion mecanismo correo accionId ocurridoEn categoria recurso resultado
     evento tipo schemaVersion`, { rutas: [scalar], seccionesAfectadas: [scalar], metadata: fields('motivo codigo actor estado') }),

@@ -55,6 +55,39 @@ test('eventos operativos exportan referencias comerciales y excluyen datos inter
   assert.doesNotMatch(JSON.stringify(data), /INTERNAL/);
   assert.throws(() => projectDocument({ empresaId: 'tenant-a', payloadOperativo: { desconocido: 'x' } }, SCHEMAS.eventos_operativos), /EXPORT_UNSUPPORTED_FIELD/);
 });
+test('exporta campos emitidos por reservas, agendas y numeración fiscal', async () => {
+  const documents = {
+    reservas: [{ id: 'reservation-a', data: {
+      empresaId: 'tenant-a', moneda: 'COP', estadoReserva: 'completada', estadoPago: 'pagado',
+      fechaCancelada: '2026-11-20T15:00:00.000Z', fechaCompletada: '2026-11-21T15:00:00.000Z',
+    } }],
+    agendas: [{ id: 'mesa-a_2026-11-21', data: {
+      empresaId: 'tenant-a', mesaId: 'mesa-a', espacioId: 'espacio-a', fecha: '2026-11-21',
+      materializado: true, bloques: { '09': { reservaId: 'reservation-a', estado: 'confirmado', holdExpira: null } },
+    } }],
+    numeraciones: [{ id: 'tenant-a_num-pos', data: {
+      empresaId: 'tenant-a', numeracionId: 'num-pos', paisFiscal: 'CO', tipoDocumento: 'pos',
+      scope: 'EMPRESA', prefijo: 'POS', resolucion: 'SINTETICA', rangoInicio: 1, rangoFin: 10,
+      ultimoAsignado: 1, vigenciaDesde: '2026-01-01', vigenciaHasta: '2026-12-31',
+      estado: 'HABILITADA', revision: 1, schemaVersion: 1,
+    } }],
+  };
+  const source = fixture({
+    listRoots: async () => Object.keys(documents),
+    listAssets: async () => [],
+    readPage: async context => ({ readTime: context.readTime, documents: documents[context.path] ?? [], hasMore: false }),
+  });
+  const bundle = await exportTenant({ ...input, source });
+  assert.equal(bundle.manifest.totalDocuments, 3);
+  const exported = Object.fromEntries(bundle.files.map(file => [file.name, JSON.parse(file.content.trim()).data]));
+  assert.equal(exported['reservas.jsonl'].moneda, 'COP');
+  assert.equal(exported['reservas.jsonl'].fechaCancelada, '2026-11-20T15:00:00.000Z');
+  assert.equal(exported['reservas.jsonl'].fechaCompletada, '2026-11-21T15:00:00.000Z');
+  assert.equal(exported['agendas.jsonl'].materializado, true);
+  assert.equal(exported['agendas.jsonl'].fecha, '2026-11-21');
+  assert.equal(exported['numeraciones.jsonl'].paisFiscal, 'CO');
+  assert.throws(() => projectDocument({ empresaId: 'tenant-a', unknownReservationField: 'secret' }, SCHEMAS.reservas), /EXPORT_UNSUPPORTED_FIELD/);
+});
 test('exporta recibo legal del tenant con versiones y condiciones, sin correlación interna', async () => {
   const source = fixture({ listRoots: async () => ['empresas'], listAssets: async () => [],
     listChildren: async ({ path }) => path === 'empresas/tenant-a' ? ['aceptacionesLegales'] : [],
