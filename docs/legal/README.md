@@ -261,6 +261,10 @@ de Backoffice (2/2) se verificaron después del rollout; no hubo despliegue ni
 cambios en producción.
 La matriz documento por documento de redacción, validación, aprobación,
 publicación y aceptación está en la [revisión v0.10](REVISION-V0.10-2026-11-28.md).
+La v0.11 corrige una referencia histórica de versión en los plazos de
+conservación y conserva los assets v0.10 ya servidos en staging. Sigue como
+borrador; aún no está desplegada ni habilitada para aceptación. Detalle y hashes
+en la [revisión v0.11](REVISION-V0.11-2026-11-29.md).
 La revalidación más reciente de rutas públicas, CI del PR #706 y gates está en
 [`ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md).
 
