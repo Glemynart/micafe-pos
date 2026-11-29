@@ -56,7 +56,7 @@ persona natural; no acredita una sociedad distinta ni una marca registrada.
 | Ley 527 de 1999 y Código General del Proceso, Ley 1564 de 2012, arts. 243–247 | Mensajes de datos pueden tener valor probatorio; integridad, autenticidad, identificación, conservación y contexto importan. Una casilla no es automáticamente firma digital ni resuelve toda controversia de representación. | Conclusión jurídica fundamentada. |
 | Ley 1480 de 2011, Ley 2439 de 2024 y C-192 de 2026 | Aplican si existe relación de consumo. La condición depende de si el cliente es destinatario final, no solo de su forma jurídica. C-192 unifica en 15 días calendario el máximo de devolución por retracto para las modalidades del art. 47. | Conclusión fundamentada para el alcance de C-192; aplicación de consumo caso por caso. |
 | Ley 962 de 2005, art. 28 y Código de Comercio, art. 60 | Diez años para libros y papeles de comerciantes y otros sujetos legalmente obligados, no para todo dato, usuario o registro de un tenant por defecto. | Conclusión jurídica fundamentada, limitada a documentos que califican. |
-| Decreto 90 de 2018 | RNBD: aplica a sociedades y entidades sin ánimo de lucro con activos totales superiores a 100.000 UVT y personas jurídicas públicas, según la norma; la excepción registral no elimina demás deberes de privacidad. | Conclusión jurídica fundamentada; hace falta confirmar forma jurídica y activos antes de decidir inscripción. |
+| Decreto 90 de 2018 | RNBD: aplica a sociedades y entidades sin ánimo de lucro con activos totales superiores a 100.000 UVT y personas jurídicas públicas. El RUT aportado identifica al prestador como persona natural, categoría no incluida en el ámbito registral del decreto; si otra persona jurídica es el verdadero responsable, se evalúa esa entidad y sus activos. La excepción no elimina demás deberes de privacidad. | Conclusión jurídica fundamentada sobre el supuesto documentado por el RUT; solo debe reabrirse si una persona jurídica distinta presta el servicio o decide el tratamiento. |
 | Título V de la Circular Única de la SIC | Reporte de incidentes que encajen en su definición dentro de 15 días hábiles desde detección y conocimiento por el área/persona responsable; alcanza también a responsables no obligados al RNBD y encargados según la instrucción SIC. | Instrucción administrativa vigente consultada; verificar supuesto y canal en cada incidente. |
 
 ## 4. Ley 2573 de 2026 y Diana
@@ -197,18 +197,22 @@ identificación, fiabilidad del método y contexto contractual.
 
 Bundle candidato: v0.13, `PREPARACION`; documentos `BORRADOR`. No se debe
 habilitar aceptación real hasta aprobar versión, ficha contractual por tenant
-y publicación exacta. A la revisión del 29 de noviembre, PR #706 conserva en
-GitHub el HEAD previo a este complemento y su último check remoto reportado
-falló; los cambios v0.13 del worktree aún requieren pruebas y una nueva CI.
+y publicación exacta. La evidencia mutable de la rama, base, revisiones y CI
+del PR #706 se mantiene en
+[`evidence/ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md);
+un check verde solo demuestra los controles técnicos que ejecuta, no vigencia
+jurídica, representación real ni publicación efectiva.
 
 ## 8. Proveedores, circulación y RNBD
 
 La evidencia técnica distingue Firebase/GCP, Vercel, correo, y conectores
-condicionales heredados. El propietario declaró contratación online Google,
-pero no se obtuvo prueba independiente de cuenta/versión/fecha aceptada ni la
+condicionales heredados. El propietario declaró que aceptó los términos de
+Google en línea y que no existe contrato separado. No se inspeccionó en consola
+la cuenta, versión o constancia exacta de aceptación, ni se determinó la
 ubicación de todos los servicios. Firebase puede actuar como encargado según
-el producto y el flujo; la relación de transmisión requiere instrumento
-aplicable. No se presume que un DPA de un producto cubra todo Firebase.
+el producto y el flujo; la relación de transmisión requiere el instrumento
+aplicable a la cuenta. No se presume que un DPA de un producto cubra todo
+Firebase.
 
 El equipo Vercel fue observado en plan Hobby, con artefactos históricos aún
 existentes; las solicitudes anónimas examinadas estuvieron protegidas por SSO,
@@ -224,11 +228,15 @@ consentida. Wompi, Make, Maps, Fonts y el enlace DIAN aparecen en superficies
 condicionales/heredadas; activación y transferencia de datos se deben confirmar
 por entorno antes de listarlos como subencargados efectivos.
 
-El RNBD no es obligación general de todo SaaS ni de cada persona natural. La
-exención del registro no exime otros deberes. Debe decidirse tras confirmar la
-forma del responsable, tipo de entidad y activos totales; el RUT compartido
-apunta a persona natural, pero la identidad fiscal no sustituye el análisis de
-cada entidad cliente.
+El RNBD no es obligación general de todo SaaS ni de cada persona natural. El
+RUT compartido identifica al prestador como persona natural; el Decreto 90 de
+2018 limita la inscripción obligatoria a sociedades y entidades sin ánimo de
+lucro por encima del umbral de activos y a personas jurídicas públicas. Con la
+evidencia disponible, no se identifica obligación de RNBD para el prestador
+natural. Solo cambia el análisis si una persona jurídica distinta es quien
+presta el servicio o decide el tratamiento; en tal caso se verifica su tipo y,
+para sociedad o ESAL, sus activos totales. La exclusión registral no releva al
+responsable natural de las demás obligaciones de la Ley 1581.
 
 ## 9. Conservación, entrega, exportación y supresión
 
@@ -275,7 +283,7 @@ de mesa; no se ha certificado detección ni respuesta real.
 
 | Brecha | Evidencia/acción necesaria para cerrarla |
 |---|---|
-| Identidad/canales del prestador y tenant | Confirmar que contacto y canales reciben, asignan y dejan prueba; guardar prueba operativa sin credenciales ni documentos de identidad en Git. Cada tenant debe llenar ficha y nombrar su contacto. |
+| Identidad/canales del prestador y tenant | La identidad fiscal del prestador natural consta en el RUT aportado, sin validación independiente. Confirmar que contacto y canales reciben, asignan y dejan prueba; guardar prueba operativa sin credenciales ni documentos de identidad en Git. Cada tenant debe llenar ficha y nombrar su contacto. |
 | Instrumentos de proveedores y ubicaciones | Vincular contrato online/cuenta/servicios/versión aplicable Google; clasificar staging separado; cerrar Vercel Hobby y retención de previews; identificar correo y conectores realmente activos, países, destinatarios y bases contractuales. |
 | Ficha/anexo de Diana y contratos SaaS | Verificar representación, condiciones comerciales, datos/operaciones por tenant, instrucciones, subencargados, seguridad, retención y salida; no inferir aceptación de sesiones anteriores. |
 | Reclamos/privacidad reales | Probar canal, expediente, legitimación, asignación y constancia; migrar los permisos requeridos a producción con revisión de IAM y smoke autenticado, respetando el bloqueo global de identidad Compute/Editor. |
@@ -306,6 +314,7 @@ prestador y de cada negocio.
 - [Decreto 1074 de 2015, Título 2, Capítulo 25 — Cancillería, normograma](https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf).
 - [Decreto 1377 de 2013 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=53646).
 - [Decreto 90 de 2018 y RNBD — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85039).
+- [SIC, personas obligadas al RNBD y deberes que subsisten para no inscritos](https://sedeelectronica.sic.gov.co/index.php/publicaciones/boletin-juridico/concepto/cuales-personas-estan-obligadas-realizar-el-registro-de-bases-de-datos-personales-en-el-rnbd).
 - [Ley 1266 de 2008 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488).
 - [Ley 2157 de 2021 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=173246).
 - [Ley Estatutaria 2573 de 2026, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf).
