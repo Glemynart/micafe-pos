@@ -271,3 +271,16 @@ de gobierno del contacto. Esa aceptación no habilita contactos reales, correo
 externo, exportación/supresión ni producción. ADR-SAAS-111 sobre ACL de Storage
 continúa propuesto. La revisión jurídica y los gates operativos de salida siguen
 abiertos.
+
+## Hallazgo legal adicional — Ley 2573 y cartera a crédito — 2026-11-29
+
+La ley tiene vigencia general desde el 19 de noviembre de 2026. El POS registra
+ventas Bodega a crédito y abonos, pero no tiene un proceso específico para
+disputas de deuda por suplantación. La Superfinanciera documentó que la expresión
+«establecimientos comerciales con esta competencia» no está definida en la ley
+y trasladó preguntas de alcance a la SIC. No se puede concluir con la evidencia
+actual si las ventas a crédito del tenant concreto quedan dentro de ese supuesto.
+La revisión y su impacto están en la [evaluación de la Ley 2573 y ventas a
+crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md). Este hallazgo
+no cambia la funcionalidad ni los textos del bundle v0.10; una capacidad de
+disputa de cartera requiere decisión de alcance y ADR separados.
