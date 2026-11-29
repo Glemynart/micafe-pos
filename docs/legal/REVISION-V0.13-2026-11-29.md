@@ -1,8 +1,10 @@
 # Revisión documental v0.13 — 2026-11-29
 
-**Bundle candidato:** `dusema-pos-2026-11-v0.13` — `PREPARACION`  
-**Estado de los cuatro textos:** `BORRADOR`; no vigente ni habilitado para aceptación  
-**Alcance:** corrección y armonización de términos, política, aviso y anexo; actualización de guía interna y análisis de la Ley 2573 de 2026.  
+**Bundle candidato:** `dusema-pos-2026-11-v0.13` — `PREPARACION`
+
+**Estado de los cuatro textos:** `BORRADOR`; no vigente ni habilitado para aceptación
+
+**Alcance:** corrección y armonización de términos, política, aviso y anexo; actualización de guía interna y análisis de la Ley 2573 de 2026.
 **Límite:** revisión jurídica interna basada en fuentes oficiales y código inspeccionado; no es concepto vinculante ni certificación profesional.
 
 ## Cambios del corte
