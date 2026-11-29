@@ -14,17 +14,26 @@ Siguen sujetos a revisión jurídica y a comprobar que el proceso pueda cumplirl
 No cambia los plazos ni convierte esos objetivos en obligaciones legales generales.
 
 Se publica una nueva instantánea versionada para mantener intactos los assets
-v0.10 ya servidos en staging. El bundle v0.11 continúa en `PREPARACION`; no se
-desplegó en staging o producción y no permite aceptar los documentos.
+v0.10 ya servidos en staging. El 2026-11-29 se desplegó el bundle v0.11 en
+staging desde `8e0f798f6123e6d290d3a77d3f8c6c4460b9f7b9`. Las cuatro rutas
+responden HTTP 200 y sus SHA-256 remotos coinciden con los hashes del catálogo.
+Producción no se modificó. El bundle permanece en `PREPARACION` y no permite
+aceptar los documentos. La evidencia completa está en
+[`ROLLOUT-STAGING-LEGAL-PR706-8E0F798-2026-11-29.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-8E0F798-2026-11-29.md).
 
 ## Estado por documento
 
 | Documento | Versión | Estado | Staging | Producción | Aceptación |
 |---|---|---|---|---|---|
-| Términos del servicio | 0.11 | `BORRADOR` | No desplegado | No publicado | Deshabilitada |
-| Política de tratamiento | 0.11 | `BORRADOR` | No desplegada | No publicada | Deshabilitada |
-| Aviso de autorización | 0.11 | `BORRADOR` | No desplegado | No publicado | Deshabilitada |
-| Anexo por tenant | 0.11 | `BORRADOR` | No desplegado | No publicado | Deshabilitada |
+| Términos del servicio | 0.11 | `BORRADOR` | HTTP 200; hash verificado | No publicado | Deshabilitada |
+| Política de tratamiento | 0.11 | `BORRADOR` | HTTP 200; hash verificado | No publicada | Deshabilitada |
+| Aviso de autorización | 0.11 | `BORRADOR` | HTTP 200; hash verificado | No publicado | Deshabilitada |
+| Anexo por tenant | 0.11 | `BORRADOR` | HTTP 200; hash verificado | No publicado | Deshabilitada |
+
+El check de CI del PR #706 y el check App Hosting del rollout terminaron en
+`SUCCESS`. El smoke autenticado de Backoffice aún no se repitió sobre v0.11;
+el último smoke autenticado sintético disponible corresponde a v0.10 y está
+referenciado en `docs/legal/evidence/ROLLOUT-STAGING-LEGAL-PR706-F220385-2026-11-28.md`.
 
 La revisión no constituye aprobación jurídica ni resuelve la aplicabilidad de la
 Ley 2573 a la cartera a crédito del negocio. Los gates de proveedores,
