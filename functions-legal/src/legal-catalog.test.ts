@@ -41,7 +41,9 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
   for (const [pageKey, documentId] of publicDocuments) {
     const document = obtenerDocumentoLegalPublico(pageKey);
     assert.equal(document.id, documentId);
-    assert.equal(document.version, "0.13");
+    const expectedVersion = BUNDLE_LEGAL_ACTUAL.documentos.find(item => item.id === documentId)?.version;
+    assert.ok(expectedVersion, `${documentId} debe estar incluido en el bundle vigente`);
+    assert.equal(document.version, expectedVersion);
     assert.equal(document.estado, "BORRADOR");
     assert.ok(document.rutaPublica.startsWith(`/legal/v${document.version}/`));
     assert.ok(readFileSync(resolve(repository, "public", document.rutaPublica.slice(1)), "utf8"));
