@@ -446,6 +446,16 @@ test('closed adapters cover salon, reservations, fiscal numbering and audit reco
   assert.equal(coverage.rootAdaptersComplete, true);
   assert.deepEqual(coverage.classifications.filter(row => row.status === 'ADAPTER_REQUIRED'), []);
   assert.ok(INTERNAL_ROOTS.has('configuracion'));
+  const subscriptionAudit = projectDocument({
+    empresaId: 'tenant-a', accion: 'SuscripcionPagoAnualConfirmado', rol: 'admin',
+    fingerprint: 'INTERNAL_HASH', obligacionId: 'obligation-a',
+    resultado: { empresaId: 'tenant-a', revision: 4, reciboId: 'receipt-a', importe: 1600000, moneda: 'COP' },
+  }, SCHEMAS.auditoria_logs);
+  assert.equal(subscriptionAudit.resultado.reciboId, 'receipt-a');
+  assert.equal(subscriptionAudit.rol, 'admin');
+  assert.equal(subscriptionAudit.fingerprint, undefined);
+  assert.equal(projectDocument({ resultado: 'CONFIRMADO' }, SCHEMAS.auditoria_logs).resultado, 'CONFIRMADO');
+  assert.throws(() => projectDocument({ resultado: { privateCredential: 'secret' } }, SCHEMAS.auditoria_logs), /UNSUPPORTED_FIELD/);
   const agenda = projectDocument({ empresaId: 'tenant-a', mesaId: 'mesa-a', bloques: { '09': { reservaId: 'res-a', estado: 'confirmado' } } }, SCHEMAS.agendas);
   assert.equal(agenda.bloques['09'].reservaId, 'res-a');
   assert.throws(() => projectDocument({ empresaId: 'tenant-a', mesaId: 'mesa-a', bloques: { '09': { reservaId: 'res-a', ownerUid: 'secret' } } }, SCHEMAS.agendas), /UNSUPPORTED_FIELD/);

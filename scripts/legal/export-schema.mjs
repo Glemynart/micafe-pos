@@ -4,6 +4,7 @@ export const scalar = 'scalar';
 export const tenantAssetReference = 'tenantAssetReference';
 export const fields = (names) => Object.fromEntries(names.split(/\s+/).filter(Boolean).map(name => [name, scalar]));
 export const recordOf = schema => ({ $record: schema });
+export const scalarOrRecordOf = schema => ({ $scalarOrRecord: schema });
 const privateUrlParameter = /^(token|access_token|id_token|sig|signature|auth|authorization|credential|credentials|secret|client_secret|api_key|apikey|access_key|awsaccesskeyid|googleaccessid|x-goog-(signature|credential|security-token)|x-amz-(signature|credential|security-token))$/i;
 
 export function hasPrivateUrlCredentials(url) {
@@ -174,8 +175,12 @@ export const SCHEMAS = Object.freeze({
   reservas: adapter('mesaId espacioId fechaInicio fechaFin fechaLocal bloques montoTotal moneda clienteNombre clienteEmail clienteTelefono referenciaPago referenciaTransaccion estadoPago estadoReserva fechaCreacion fechaCancelada fechaCompletada holdExpira ventaId', { items: [item] }),
   agendas: adapter('mesaId espacioId fecha materializado actualizadoEn', { bloques: recordOf(fields('reservaId estado holdExpira creadoEn')) }),
   numeraciones: adapter('numeracionId paisFiscal tipoDocumento scope prefijo resolucion rangoInicio rangoFin ultimoAsignado vigenciaDesde vigenciaHasta estado revision'),
-  auditoria_logs: adapter(`accion detalle uid timestamp agregado comando revisionAnterior revisionNueva actorId actorUid actorTipo origen motivo impactoFiscal incorporacionId tokenVersion mecanismo correo accionId ocurridoEn categoria recurso resultado
-    evento tipo schemaVersion`, { rutas: [scalar], seccionesAfectadas: [scalar], metadata: fields('motivo codigo actor estado') }),
+  auditoria_logs: adapter(`accion detalle uid timestamp agregado comando revisionAnterior revisionNueva actorId actorUid actorTipo origen motivo impactoFiscal incorporacionId tokenVersion mecanismo correo accionId ocurridoEn categoria recurso rol obligacionId
+    evento tipo schemaVersion`, {
+    rutas: [scalar], seccionesAfectadas: [scalar], metadata: fields('motivo codigo actor estado'),
+    resultado: scalarOrRecordOf(fields(`planId planVersion revision empresaId ofertaId controlRevision trialInicio trialFin trialDias ofertaComercialId referenciaAceptacionCliente
+      relacionId empresaRevision reciboId periodoInicio periodoFin importe moneda estado nombreComercial concesionId capacidad tipoContrato contratoId numeracionId`)),
+  }),
   eventos_dominio: adapter('eventId tipo version agregado revisionAnterior revisionNueva actorId actorTipo origen motivo impactoFiscal schemaVersion', { rutas: [scalar], seccionesAfectadas: [scalar] }),
   operaciones_auditoria: adapter('tipo resultado correlationId causationId estado', {
     actor: operationActor, comando: operationCommand, motivo: scalar, intencion: operationIntent,
@@ -218,7 +223,7 @@ export const INTERNAL_ROOTS = new Set(`bootstrap_identidades_owner comandos_come
 export const PENDING_ROOTS = new Set(`agendas auditoria_logs comandas_cocina
   eventos_operativos reservas numeraciones`.split(/\s+/));
 
-export const TECHNICAL_FIELDS = new Set(`commandId idempotencyKey correlationId causationId creadoPor actualizadoPor claimId reclamadoEn ultimoErrorCodigo
+export const TECHNICAL_FIELDS = new Set(`commandId idempotencyKey fingerprint correlationId causationId creadoPor actualizadoPor claimId reclamadoEn ultimoErrorCodigo
   confirmadoPor pinHash token tokenDigest tokenVersion fcmTokens password refreshToken accessToken firebaseStorageDownloadTokens reclamosPrivacidadAbiertos`.split(/\s+/));
 
 export function validateCollectionClassification() {
@@ -271,6 +276,14 @@ export function projectDocument(data, schema, depth = 0, context = {}) {
         if (hasPrivateUrlCredentials(url)) throw new Error('EXPORT_PRIVATE_URL_REQUIRES_ASSET_REFERENCE');
       }
       result[key] = value;
+    } else if (rule && typeof rule === 'object' && !Array.isArray(rule) && Object.hasOwn(rule, '$scalarOrRecord')) {
+      if (['string', 'number', 'boolean'].includes(typeof value)) {
+        result[key] = projectDocument({ value }, { value: scalar }, depth + 1, context).value;
+      } else if (typeof value === 'object' && !Array.isArray(value)) {
+        result[key] = projectDocument(value, rule.$scalarOrRecord, depth + 1, context);
+      } else {
+        throw new Error('EXPORT_INVALID_SCALAR_OR_RECORD');
+      }
     } else if (rule && typeof rule === 'object' && !Array.isArray(rule) && Object.hasOwn(rule, '$record')) {
       if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('EXPORT_INVALID_RECORD');
       const entries = Object.create(null);
