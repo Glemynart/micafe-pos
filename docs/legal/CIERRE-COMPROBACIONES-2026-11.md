@@ -1651,3 +1651,22 @@ completa está en [`PROVEEDORES-EVIDENCIA-2026-11.md`](PROVEEDORES-EVIDENCIA-202
   el catálogo.
 - Este hallazgo Vercel es adyacente al corte #706, no evidencia directa de que
   el POS use ese proyecto. No se cambió configuración ni se desplegó nada.
+
+## Revalidación del PR #706 y rutas legales — 2026-11-29
+
+- HEAD del PR `506b3e3db581b105eaa956670d3a40e3e6c4a8a7`, base `main@aa1c4fe`;
+  check exacto [46198754720](https://github.com/Glemynart/micafe-pos/actions/runs/46198754720)
+  `SUCCESS`, sin checks pendientes. El PR continúa abierto y en draft; GitHub lo
+  reporta integrable, pero no hay review formal y siguen abiertos los gates de
+  seguridad, proveedores y revisión jurídica/factual.
+- Revalidación HTTP de solo lectura: staging sirve las cuatro rutas v0.10 como
+  `BORRADOR`; producción todavía sirve `/terminos` con contenido heredado de
+  Café Atrato y devuelve 404 para `/privacidad`, `/aviso-autorizacion` y
+  `/anexo-tratamiento`. No se mutó producción.
+- El rollout de staging `build-2026-11-28-007` conserva 100 % del tráfico y el
+  smoke autenticado sintético de Backoffice pasó 2/2. No es certificación de
+  correo externo, exportación/supresión real ni aprobación jurídica.
+- La prueba real de Gmail no se hizo ni se conectó el proveedor. Exportación y
+  supresión continúan probadas solo con Emulator/datos sintéticos; Storage/IAM
+  productivos no se modificaron. Vercel Hobby y `saa-s-web` siguen pendientes
+  de resolución. Detalle: [estado del PR #706](evidence/ESTADO-PR706-2026-11-29.md).

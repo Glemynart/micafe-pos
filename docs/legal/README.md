@@ -261,6 +261,8 @@ de Backoffice (2/2) se verificaron después del rollout; no hubo despliegue ni
 cambios en producción.
 La matriz documento por documento de redacción, validación, aprobación,
 publicación y aceptación está en la [revisión v0.10](REVISION-V0.10-2026-11-28.md).
+La revalidación más reciente de rutas públicas, CI del PR #706 y gates está en
+[`ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md).
 
 ## Decisión técnica posterior — 2026-11-28
 

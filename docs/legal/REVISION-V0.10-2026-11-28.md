@@ -36,11 +36,14 @@ producción.
 | Aviso de autorización | Sí | Sí | Pendiente | Servido como borrador | No publicado | Deshabilitada |
 | Anexo de tratamiento | Sí | Sí | Pendiente | Servido como borrador | No publicado | Deshabilitada |
 
-La validación técnica de v0.10 corresponde al SHA del bundle desplegado
+La validación técnica del bundle v0.10 corresponde al SHA desplegado
 `f2203854ecfc631bb5024798727640d8f7216b81`: pruebas del bundle, CI y smoke
-autenticado sintético en staging. Los commits posteriores de evidencia no
-modifican esos assets ni el runtime; el CI obligatorio del HEAD más reciente del
-PR debe completarse por separado antes del dictamen técnico. En el código, la
+autenticado sintético en staging. La revalidación del 2026-11-29 confirmó en el
+HEAD `506b3e3db581b105eaa956670d3a40e3e6c4a8a7` que el check obligatorio del PR
+terminó `SUCCESS` (run [46198754720](https://github.com/Glemynart/micafe-pos/actions/runs/46198754720)).
+El estado de rutas públicas y el CI están reconciliados en
+[`ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md). Esto no
+convierte los borradores en aprobados ni autoriza merge o producción. En el código, la
 aceptación requiere que el bundle sea `EXIGIBLE` y que cada documento contractual
 requerido esté `PUBLICADO`; por ello el estado `PREPARACION` mantiene la
 aceptación cerrada.
