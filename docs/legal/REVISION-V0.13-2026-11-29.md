@@ -33,10 +33,13 @@
   la Ley y la Circular por sí solas no prueban que no exista otra publicación ni
   permiten declarar incumplimiento de una autoridad. Esa falta de evidencia no
   suspende las obligaciones legales vigentes de los sujetos comprendidos.
-- Se aclara que la cobertura de comerciantes no vigilados sigue siendo una
-  interpretación; por prudencia, el negocio de Diana se trata como
-  potencialmente comprendido cuando vende a crédito. Dusema no es acreedor ni
-  fuente/operador por el solo hecho de alojar la cartera interna, pero mantiene
+- El alcance para comerciantes no vigilados sigue indeterminado. El Concepto
+  2026159628-004 de la SFC indica que, para los artículos 7 y 8, es jurídicamente
+  relevante la condición de fuente de información respecto de la obligación.
+  El POS solo registra cartera interna y no integra un operador; tampoco se
+  verificó la práctica externa de Diana. No se afirma que la Ley 2573 aplique a
+  su deuda por el solo hecho de conceder plazo. Dusema no es acreedor ni
+  fuente/operador por el solo hecho de alojar cartera interna, pero mantiene
   sus deberes propios y debe cooperar en sus roles.
 
 ## Fuentes primarias revisadas

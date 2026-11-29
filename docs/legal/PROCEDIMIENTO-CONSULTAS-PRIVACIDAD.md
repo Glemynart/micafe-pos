@@ -34,11 +34,18 @@ ordinaria ni dejar que la cola estándar continúe el cobro automáticamente. Ab
 un caso separado, preservar la fecha y comunicarlo de inmediato al negocio
 acreedor por un canal restringido. Mientras se determina la aplicación legal,
 pausar como precaución la gestión de la obligación disputada; no suspender otras
-deudas no cuestionadas sin fundamento. La posición prudente es tratar al negocio
-que vende a crédito como potencialmente comprendido por la Ley 2573 de 2026,
-cuyo artículo 8 contempla la suspensión inmediata del cobro al recibir el aviso
-de suplantación. La expresión «establecimientos comerciales con esta
-competencia» sigue sin delimitación oficial general para comercios no vigilados.
+deudas no cuestionadas sin fundamento. No asumir que vender a crédito basta
+para quedar comprendido por la Ley 2573 de 2026. El Concepto 2026159628-004 de
+la SFC indica que, para sus artículos 7 y 8, es jurídicamente relevante que el
+sujeto actúe como fuente de información respecto de la obligación. La SFC
+señala que la expresión «establecimientos comerciales con esta competencia» no
+tiene definición ni listado legal y remitió las preguntas generales a la SIC;
+esa orientación no resuelve por sí sola a comercios no vigilados. El POS
+revisado solo registra cartera interna y no integra operadores de información;
+no se verificó la práctica externa del tenant. La cobertura de una deuda
+concreta queda pendiente de clasificación factual y jurídica. La pausa
+preventiva durante esa verificación no equivale a declarar que el artículo 8
+necesariamente aplica.
 
 Si el negocio resulta comprendido, debe suspender inmediatamente el cobro de la
 obligación discutida cuando recibe el aviso de suplantación, comunicar que la

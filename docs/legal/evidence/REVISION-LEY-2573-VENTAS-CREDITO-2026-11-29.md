@@ -1,17 +1,27 @@
 # Alcance de la Ley 2573 frente a ventas a crédito del POS — 2026-11-29
 
+**Adenda de precisión — 2026-11-29:** la relectura del Concepto
+2026159628-004 publicado en el Boletín Jurídico 124 de la SFC obliga a
+recalibrar la conclusión ejecutiva que sigue. No es suficiente vender a crédito
+para afirmar cobertura: debe analizarse si el sujeto actúa como fuente de
+información frente a la obligación y el alcance aún no definido de la expresión
+legal para comercios no vigilados. La versión anterior que trataba a Diana como
+potencialmente comprendida queda reemplazada por esta precisión.
+
 ## Resultado ejecutivo
 
-**Conclusión principal — INTERPRETACIÓN JURÍDICA RAZONABLE:** el negocio que
-vende mercancía con pago diferido, como Distribuidora Las Jiménez, debe tratarse
-operativamente como potencialmente comprendido por los deberes de la Ley
-Estatutaria 2573 de 2026 frente a una alegación de suplantación. La ley abarca
-expresamente a operadores de telecomunicaciones, entidades financieras o
-crediticias y «demás establecimientos comerciales con esta competencia» en
-procesos de adquirir bienes o servicios; el artículo 8 incluye la suspensión
-del cobro de la obligación. Es más prudente aplicar ese procedimiento que
-presumir que solo rige para entidades vigiladas o negocios que reportan a una
-central.
+**Conclusión revisada — APLICABILIDAD NO DETERMINADA:** no afirmar que la Ley
+Estatutaria 2573 de 2026 cubra a Distribuidora Las Jiménez por el solo hecho de
+conceder plazo a sus compradores. La ley incluye «demás establecimientos
+comerciales con esta competencia», pero no define esa expresión ni enumera a
+los sujetos. El Concepto 2026159628-004 de la SFC indica que, para los artículos
+7 y 8, es jurídicamente relevante la condición de fuente de información
+respecto de la obligación discutida. El POS registra cartera internamente y no
+integra un operador de información; no hay evidencia de que Diana suministre
+datos sobre esa deuda a uno. Su práctica externa tampoco se verificó. Con esos
+hechos no existe base para declarar cobertura legal ni exclusión definitiva.
+La SFC remitió las preguntas generales de alcance a la SIC; su orientación no
+resuelve por sí sola el caso de un comercio no vigilado.
 
 **Incertidumbre normativa:** la frase «con esta competencia» no está definida.
 La Superintendencia Financiera no resolvió el alcance general para comercios no
@@ -133,15 +143,25 @@ plazo cercano a una semana y abonos; la vendedora registra cliente, venta a
 crédito, saldo y pagos parciales. La deuda nace de una venta del negocio, no de
 un crédito concedido por Dusema. Aunque la relación comercial de reventa
 probablemente no sea de consumo para la Ley 1480, la Ley 2573 no limita su texto
-expresamente a relaciones de consumo. La venta diferida sitúa a la tienda en un
-riesgo plausible de estar dentro de «establecimientos comerciales con esta
-competencia».
+expresamente a relaciones de consumo. La SFC, en el Concepto 2026159628-004
+publicado en su Boletín Jurídico 124, precisa que para los artículos 7 y 8 es
+jurídicamente relevante si el sujeto es fuente de información respecto de la
+obligación discutida. La misma SFC indica que la frase «demás establecimientos
+comerciales con esta competencia» no está definida en la ley y que remitió a la
+SIC las preguntas generales sobre su alcance. Esta orientación se emitió para
+consultas sobre entidades vigiladas; no determina por sí sola la cobertura de
+un comercio no vigilado como Diana. El POS solo registra cartera interna y no
+integra un operador de información; tampoco se verificó la práctica externa de
+Diana. Por tanto, no hay evidencia suficiente para afirmar que la Ley 2573
+aplique a esa obligación concreta. La cobertura sigue pendiente de clasificación
+factual y jurídica, no se trata como deber legal confirmado.
 
-Se recomienda que Diana aplique el procedimiento prudente de la ley a la
-obligación disputada: suspender de inmediato el cobro de esa obligación al
-recibir una alegación que active el supuesto, comunicar el plazo de veinte días
-hábiles y registrar denuncia/soportes recibidos. Si el supuesto aplica, debe
-evaluar y cumplir también la denuncia a su cargo dentro del mismo plazo. Si no
+Como control preventivo mientras se clasifica una alegación concreta, puede
+pausarse la cobranza de la obligación discutida; esta medida cautelar interna
+no se presenta como un deber legal confirmado de la Ley 2573. Si se confirma que
+el negocio está comprendido, debe suspender el cobro, comunicar el plazo de
+veinte días hábiles y registrar denuncia/soportes recibidos. En ese supuesto,
+debe evaluar y cumplir también la denuncia a su cargo dentro del mismo plazo. Si no
 recibe los documentos previstos, el parágrafo 1 del artículo 8 permite valorar
 la reanudación; no corresponde al POS hacerlo por reloj ni sin revisión del
 expediente. Cuando se aporten soportes y la obligación no se cancele, se
@@ -166,7 +186,7 @@ terceros; Dusema no realiza actualmente la cobranza de cartera Bodega.
 |---|---|---|
 | Dusema vende el POS y administra sus cuentas, contratos y soporte | Responsable para las finalidades propias | Atiende derechos sobre esos datos, informa finalidades y mantiene seguridad y evidencia. |
 | Dusema aloja/organiza datos de compradores, ventas y pagos por instrucciones del tenant | Encargado del tratamiento, según cada operación | Limita el tratamiento a instrucciones, protege acceso y colabora con el responsable. El contrato de transmisión y subencargados deben quedar comprobados. |
-| Tenant concede plazo, vende bienes y cobra al comprador | Acreedor y responsable de esa relación comercial; potencialmente comprendido por Ley 2573 | Clasifica la queja, decide medidas sobre la obligación y no delega al POS un pronunciamiento jurídico o penal. |
+| Tenant concede plazo, vende bienes y cobra al comprador | Acreedor y responsable de esa relación comercial; aplicabilidad de Ley 2573 no determinada. Para arts. 7–8 revisar si es fuente respecto de esa obligación. | Clasificar la queja y la relación de reporte antes de tratar deberes especiales como aplicables; no delegar al POS un pronunciamiento jurídico o penal. |
 | Reporte a central de riesgo u operador | No se encontró integración ni flujo en el código revisado | No habilitarlo sin nuevo diseño jurídico, autoridad, autorización/base, controles y cambio de contrato. |
 
 Dusema debe mantener una ruta para recibir una comunicación que afecte datos
@@ -208,7 +228,7 @@ afirma que la capacidad ya exista.
 - [Sentencia C-413/25 — Corte Constitucional](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), condicionamientos vinculantes a los artículos 8 y 9 y alcance del archivo de la indagación.
 - [Radicado 2026539543 — CRC](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf), que indica 19-11-2026; se deja constancia de la diferencia frente al cómputo desde la publicación oficial de 20-05-2026 conforme al artículo 52 de la Ley 4 de 1913.
 - [Ley 4 de 1913 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426), artículos 52 y 59–62: promulgación y términos por meses.
-- [Boletín Jurídico 124 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/), Concepto 2026159628-004 y traslado a SIC de consultas sobre el alcance general.
+- [Boletín Jurídico 124 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/), Concepto 2026159628-004: relevancia de la calidad de fuente para los artículos 7 y 8 y traslado a SIC de consultas sobre el alcance general.
 - [Cartas Circulares 2026 — Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10115975/cartas-circulares-2026/), Circular 77 del 18-11-2026 y carácter informativo de estas comunicaciones.
 - [Ley 1266 de 2008 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488), artículo 3 (fuente de información) y artículo 16.
 - [Ley 2157 de 2021 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=173246), modificaciones al régimen de información financiera y crediticia.

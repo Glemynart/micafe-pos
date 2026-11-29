@@ -54,6 +54,19 @@ Storage o la eliminación física de respaldos.
 | Fiscalidad | Recibo interno no es factura DIAN. Revisar por separado deberes tributarios del prestador; estos textos no los satisfacen. |
 | Sesión, PWA y almacenamiento | Código confirma recordatorio opcional del código en admin y sesión Firebase. Inventariar persistencia y permisos antes de describirlos como definitivos. |
 
+### Precisión posterior — Ley 2573, 2026-11-29
+
+La fila anterior que calificaba a Diana como «potencialmente cubierta» queda
+reemplazada como conclusión operativa. La aplicabilidad a su cartera **no está
+determinada**: el Concepto 2026159628-004 de la SFC identifica como relevante
+para los artículos 7 y 8 que el sujeto sea fuente de información respecto de
+la obligación; la SFC no definió el alcance general de «demás establecimientos
+comerciales con esta competencia» y trasladó esa pregunta a la SIC. El POS
+registra cartera interna y no integra un operador, pero no se verificó la
+práctica externa de Diana. No se presenta la Ley 2573 como obligación
+confirmada para ella por conceder plazo. La guía actualizada está en
+[`REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md`](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
+
 ## Implementación técnica aprobada
 
 El responsable aceptó ADR-SAAS-099 el 2026-11-23 para implementar los documentos

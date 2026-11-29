@@ -129,11 +129,27 @@ La Ley 2573 de 2026 está vigente desde noviembre de 2026. La lectura más sóli
 del artículo 13, con la definición de promulgación del artículo 52 de la Ley 4
 de 1913, cuenta seis meses desde su publicación oficial el 20 de mayo y arroja
 el 20 de noviembre. La CRC informa el 19 de noviembre; registrar esa discrepancia
-como interpretación razonable, no como certeza incontrovertible. La posición
-prudente es que un negocio que concede crédito puede estar dentro de
-«demás establecimientos comerciales con esta competencia», aunque la SIC aún
-no ha delimitado públicamente esa categoría para comercios no vigilados. Si
-resulta aplicable, el negocio debe suspender de inmediato el cobro y comunicar
+como interpretación razonable, no como certeza incontrovertible. No asumir
+cobertura de la Ley 2573 solo porque el negocio vende a crédito. El Concepto
+2026159628-004, publicado por la SFC en su Boletín Jurídico 124, señala que,
+para las medidas de sus artículos 7 y 8, el elemento jurídicamente relevante es
+si el sujeto actúa como fuente de información respecto de la obligación
+cuestionada. La SFC indica que la ley no define la expresión «demás
+establecimientos comerciales con esta competencia» y trasladó a la SIC las
+preguntas generales sobre ese alcance. Esa orientación no resuelve por sí sola
+el caso de un comercio no vigilado.
+
+El POS revisado registra cartera internamente y no integra un operador de
+información. No hay evidencia en el expediente de que Diana reporte datos de
+esas ventas a una central; tampoco se verificó su práctica externa. Por tanto,
+la cobertura legal de su deuda queda indeterminada, no afirmada. Si el negocio
+actúa como fuente respecto de esa obligación o una autoridad confirma que está
+comprendido, debe seguir el procedimiento aplicable. Mientras se aclara una
+alegación concreta, pausar por precaución el cobro de esa obligación disputada
+es una medida preventiva, no una conclusión de que la Ley 2573 necesariamente
+cubra a Diana.
+
+Si resulta aplicable, el negocio debe suspender de inmediato el cobro y comunicar
 el término de veinte días hábiles para aportar denuncia y soportes. La
 Sentencia C-413/25 condicionó el artículo 8: dentro del mismo término el propio
 negocio comprendido debe presentar la denuncia penal correspondiente. Si la
