@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -61,14 +61,27 @@ La Ley 2573 de 2026 rige desde noviembre de 2026. El artículo 52 de la Ley 4
 de 1913 define promulgación por la fecha de publicación en el Diario Oficial
 (20 de mayo), por lo que la lectura más sólida del plazo general de seis meses
 es el 20 de noviembre. El radicado oficial 2026539543 de la CRC señala el 19 de
-noviembre; se registra la discrepancia y esta fecha se trata como interpretación
-razonable, no certeza incontrovertible. Su expresión «demás establecimientos comerciales
-con esta competencia» no está delimitada en general para comercios no
-vigilados. Como el negocio puede conceder crédito y cobrar ventas, se adopta la
-posición prudente de tratarlo como potencialmente comprendido, sin presentar
-esa evaluación como decisión vinculante. La SFC trasladó a la SIC preguntas
-generales sobre el alcance; su criterio para vigiladas no resuelve por sí solo
-el caso de un comercio no vigilado.
+noviembre; se registra la discrepancia como interpretación razonable, no como
+certeza incontrovertible. La expresión «demás establecimientos comerciales
+con esta competencia» no está definida ni delimitada en general para comercios
+no vigilados. En el Concepto 2026159628-004, publicado en su Boletín Jurídico
+124, la SFC señaló que para los artículos 7 y 8 es relevante si el sujeto es
+fuente de información respecto de la obligación cuestionada; remitió a la SIC
+las preguntas sobre el alcance general. Esa orientación se refiere a entidades
+vigiladas y no determina por sí sola la cobertura de cada comercio no vigilado.
+
+El POS revisado registra cartera internamente y no integra un operador de
+información. No se verificó si el negocio reporta externamente obligaciones de
+sus compradores. El texto legal incluye establecimientos comerciales con
+competencia para ofrecer bienes o servicios a crédito; a la vez, la SFC señaló
+que la calidad de fuente es relevante para los artículos 7 y 8 en el contexto
+consultado y remitió el alcance general a la SIC. No hay una delimitación
+general oficial verificada para comercios no vigilados. Por ello este anexo no
+afirma cobertura ni exclusión por el solo hecho de vender a crédito o por no
+integrar un operador en el POS. Ante una alegación, el negocio debe recibirla,
+preservar su fecha y evaluar el supuesto; aplicará los deberes especiales si la
+operación queda comprendida. Debe comunicar a Dusema si incorpora consultas o
+reportes externos para revisar instrucciones, roles y medidas de ese tratamiento.
 
 La Sentencia C-413/25 condicionó los artículos 8 y 9. Si el negocio está
 comprendido, al recibir una alegación debe suspender inmediatamente el cobro de
@@ -222,7 +235,7 @@ La revisión técnica del 2026-11-25 identificó este alcance preliminar:
 | Proveedor/servicio identificado en código o metadatos | Función posible | Estado; no es autorización contractual |
 |---|---|---|
 | Google Cloud / Firebase | Autenticación, Firestore, Storage, App Hosting, Functions, logs y FCM según módulo | Se observaron regiones de recursos concretos; esto no identifica la ubicación de todos los tratamientos ni prueba cobertura contractual, DPA o subencargados aplicables a la cuenta. |
-| Vercel | Builds y previews históricos | Plan Hobby y despliegues históricos requieren cierre; no se acredita cobertura DPA para ese plan ni autorización para datos productivos. |
+| Vercel | Builds y previews históricos | Los términos públicos de Hobby limitan uso comercial y permiten model training/compartir contenido con terceros; el DPA publicado cubre Pro/Enterprise, no Hobby. No se acredita autorización ni envío de datos productivos. Verificar contenido y cerrar despliegues históricos. |
 | Gmail personal | Correo declarado para contacto y privacidad | Recepción, controles, tratamiento y condiciones contractuales no están verificados. No se considera canal operativo probado por aparecer en los términos. |
 | Wompi, Make.com, Google Maps y Google Fonts | Referencias/integraciones heredadas en código | Activación, datos transmitidos, cuentas, contratos y pertenencia al servicio no comprobados. No autorizados para datos del negocio por esta tabla. |
 

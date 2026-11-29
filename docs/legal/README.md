@@ -1,20 +1,23 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.13`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.14`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
-`0.2` a `0.11` permanecen como versiones inmutables en sus rutas públicas. La
-`0.10` y `0.11` se sirvieron en staging; `0.13` es el borrador vigente de
-trabajo, no desplegado ni exigible. Los snapshots `0.2` a `0.12` se conservan
-inmutables.
+`0.2` a `0.13` permanecen como versiones inmutables en sus rutas públicas. La
+`0.10`, `0.11` y `0.13` se sirvieron en staging; `0.14` es el borrador vigente
+de trabajo, todavía no desplegado ni exigible. Los snapshots `0.2` a `0.13` se
+conservan inmutables.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
-reembolso por retracto y evaluó la Ley 2573 para la cartera Bodega. No es una
-certificación profesional ni cierra los pendientes factuales y operativos; el
-texto sigue en borrador y no es exigible.
+reembolso por retracto y evaluó la Ley 2573 para la cartera Bodega. La revisión
+complementaria v0.14 concluye que la cobertura de Diana no está determinada y
+ajusta el análisis de proveedores. No es una certificación profesional ni cierra
+los pendientes factuales y operativos; el texto sigue en borrador y no es
+exigible. Véanse la [revisión v0.14](REVISION-V0.14-2026-11-29.md) y el
+[informe interno actualizado](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 
 La [decisión operativa inicialmente preparada para el borrador 0.6](OPERACION-Y-CONSERVACION.md)
 incorpora metadatos remotos de backups/regiones y fija objetivos por categoría
@@ -69,7 +72,7 @@ no hay una fecha de entrada en vigor fijada. El mecanismo para tramitar reclamos
    interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 2. Definir tiempos reales de atención, disponibilidad y recuperación. No ofrecer
    un SLA, respaldo periódico o restauración garantizada sin evidencia operativa.
-3. Validar factual y técnicamente los plazos seleccionados para v0.13 (propuestos
+3. Validar factual y técnicamente los plazos seleccionados para v0.14 (propuestos
    inicialmente en v0.6), implementar
    o asignar las tareas de salida/supresión y documentar los ciclos de copias.
    La ausencia de borrado automático actual no justifica conservación indefinida.
@@ -333,7 +336,7 @@ externo, exportación/supresión ni producción. ADR-SAAS-111 sobre ACL de Stora
 continúa propuesto. La revisión jurídica y los gates operativos de salida siguen
 abiertos.
 
-## Hallazgo legal adicional — Ley 2573 y cartera a crédito — 2026-11-29
+## Hallazgo inicial registrado en v0.13 — supersedido por v0.14
 
 La Ley 2573 tiene vigencia general desde noviembre de 2026. Aplicando que la
 promulgación es la publicación del Diario Oficial del 20 de mayo, el cómputo más
@@ -351,15 +354,37 @@ POS no debe hacerlo automáticamente. La Corte también precisó que el negocio
 puede exonerar si su propia verificación encuentra elementos de suplantación,
 pero no declarar que no existió.
 
-La expresión «establecimientos comerciales con esta competencia» sigue sin
-delimitación general para comercios no vigilados. Por prudencia, el informe
-considera a Diana potencialmente cubierta, sin elevarlo a decisión vinculante.
-Esta lectura reemplaza la anterior descripción de una tensión irresuelta entre
-los artículos 8–10. La revisión detallada y su impacto están en la [evaluación
-de la Ley 2573 y ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
-Una función POS para estos casos requiere decisión de alcance y ADR separados.
-La v0.13 aclara el deber especial de diez días, la entrega de documentos sin
-denuncia y los deberes de reporte tributario/investigación cuando apliquen.
+La primera redacción v0.13 calificó a Diana como potencialmente cubierta por
+prudencia. La relectura del Concepto 2026159628-004 de la SFC y de los artículos
+1, 5, 7 y 8 llevó a retirar esa inferencia: vender a crédito no permite afirmar
+por sí solo cobertura, y no tener integración visible con operadores tampoco
+permite excluirla categóricamente. La conclusión vigente es incertidumbre
+normativa e información factual pendiente. El historial de la revisión y la
+precaución operativa están en la [evaluación detallada](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md)
+y la [revisión jurídica v0.14](REVISION-V0.14-2026-11-29.md).
+
+## Revisión jurídica v0.14 — 2026-11-29
+
+La v0.14 corrige los términos, política y anexo para no presentar la cobertura
+de Ley 2573 como determinada. Ante una alegación concreta, el procedimiento
+recibe y conserva evidencia, clasifica el alcance y permite pausar solo la
+cobranza discutida como medida preventiva mientras se revisa; esa pausa no se
+declara deber legal confirmado para Diana. Si se determina cobertura, el negocio
+aplica los deberes legales correspondientes con revisión humana.
+
+La revisión también coteja los términos públicos actuales de Firebase/Google y
+Vercel. El plan Vercel observado era Hobby; sus términos permiten model training
+para el contenido y restringen Hobby a uso personal/no comercial, mientras el
+DPA público indica cobertura Pro/Enterprise. No se encontró evidencia de que
+datos personales de tenants se hayan enviado allí: es riesgo factual y
+contractual no resuelto, no incidente confirmado. Los términos Google se
+declararon aceptados online, pero la cuenta, versión aplicable y ubicaciones no
+se verificaron. Véase el [informe interno v0.14](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
+
+El bundle permanece `PREPARACION`, los cuatro documentos `BORRADOR`, y el PR
+#706 sigue en draft. No se desplegó v0.14, no se activó aceptación, no se
+exportaron/borraron datos reales y ADR-SAAS-113 de enforcement global sigue
+propuesto, sujeto al gate de arquitectura.
 
 ## Rollout v0.13 en staging — 2026-11-29
 

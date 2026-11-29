@@ -131,3 +131,18 @@ test("los assets v0.12 publicados como borrador conservan sus hashes versionados
     assert.equal(sha256Utf8Lf(content), expectedSha256, `${fileName}: hash v0.12 alterado`);
   }
 });
+
+test("los assets v0.13 servidos en staging conservan sus hashes históricos", async () => {
+  const hashes: Readonly<Record<string, string>> = {
+    "terminos-servicio.md": "eca95d0b4c0e5024229602438c8d0c45c6f3b99d14388dc82599cfdf8f8aa700",
+    "politica-tratamiento.md": "df5836ed6e46958efae02887595edd19520fda6ee4f09f9d8e44ece4f9bcb84f",
+    "aviso-autorizacion.md": "3e817061b7073ec9a18f9b182d09b30885cadcbbd06a18dd39398ca55dc0bc2a",
+    "anexo-tratamiento.md": "65559ae7503873a12f163be31a38c1e031d665c6731aa89caea338e09e9d1f94",
+  };
+
+  for (const [fileName, expectedSha256] of Object.entries(hashes)) {
+    const assetPath = path.join(process.cwd(), "public", "legal", "v0.13", fileName);
+    const content = normalizeLf(await readFile(assetPath));
+    assert.equal(sha256Utf8Lf(content), expectedSha256, `${fileName}: hash v0.13 alterado`);
+  }
+});

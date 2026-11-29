@@ -86,10 +86,16 @@ del negocio. La asignación contractual no elimina los deberes legales propios d
 responsable o encargado según la operación.
 
 Una oposición al cobro por presunta suplantación debe salir de la cola ordinaria
-de cartera y comunicarse inmediatamente al negocio acreedor. La posición
-prudente es tratar al negocio que vende a crédito como potencialmente
-comprendido por la Ley 2573 de 2026; la SIC no ha delimitado públicamente el
-supuesto para establecimientos no vigilados. Si aplica, el negocio suspende el
+de cartera y comunicarse inmediatamente al negocio acreedor. La Ley 2573 de
+2026 puede comprender a comercios que venden a crédito, pero su alcance para
+establecimientos no vigilados no está delimitado de forma general. La SFC
+identifica la calidad de fuente como elemento relevante para los artículos 7 y
+8 en el contexto que analizó, y trasladó el alcance general a la SIC. El POS
+registra cartera interna sin integración de reporte; no se verificó la práctica
+externa de Diana. Por tanto, su cobertura queda sin determinar, no afirmada ni
+descartada por esos solos hechos. Mientras se clasifica una alegación concreta,
+pausar solo la cobranza discutida puede adoptarse como precaución; no se registra
+como obligación legal confirmada. Si aplica, el negocio suspende el
 cobro de la obligación discutida y comunica el término de veinte días hábiles
 para que la persona presente denuncia y soportes. La Sentencia C-413/25 también
 exige que el negocio comprendido formule la denuncia penal correspondiente

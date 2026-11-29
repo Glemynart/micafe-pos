@@ -158,11 +158,19 @@ noviembre de 2026. La lectura más sólida del artículo 13, conforme a la
 definición de promulgación del artículo 52 de la Ley 4 de 1913, cuenta seis
 meses desde su publicación oficial el 20 de mayo y arroja el 20 de noviembre;
 la CRC informa el 19 de noviembre. Se registra esa diferencia como
-interpretación razonable, no como certeza incontrovertible. Como el negocio vende con plazo y cobra
-obligaciones, la posición prudente es tratarlo como potencialmente cubierto por
-las reglas de suplantación y suspensión, aunque la SIC no ha delimitado en
-general «establecimientos comerciales con esta competencia» para comercios no
-vigilados. La Sentencia C-413/25 condicionó los artículos 8 y 9: si el supuesto
+interpretación razonable, no como certeza incontrovertible. La Ley incluye
+establecimientos comerciales con competencia para vender a crédito, lo que
+puede abarcar a un vendedor que concede plazo. Sin embargo, la expresión no está
+delimitada para comercios no vigilados. La SFC identifica la condición de fuente
+como elemento relevante para los artículos 7 y 8 en el contexto consultado, pero
+remitió las preguntas generales de alcance a la SIC. El POS registra cartera
+internamente y no integra un operador; no se verificó si Diana consulta o
+suministra externamente datos de sus compradores. La aplicación a su operación
+queda sin determinar: no presumir cobertura ni exclusión por vender a crédito o
+por no tener una integración visible. Ante cada alegación, preservar la fecha y
+clasificar el caso; mientras se clasifica, pausar solo el cobro disputado como
+precaución interna, no como deber legal ya confirmado para Diana. La Sentencia
+C-413/25 condicionó los artículos 8 y 9: si el supuesto
 aplica, el negocio debe presentar su denuncia penal dentro del mismo término de
 veinte días hábiles que se informa a la persona; si esta presenta denuncia y
 soportes y no se cancela la obligación, la suspensión dura hasta decisión
@@ -204,6 +212,18 @@ el alcance a comercios no vigilados esté resuelto.
 | Vercel | Artefactos y builds heredados; App Hosting sirve el POS | PR #704 retiró Analytics y detuvo nuevos despliegues Git. El inventario autenticado del 2026-11-25 encontró 110 deployments (106 previews y 4 de producción); no se eliminaron las 106 previews. Se retiró el alias público `cafeatrato.vercel.app`, que el 2026-11-28 devolvió 404. Las cuatro URLs directas de deployments `Production` consultadas redirigieron a SSO. Entre 123 aliases históricos comprobados, 46 redirigieron a SSO y 76 devolvieron 410. `pos.dusema.com` sigue servido por Firebase App Hosting. El equipo observado continúa en Hobby. Los [Términos de Vercel](https://vercel.com/legal/terms), actualizados el 2026-10-19, restringen Hobby a uso personal o no comercial; SSO limita acceso, pero no cambia esa restricción contractual. No se hizo upgrade, no se borraron deployments ni se incurrió en cargos. El uso residual debe retirarse o resolverse con un plan/contrato comercial antes de servir tráfico comercial desde Vercel; no se declara aptitud contractual. Véase [evidencia del proveedor](PROVEEDORES-EVIDENCIA-2026-11.md). |
 | Google / correo Gmail indicado por el prestador | Consultas, soporte y reclamaciones que se envíen a `segucor0526@gmail.com` | Correo declarado por el titular. No se ha verificado recepción, administración, MFA, retención ni si existe contrato empresarial. No equiparar automáticamente Gmail personal con Workspace contratado. |
 | GitHub | Código, CI, PR y evidencias de desarrollo | Repositorio y CI existentes. Evitar datos personales de clientes, secretos y dumps en logs/artefactos. No es el respaldo de la base operativa. Revisar contrato y retención efectiva de artefactos. |
+
+Revalidación contractual consultada el 2026-11-29: los términos públicos de
+Vercel describen Hobby como personal/no comercial y autorizan model training y
+uso compartido del contenido para Hobby o Pro trial. El DPA público se limita a
+Pro/Enterprise. No se probó que datos de clientes llegaran a Vercel; el hallazgo
+es riesgo contractual y de destino por resolver, no incidente confirmado. No
+usar Vercel Hobby para contenido comercial del POS hasta verificar el contenido
+de previews/staging y resolver plan, términos y retención. Firebase también
+remite productos distintos a instrumentos distintos; vincular la cuenta y
+acuerdo aplicable a cada servicio y verificar sus ubicaciones antes de afirmar
+cobertura de proveedor o residencia de datos. La evidencia está en
+[`PROVEEDORES-EVIDENCIA-2026-11.md`](PROVEEDORES-EVIDENCIA-2026-11.md).
 
 No se agrega Cloudflare, una pasarela o un SMTP como proveedor efectivo por
 aparecer en una CSP o una consulta DNS inconclusa. Facturación electrónica,

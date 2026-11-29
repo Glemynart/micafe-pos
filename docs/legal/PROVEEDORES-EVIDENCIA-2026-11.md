@@ -399,3 +399,25 @@ prueba el estado de todo recurso no enumerado. `gitProviderOptions` deshabilita
 la creación automática Git observada, pero el equipo sigue en Hobby: su
 compatibilidad con uso comercial y la cobertura contractual/DPA permanecen
 pendientes.
+
+### Revalidación de términos públicos de Vercel — 2026-11-29 11:46 UTC
+
+Esta revalidación fue de los documentos públicos de Vercel; no consultó la cuenta,
+los artefactos ni el tráfico del proyecto. Los términos de servicio mostrados
+como actualizados el 2026-10-19 disponen que Hobby es solo para uso personal o no
+comercial. También autorizan que el contenido de Hobby o de un trial Pro se use
+para entrenar modelos de IA/aprendizaje automático y que se comparta con terceros
+para desarrollar o mejorar productos, incluido entrenamiento. El DPA público
+declara que aplica a clientes Pro y Enterprise; no se acredita para el equipo
+Hobby observado.
+
+Esto confirma riesgo contractual en el plan observado, pero no demuestra que
+datos personales de clientes se hayan transferido a Vercel ni que se hayan usado
+para entrenamiento. El servicio POS productivo usa Firebase App Hosting; PR
+#704 deshabilitó nuevos despliegues Git de los proyectos Vercel históricos, pero
+quedan deployments/previews y un staging Vercel separado por verificar. No
+reanudar uso comercial de Vercel con contenido del POS hasta comprobar destinos
+y contenido, resolver artefactos residuales y acreditar un plan/instrumento
+adecuado. No se cambió la cuenta ni se borraron o pausaron despliegues.
+
+Fuentes públicas consultadas el 2026-11-29: [Términos de servicio de Vercel](https://vercel.com/legal/terms), §§ 3–5, y [Data Processing Addendum](https://vercel.com/legal/dpa), secciones 1 y 4.

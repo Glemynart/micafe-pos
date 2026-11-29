@@ -1,6 +1,6 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
@@ -126,19 +126,24 @@ de esa venta, acreedor del comprador ni operador de información crediticia; la
 funcionalidad tampoco autoriza consultar o reportar datos a terceros. Esta
 asignación no excluye deberes legales propios de Dusema como proveedor o
 encargado. Si una persona disputa una deuda y alega suplantación, el negocio
-debe activar su procedimiento y analizar de inmediato la Ley 2573 de 2026; Dusema
-coordinará la solicitud dentro de sus roles y no decidirá por el negocio ni por
-las autoridades si ocurrió una suplantación. Si el negocio resulta comprendido,
+debe recibirla, preservar la fecha y los soportes, y evaluar si la operación está
+comprendida en la Ley 2573 de 2026; Dusema coordinará la solicitud dentro de sus
+roles y no decidirá por el negocio ni por las autoridades si ocurrió una
+suplantación. Si el negocio resulta comprendido,
 debe dar trámite a la solicitud o queja especial dentro de los diez días hábiles
 del artículo 5.4, informar el plazo legal de veinte días para la denuncia y los
 soportes, suspender inmediatamente el cobro discutido y analizar los demás
 deberes aplicables, entre ellos entregar documentos sin exigir denuncia,
 presentar la denuncia propia dentro del mismo plazo cuando lo ordena C-413/25,
 emitir el reporte a DIAN que corresponda e investigar internamente cuando se
-activen esos supuestos. El alcance para comercios no vigilados no está
-delimitado de forma general; esta cláusula no afirma cobertura universal. El
-POS no automatiza esos plazos ni decisiones. La ausencia de integración con
-operadores de información tampoco elimina otros deberes que pudieran aplicar.
+activen esos supuestos. El texto legal incluye establecimientos comerciales con
+competencia para ofrecer bienes o servicios a crédito; la SFC identifica la
+calidad de fuente como elemento relevante para los artículos 7 y 8 en el contexto
+que analizó. El alcance general para comercios no vigilados no está delimitado.
+No se presume cobertura ni exclusión por el solo hecho de vender a crédito o por
+no integrar un operador en el POS. El negocio debe comunicar si consulta o
+reporta externamente obligaciones para reevaluar el alcance y los roles. El POS
+no automatiza esos plazos ni decisiones.
 Dusema evaluará por separado cualquier alegación sobre la adquisición de su
 propio servicio y no presume quedar excluido solo por ser proveedor de software.
 

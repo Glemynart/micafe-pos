@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -173,8 +173,12 @@ ocho, de los reclamos de información crediticia bajo la Ley 1266. Si ambos
 regímenes concurren se registran y cumplen los plazos aplicables en paralelo;
 su interacción no se presenta como resuelta de manera vinculante. Dusema no
 califica la deuda ni declara si hubo suplantación. La cobertura de comerciantes
-no vigilados continúa siendo interpretativa; el negocio debe activar su
-procedimiento si su operación queda comprendida.
+no vigilados continúa siendo interpretativa: el texto legal alude a establecimientos
+comerciales con competencia para vender a crédito, y la SFC destaca la calidad de
+fuente para los artículos 7 y 8 en el contexto que analizó. La falta de una
+integración del POS con operadores, por sí sola, no se presenta como una exclusión
+categórica. El negocio debe preservar la recepción, clasificar el supuesto y
+activar las medidas especiales si su operación queda comprendida.
 
 ## 5. Proveedores, seguridad y circulación
 
@@ -207,10 +211,13 @@ personalizado que no está cubierto por la protección SSO de deployments. No se
 verificó si recibe datos personales del POS; no se afirma que los haya recibido.
 La cuenta observada está en Hobby: sus [términos](https://vercel.com/legal/terms)
 limitan el plan a uso personal/no comercial e incluyen una cláusula de
-entrenamiento sobre contenido. El [DPA publicado](https://vercel.com/legal/dpa)
-aplica al tratamiento por cuenta de clientes Pro y Enterprise, no Hobby. Por
-tanto, no se declara ese staging como subencargado autorizado para datos del POS
-hasta verificar el flujo y la cobertura aplicable. El plan Hobby, la retención
+entrenamiento sobre contenido y la posibilidad de compartirlo con terceros para
+desarrollar o mejorar productos. El [DPA publicado](https://vercel.com/legal/dpa)
+aplica al tratamiento por cuenta de clientes Pro y Enterprise, no Hobby. No hay
+evidencia de que datos de clientes del POS hayan sido enviados a ese staging; no
+se afirma que Vercel haya tratado o entrenado modelos con ellos. Por tanto, no
+se declara ese staging como subencargado autorizado para datos del POS hasta
+verificar el flujo y la cobertura aplicable. El plan Hobby, la retención
 de los artefactos históricos y los contratos siguen sin resolverse; no se cambió
 el plan ni se eliminaron deployments. Sus funciones, regiones verificadas y
 contratos pendientes constan en el inventario operativo interno. No afirmar que

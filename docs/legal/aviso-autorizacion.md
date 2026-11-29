@@ -1,6 +1,6 @@
 # Aviso de privacidad de Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.13 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.14 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## Aviso propuesto para datos propios del servicio
 

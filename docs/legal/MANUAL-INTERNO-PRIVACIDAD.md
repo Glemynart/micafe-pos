@@ -142,9 +142,12 @@ el caso de un comercio no vigilado.
 El POS revisado registra cartera internamente y no integra un operador de
 información. No hay evidencia en el expediente de que Diana reporte datos de
 esas ventas a una central; tampoco se verificó su práctica externa. Por tanto,
-la cobertura legal de su deuda queda indeterminada, no afirmada. Si el negocio
-actúa como fuente respecto de esa obligación o una autoridad confirma que está
-comprendido, debe seguir el procedimiento aplicable. Mientras se aclara una
+la cobertura legal de su deuda queda indeterminada, no afirmada. Si la
+evaluación del actor y los hechos de la operación determina que está
+comprendida, el negocio debe seguir el procedimiento aplicable. La calidad de
+fuente es un factor relevante para los artículos 7 y 8 conforme a la orientación
+de la SFC, pero no se formula aquí como condición universal ya resuelta para
+todo el artículo 5. Mientras se aclara una
 alegación concreta, pausar por precaución el cobro de esa obligación disputada
 es una medida preventiva, no una conclusión de que la Ley 2573 necesariamente
 cubra a Diana.

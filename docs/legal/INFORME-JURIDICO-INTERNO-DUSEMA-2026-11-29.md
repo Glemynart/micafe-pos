@@ -6,12 +6,17 @@
 
 ## 1. Conclusión ejecutiva
 
-La versión documental 0.13 corrige puntos jurídicos relevantes: el alcance
-del reembolso por retracto según la Sentencia C-192 de 2026, y el tratamiento
-prudente de las ventas a crédito de Diana ante la Ley 2573 de 2026. Se precisó
-además el reporte de incidentes de datos personales ante la SIC. La evidencia
-revisada no permite concluir que Dusema o Diana cumplan integralmente todas las
-obligaciones, ni que los documentos puedan entrar en vigor.
+La revisión documental 0.14 corrige la conclusión anterior sobre la Ley 2573:
+no hay sustento suficiente para calificar a Diana como cubierta ni excluida solo
+por vender a crédito o por no tener una integración visible con operadores de
+información. Se identifican los argumentos de ambas lecturas y se adopta una
+precaución operativa provisional, claramente separada de una obligación legal
+confirmada. También se revalidaron los instrumentos públicos de Vercel y
+Firebase/Google y se ajustó la explicación de riesgos por proveedor.
+
+La evidencia revisada no permite concluir que Dusema o Diana cumplan
+integralmente todas las obligaciones ni que los documentos puedan entrar en
+vigor.
 
 **Recomendación:** conservar el bundle en `PREPARACION` y los cuatro documentos
 como `BORRADOR`. No activar aceptación real ni desplegar a producción todavía.
@@ -75,17 +80,31 @@ la ley general ya habría entrado en vigor bajo cualquiera de las dos fechas.
 
 La ley incluye operadores de telecomunicaciones, entidades financieras o
 crediticias y demás establecimientos comerciales con competencia para ofrecer
-bienes o servicios mediante adquisición a crédito. El texto no define de forma
-clara el último supuesto para comercios no vigilados. El Concepto
-2026159628-004 de la Superintendencia Financiera es útil para entidades bajo su
-vigilancia y Ley 1266, pero no resuelve por sí solo el alcance de un comerciante
-ordinario; las consultas generales fueron remitidas a la SIC.
+bienes o servicios mediante adquisición a crédito. El texto no define ni
+delimita de forma general el último supuesto para comercios no vigilados. Hay
+argumentos a favor de incluir a un vendedor que concede plazo: la formulación
+literal y la finalidad de suspender cobros de bienes/servicios adquiridos por
+suplantación no exigen expresamente, para todo el capítulo, que el comercio
+reporte a una central. En sentido delimitador, el artículo 7 modifica la Ley
+1266 y la definición de fuente exige suministrar datos a un operador; además,
+el Concepto 2026159628-004 de la SFC identifica la condición de fuente como
+elemento relevante para los artículos 7 y 8 en el contexto consultado y remite
+las preguntas de alcance general a la SIC. El concepto no fija por sí solo una
+regla general para el comercio ordinario.
 
-La tienda que recibe mercancía de Diana para reventa puede no ser consumidora
-final bajo la Ley 1480, pero eso no excluye automáticamente la Ley 2573, que no
-limita expresamente el texto citado a relaciones de consumo. Dado el pago
-diferido, la interpretación más prudente es tratar a Diana como potencialmente
-cubierta para una alegación de suplantación asociada a esa deuda.
+La venta de Diana a tiendas para reventa puede no ser una relación de consumo
+bajo la Ley 1480; ello tampoco resuelve el ámbito subjetivo de la Ley 2573. La
+operación descrita sí incluye concesión de plazo, pero no se verificó si Diana
+consulta o suministra datos de obligaciones a operadores u otros terceros. El
+POS revisado registra cartera internamente y no integra un operador. **Resultado:
+INCERTIDUMBRE NORMATIVA e INFORMACIÓN FACTUAL PENDIENTE.** No es defendible
+afirmar cobertura confirmada ni exclusión categórica. Como precaución, se
+recomienda que ante una alegación concreta el negocio preserve la recepción y
+los soportes, detenga provisionalmente solo la cobranza de la deuda discutida
+mientras clasifica el caso y evite un reinicio automático. Esta medida es un
+control prudencial interno, no una obligación legal de Ley 2573 ya establecida
+para Diana. Los deberes especiales se presentarán como exigibles solo si el
+análisis del caso confirma que la operación está comprendida.
 
 La Sentencia C-413/25 es el control constitucional previo de la ley y sus
 condicionamientos deben leerse junto al texto sancionado. Para el artículo 8,
@@ -106,15 +125,16 @@ suplantación; le prohíbe concluir que no hubo suplantación. Por tanto, la
 sentencia armoniza rutas que el informe anterior presentaba como tensión
 irresuelta.
 
-Recomendación operativa para Diana: ante una alegación que active el supuesto,
-separar y suspender de inmediato el cobro discutido; notificar y registrar el
-plazo, denuncia y soportes; evaluar la denuncia propia del negocio dentro del
-mismo plazo; y mantener revisión humana de las salidas previstas por la ley.
-No reanudar automáticamente al día veinte ni pausar otras deudas no discutidas.
-El alcance del término «establecimientos comerciales con esta competencia»
-permanece incierto para comercio no vigilado; por el modelo de venta a crédito
-de Diana, la posición de trabajo más prudente es considerarla potencialmente
-cubierta, sin presentar esa calificación como pronunciamiento vinculante.
+Recomendación operativa para Diana: recibir y preservar la fecha y los soportes
+de cualquier alegación; clasificar si el negocio y la operación concreta están
+comprendidos; y, mientras se realiza esa clasificación, considerar como
+precaución la pausa temporal de la cobranza de la obligación disputada. Si se
+confirma cobertura, aplicar los plazos, avisos, suspensión, entrega documental,
+reporte e investigación que correspondan, con revisión humana de las salidas.
+No reanudar automáticamente al día veinte ni pausar obligaciones no discutidas.
+La calidad de fuente es un factor jurídicamente relevante para los artículos 7
+y 8 según la SFC, pero su criterio no permite afirmar que la ausencia de reporte
+externo excluya por sí sola a todo comercio de los restantes deberes de la ley.
 
 Además, si el sujeto está comprendido, el artículo 5.4 requiere tramitar las
 solicitudes o quejas de personas suplantadas dentro de diez días hábiles. El
@@ -165,19 +185,19 @@ canal oficial y el instrumento vigente aplicable al actor.
 |---|---|---|
 | Cuenta SaaS, representantes, suscripción, soporte y seguridad propia | Responsable para los fines que determine, con deberes de información, seguridad y atención. | Titular de los datos que entregue para contratar; debe mantener datos de contacto y representantes correctos. |
 | Registro de compradores, ventas, cartera y pagos del tenant | Encargado cuando procesa por instrucciones; también conserva deberes legales propios de encargado. | Responsable de definir finalidades, base jurídica, aviso/autorización, exactitud, consultas y decisiones comerciales. |
-| Concesión y cobranza del crédito de tienda | Herramienta de registro; no decide el crédito ni es acreedor según el código examinado. | Vendedor, acreedor, define plazo, soportes y gestiona la obligación; evalúa Ley 2573 y Ley 2300 según el caso. |
+| Concesión y cobranza del crédito de tienda | Herramienta de registro; no decide el crédito ni es acreedor según el código examinado. | Vendedor y acreedor; define plazo, soportes y cobranza. La cobertura de Ley 2573 se clasifica por hechos y alcance legal, sin presumirla ni descartarla solo por la venta a crédito. |
 | Reporte/consulta a centrales | No se encontró integración revisada; no habilitar por analogía. | Si decide reportar, debe hacer un análisis legal y operativo propio y acordar con Dusema una ampliación de alcance. |
 | Incidente de datos | Contener, investigar y cumplir reportes/comunicaciones propios; avisar al negocio cuando se afecten datos tratados por su cuenta. | Cooperar, evaluar avisos debidos por su base, instrucciones y afectación a titulares. |
 | Salida del servicio | Verificar autoridad, entregar lo cubierto y ejecutar solo supresión validada, con excepciones y copias documentadas. | Designar destinatario y dar instrucciones lícitas de entrega, conservación y supresión. |
 
 ## 6. Auditoría de los cuatro documentos
 
-| Documento | Revisión y corrección v0.13 | Límite actual |
+| Documento | Revisión y corrección v0.14 | Límite actual |
 |---|---|---|
-| Términos del servicio | Identifica al prestador según RUT aportado; distingue suscripción y condiciones particulares; preserva derechos irrenunciables; corrige retracto/reembolso; aclara crédito de Diana, roles y límites del POS; reconoce la vía de suplantación cuando resulte aplicable. | No vigente; contacto, canal, oferta, suspensión, SLA y flujo real del prestador necesitan verificación y detalle contractual por cliente. |
-| Política de tratamiento | Separa datos propios de Dusema y datos tratados por instrucciones del tenant; informa derechos, plazos, proveedores condicionales, retención por categorías y límites reales; incorpora cómputo ADR-SAAS-110 y distingue la vía especial de Ley 2573; añade reporte SIC de incidentes cuando aplique. | No se probaron todos los canales/proveedores, expiración física, exportación real ni supresión; tratamiento de formularios y datos por tenant requiere completar ficha y avisos. |
-| Aviso y autorización | Separa contrato empresarial de autorización personal; no autoriza en bloque publicidad/terceros; aclara titular, finalidades y manifestación afirmativa; advierte que representante del tenant no consiente por todos sus clientes y que la consulta de los documentos no depende de denuncia penal. | No existe en el POS el flujo final por titular/finalidad; el aviso y la política todavía requieren URL/versión publicadas y canal de derechos operativo. |
-| Anexo de tratamiento | Define el encargo por finalidad, instrucciones, seguridad, asistencia, incidentes, proveedores, salida y supresión; especifica que anexos por tenant deben completarse y mantiene la decisión crediticia en el negocio. | Sigue plantilla incompleta; no acredita acuerdo de transmisión con Diana ni subencargados, destinos, seguridad pactada o instrucciones particulares aceptadas. |
+| Términos del servicio | Identifica al prestador según RUT aportado; distingue suscripción y condiciones particulares; preserva derechos irrenunciables; aborda retracto/reembolso; delimita crédito, roles del POS y tratamiento prudente de alegaciones sin presumir cobertura universal de Ley 2573. | No vigente; contacto, canal, oferta, suspensión, SLA y flujo real del prestador necesitan verificación y detalle contractual por cliente. |
+| Política de tratamiento | Separa datos propios de Dusema y datos tratados por instrucciones del tenant; informa derechos, plazos, proveedores condicionales, retención por categorías y límites reales; incorpora cómputo ADR-SAAS-110, el alcance condicionado de Ley 2573 y reporte SIC de incidentes cuando aplique. | No se probaron todos los canales/proveedores, expiración física, exportación real ni supresión; tratamiento de formularios y datos por tenant requiere completar ficha y avisos. |
+| Aviso y autorización | Separa contrato empresarial de autorización personal; no autoriza en bloque publicidad/terceros; aclara titular, finalidades y manifestación afirmativa; advierte que representante del tenant no consiente por todos sus clientes y que el acceso a documentos no se condiciona a denuncia penal. | No existe en el POS el flujo final por titular/finalidad; los enlaces y canales deben publicarse y probarse antes de solicitar manifestaciones. |
+| Anexo de tratamiento | Define el encargo por finalidad, instrucciones, seguridad, asistencia, incidentes, proveedores, salida y supresión; distingue cartera interna de reporte externo y deja sin prejuzgar cobertura de comercios no vigilados. | Sigue plantilla incompleta; no acredita acuerdo de transmisión con Diana ni subencargados, destinos, seguridad pactada o instrucciones particulares aceptadas. |
 
 No se identificó una cláusula que deba conservarse a pesar de contradecir una
 norma imperativa. Se corrigió la limitación principal observada en retracto y se
@@ -205,7 +225,11 @@ demostrar que un alta nueva no opera antes de aceptar; y definir transición
 comunicada para clientes existentes sin bloqueo silencioso ni aceptación por
 terceros.
 
-Bundle candidato: v0.13, `PREPARACION`; documentos `BORRADOR`. No se debe
+ADR-SAAS-113 sobre enforcement de aceptación legal permanece en estado
+`Propuesto`. Este informe no lo acepta ni habilita una nueva autoridad o guard
+global; esa frontera debe superar su gate de arquitectura antes de implementar.
+
+Bundle candidato: v0.14, `PREPARACION`; documentos `BORRADOR`. No se debe
 habilitar aceptación real hasta aprobar versión, ficha contractual por tenant
 y publicación exacta. La evidencia mutable de la rama, base, revisiones y CI
 del PR #706 se mantiene en
@@ -214,7 +238,10 @@ un check verde solo demuestra los controles técnicos que ejecuta, no vigencia
 jurídica, representación real ni publicación efectiva. El SHA
 `c52e1b18f9db944b59e40239bf12a802cce34c25` se desplegó después en staging y
 las cuatro rutas públicas respondieron 200 con v0.13 en borrador; el smoke
-autenticado de ese SHA no se pudo realizar en esta sesión. La evidencia de
+autenticado de ese SHA no se pudo realizar en esta sesión. Ese rollout no cubre
+v0.14. El CI del SHA `7fdc2142964ebb0596e3f5ec0f2126f89e76462e` terminó
+`SUCCESS` en el run `46255940453`; cualquier actualización posterior requiere
+su propia CI. La evidencia de
 rollout está en
 [`evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md).
 
@@ -224,17 +251,28 @@ La evidencia técnica distingue Firebase/GCP, Vercel, correo, y conectores
 condicionales heredados. El propietario declaró que aceptó los términos de
 Google en línea y que no existe contrato separado. No se inspeccionó en consola
 la cuenta, versión o constancia exacta de aceptación, ni se determinó la
-ubicación de todos los servicios. Firebase puede actuar como encargado según
-el producto y el flujo; la relación de transmisión requiere el instrumento
-aplicable a la cuenta. No se presume que un DPA de un producto cubra todo
-Firebase.
+ubicación de todos los servicios. Los productos Firebase no comparten
+necesariamente un único instrumento: Firestore, Functions, Storage, App Hosting
+y Auth se listan bajo Google Cloud Platform Terms; Firebase Hosting, Realtime
+Database y Cloud Messaging remiten a Google APIs Terms y a Firebase Data
+Processing and Security Terms. El Cloud Data Processing Addendum se incorpora
+al acuerdo Google Cloud aplicable. No se presume que un DPA cubra todos los
+productos ni que todos los datos estén en una única región.
 
 El equipo Vercel fue observado en plan Hobby, con artefactos históricos aún
 existentes; las solicitudes anónimas examinadas estuvieron protegidas por SSO,
-pero esto no acredita borrado o aptitud comercial. El proyecto Vercel de staging
-separado `saa-s-web` no está demostrado como parte del tratamiento POS; tampoco
-se demostró que recibiera datos del POS. No afirmar uso o transferencia sin
-prueba.
+pero esto no acredita borrado o aptitud comercial. Los términos actuales de
+Vercel, actualizados el 19 de octubre de 2026, limitan Hobby a uso personal o no
+comercial, permiten uso de contenido para entrenar modelos de IA/aprendizaje
+automático y compartirlo con terceros para desarrollar/mejorar productos; el
+DPA publicado cubre clientes Pro y Enterprise, no Hobby. El plan observado no
+es una base aprobada para alojar contenido/datos del POS con uso comercial. No
+hay evidencia de que datos personales de clientes hayan llegado a Vercel; esto
+identifica un riesgo contractual y factual, no un incidente confirmado. El
+proyecto Vercel de staging separado `saa-s-web` tampoco está demostrado como
+receptor de datos del POS. Antes de reanudar cualquier uso comercial que
+procese contenido, hay que confirmar que ningún dato de tenant fue incorporado
+y cerrar los despliegues históricos o cambiar a un plan/contrato adecuado.
 
 Gmail fue declarado como cuenta personal. El responsable rechazó conectar Gmail
 para pruebas por ahora; no se cuenta aquí con envío/recepción externa verificada.
@@ -307,13 +345,14 @@ de mesa; no se ha certificado detección ni respuesta real.
 | Supresión | Procedimiento verificable por categoría, dependencias/holds, Storage/Auth/cachés y ciclos de backups; ensayo real solo con instrucción legítima y plan controlado. No afirmar borrado global mientras haya copias recuperables. |
 | Protocolos Ley 2573 | La búsqueda al 2026-11-29 localizó la Carta Circular 77 de la SFC para vigiladas, pero no una publicación conjunta SIC/SFC/MinTIC de alcance general. Verificar en canales oficiales si existe instrumento posterior; esta falta de evidencia no suspende las obligaciones vigentes ni permite afirmar incumplimiento estatal. |
 | Cobranza por suplantación Ley 2573 | No afirmar cobertura de Diana por el solo hecho de vender a crédito. El Concepto 2026159628-004 de la SFC (Boletín 124) identifica como elemento jurídicamente relevante para los artículos 7 y 8 la condición de fuente de información respecto de la obligación; la SFC no define el alcance general de «demás establecimientos comerciales con esta competencia» y remitió esa pregunta a la SIC. El POS no integra un operador y no se verificó la práctica externa de Diana. Clasificar el supuesto antes de presentar deberes como aplicables; documentar pausa cautelar de la deuda disputada como control preventivo. Si se confirma cobertura, informar el procedimiento manual conforme a C-413/25 y al artículo 5; automatizarlo en el POS requiere alcance separado y ADR. |
-| Release legal | Revisar/aceptar v0.13, servir cuatro rutas iguales al bundle, correr pruebas, smoke autenticado staging, auditar PR, después planificar corte coordinado. Producción requiere autorización y gates separados. |
+| Release legal | Revisar/aceptar v0.14, servir cuatro rutas iguales al bundle, correr pruebas, hacer smoke autenticado de staging, auditar PR y después planificar un corte coordinado. Producción requiere autorización y gates separados. |
 
 ## 12. Conclusión final
 
-**Estado interno:** revisión normativa y redacción v0.13 completables como
-borrador, con una interpretación prudente y explícita sobre la cartera a crédito
-de Diana. **Estado de salida:** NO LISTO para aceptación contractual en
+**Estado interno:** revisión normativa y redacción v0.14 completadas como
+borrador de revisión interna. La aplicabilidad de Ley 2573 a la cartera de Diana
+sigue sin determinarse; la precaución operativa no se presenta como deber legal
+confirmado. **Estado de salida:** NO LISTO para aceptación contractual en
 producción ni para declarar cumplimiento legal integral. La razón no es una
 exigencia automática de abogado externo; son los hechos y capacidades aún sin
 probar en tabla 11 y la diferencia entre staging y producción.
@@ -351,4 +390,9 @@ prestador y de cada negocio.
 - [SIC, cumplimiento del reporte de incidentes de seguridad](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad).
 - [SIC, uso de Firebase y protección de datos, 24 de febrero de 2025](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/uso-de-firebase-en-almacenamiento-de-datos-y-cumplimiento-normativo-en-colombia).
 - [SIC, Circular Externa 002 de 2025 — transferencias de tecnología](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/alcance-de-la-circular-002-de-2025-sobre-transferencias-internacionales-de-datos).
+- [Términos de Firebase, modificados el 24-09-2026](https://firebase.google.com/terms/), mapa de condiciones aplicables por producto.
+- [Firebase Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms).
+- [Google Cloud Data Processing Addendum](https://cloud.google.com/terms/data-processing-addendum).
+- [Términos de Vercel, actualizados el 19-10-2026](https://vercel.com/legal/terms), cláusulas de contenido, Hobby y Model Training.
+- [Vercel Data Processing Addendum](https://vercel.com/legal/dpa), alcance declarado para clientes Pro y Enterprise.
 
