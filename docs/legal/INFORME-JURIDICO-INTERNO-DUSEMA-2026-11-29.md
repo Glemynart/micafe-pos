@@ -195,13 +195,28 @@ la casilla, por sí sola, en firma digital ni convalidan una representación
 inexistente. La evidencia se valora atendiendo a autenticidad, integridad,
 identificación, fiabilidad del método y contexto contractual.
 
+La inspección del código confirma que la interfaz está en
+`/admin/documentos-legales`; no se encontró un guard que aplique esa aceptación
+a todas las operaciones del negocio. El bundle en `PREPARACION` evita pedir una
+aceptación de borradores, pero todavía no satisface el enforcement previsto por
+ADR-SAAS-099 para altas nuevas. Antes de marcar el bundle `EXIGIBLE`, se debe
+inventariar y proteger el acceso de negocio en rutas, comandos, lecturas y Rules;
+demostrar que un alta nueva no opera antes de aceptar; y definir transición
+comunicada para clientes existentes sin bloqueo silencioso ni aceptación por
+terceros.
+
 Bundle candidato: v0.13, `PREPARACION`; documentos `BORRADOR`. No se debe
 habilitar aceptación real hasta aprobar versión, ficha contractual por tenant
 y publicación exacta. La evidencia mutable de la rama, base, revisiones y CI
 del PR #706 se mantiene en
 [`evidence/ESTADO-PR706-2026-11-29.md`](evidence/ESTADO-PR706-2026-11-29.md);
 un check verde solo demuestra los controles técnicos que ejecuta, no vigencia
-jurídica, representación real ni publicación efectiva.
+jurídica, representación real ni publicación efectiva. El SHA
+`c52e1b18f9db944b59e40239bf12a802cce34c25` se desplegó después en staging y
+las cuatro rutas públicas respondieron 200 con v0.13 en borrador; el smoke
+autenticado de ese SHA no se pudo realizar en esta sesión. La evidencia de
+rollout está en
+[`evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md).
 
 ## 8. Proveedores, circulación y RNBD
 
@@ -287,6 +302,7 @@ de mesa; no se ha certificado detección ni respuesta real.
 | Instrumentos de proveedores y ubicaciones | Vincular contrato online/cuenta/servicios/versión aplicable Google; clasificar staging separado; cerrar Vercel Hobby y retención de previews; identificar correo y conectores realmente activos, países, destinatarios y bases contractuales. |
 | Ficha/anexo de Diana y contratos SaaS | Verificar representación, condiciones comerciales, datos/operaciones por tenant, instrucciones, subencargados, seguridad, retención y salida; no inferir aceptación de sesiones anteriores. |
 | Reclamos/privacidad reales | Probar canal, expediente, legitimación, asignación y constancia; migrar los permisos requeridos a producción con revisión de IAM y smoke autenticado, respetando el bloqueo global de identidad Compute/Editor. |
+| Enforcement de aceptación contractual | El formulario admin registra aceptación, pero la inspección no encontró un guard global. Inventariar lecturas, comandos, rutas y Rules; probar cierre fail-closed para altas nuevas y transición explícita para clientes existentes antes de hacer `EXIGIBLE`. |
 | Exportación integral real | Contacto autorizado verificado, enlace de aprobación de un uso funcional, inventario completo de payloads/subcolecciones/archivos, prueba de integridad y aislamiento con tenant y entrega restringida; sin exponer el paquete en evidencias. |
 | Supresión | Procedimiento verificable por categoría, dependencias/holds, Storage/Auth/cachés y ciclos de backups; ensayo real solo con instrucción legítima y plan controlado. No afirmar borrado global mientras haya copias recuperables. |
 | Protocolos Ley 2573 | La búsqueda al 2026-11-29 localizó la Carta Circular 77 de la SFC para vigiladas, pero no una publicación conjunta SIC/SFC/MinTIC de alcance general. Verificar en canales oficiales si existe instrumento posterior; esta falta de evidencia no suspende las obligaciones vigentes ni permite afirmar incumplimiento estatal. |

@@ -74,6 +74,11 @@ El análisis específico de crédito, Diana y producto está en
 ## Estado operativo
 
 Los textos y assets v0.13 quedan en `BORRADOR/PREPARACION`. No se desplegó
-v0.13, no se habilitó aceptación contractual real y no se leyeron, exportaron ni
-borraron datos reales. La aprobación de PR, publicación y entrada en vigor son
-decisiones separadas que requieren los gates identificados en el informe.
+v0.13 a producción. El 2026-11-29, tras CI verde, se desplegó el SHA
+`c52e1b18f9db944b59e40239bf12a802cce34c25` únicamente a staging; las cuatro
+rutas públicas respondieron 200 con la marca de borrador. No se pudo completar
+smoke autenticado en ese corte. No se habilitó aceptación contractual real y no
+se leyeron, exportaron ni borraron datos reales. La aprobación de PR,
+publicación y entrada en vigor son decisiones separadas que requieren los gates
+identificados en el informe. Véase la
+[evidencia del rollout](evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md).

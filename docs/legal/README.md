@@ -322,7 +322,8 @@ sólido del artículo 13 arroja 20-11-2026. El radicado CRC 2026539543 dice
 cualquiera de los dos cómputos. Las demás obligaciones vigentes no quedan
 suspendidas por esta discrepancia.
 Los cuatro documentos continúan `BORRADOR` en `PREPARACION`; v0.12 permanece
-como snapshot inmutable y v0.13 no se desplegó. Véanse la [revisión v0.13](REVISION-V0.13-2026-11-29.md) y el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
+como snapshot inmutable. El estado posterior del rollout v0.13 a staging está
+registrado en la sección siguiente. Véanse la [revisión v0.13](REVISION-V0.13-2026-11-29.md) y el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md).
 
 ## Decisión técnica posterior — 2026-11-28
 
@@ -359,3 +360,19 @@ de la Ley 2573 y ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-20
 Una función POS para estos casos requiere decisión de alcance y ADR separados.
 La v0.13 aclara el deber especial de diez días, la entrega de documentos sin
 denuncia y los deberes de reporte tributario/investigación cuando apliquen.
+
+## Rollout v0.13 en staging — 2026-11-29
+
+Después de que el CI del SHA `c52e1b18f9db944b59e40239bf12a802cce34c25`
+terminó en verde, se desplegó ese commit únicamente al backend `micafe-pos` de
+`micafe-pos-staging`. El rollout `build-2026-11-29-002` terminó
+`SUCCEEDED`; las cuatro rutas públicas respondieron 200 y mostraron v0.13 como
+borrador. El smoke autenticado de esta versión no se pudo realizar porque no
+había una ventana Edge accesible en la sesión.
+
+Producción no cambió: `/terminos` sigue respondiendo sin versión identificable
+y las otras tres rutas legales continúan en 404. La evidencia de rollout,
+fuente, checks y límites está en
+[`ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md).
+El bundle sigue en `PREPARACION`, los documentos siguen en `BORRADOR`, y no se
+habilitó aceptación contractual.
