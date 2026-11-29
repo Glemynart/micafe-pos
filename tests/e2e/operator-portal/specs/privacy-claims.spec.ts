@@ -17,6 +17,20 @@ const adminApp = getApps().find((app) => app.name === "privacy-claims-e2e")
 const auth = getAuth(adminApp);
 const db = getFirestore(adminApp);
 
+function monitorearIntegracion(page: Page): () => void {
+  const hosts = new Set([new URL("https://micafe-pos--micafe-pos-staging.us-central1.hosted.app").hostname,
+    new URL(functionsBaseUrl).hostname]);
+  const errors: string[] = [];
+  page.on("pageerror", () => errors.push("browser-page-error"));
+  page.on("response", response => {
+    if (hosts.has(new URL(response.url()).hostname) && response.status() >= 500) errors.push("staging-http-5xx");
+  });
+  page.on("requestfailed", request => {
+    if (hosts.has(new URL(request.url()).hostname)) errors.push("staging-request-failed");
+  });
+  return () => expect(errors).toEqual([]);
+}
+
 function fechaBogota(): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit",
@@ -81,6 +95,7 @@ async function crearFixture() {
 }
 
 test("Backoffice tramita un reclamo sintético de principio a fin y preserva el aislamiento entre tenants", async ({ page }, testInfo) => {
+  const assertNoIntegrationErrors = monitorearIntegracion(page);
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
   const operatorUid = `operator_priv_writer_${suffix}`;
@@ -159,6 +174,7 @@ test("Backoffice tramita un reclamo sintético de principio a fin y preserva el 
     expect(anotacionesB.size).toBe(0);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({ path: testInfo.outputPath("privacy-claims-resolved-synthetic.png"), fullPage: true });
+    assertNoIntegrationErrors();
   } finally {
     await Promise.all([
       db.collection("privacidad_reclamos").doc(casoEmpresaA).delete(),
@@ -182,6 +198,7 @@ test("Backoffice tramita un reclamo sintético de principio a fin y preserva el 
 });
 
 test("Backoffice calcula la respuesta desde la recepción verificable de la subsanación", async ({ page }, testInfo) => {
+  const assertNoIntegrationErrors = monitorearIntegracion(page);
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
   const operatorUid = `operator_priv_complete_${suffix}`;
@@ -241,6 +258,7 @@ test("Backoffice calcula la respuesta desde la recepción verificable de la subs
     expect(expediente?.vencimientoRespuesta).toBe(vencimientoEsperado);
     expect(expediente?.subsanacionRecibidaRef).toBe(`amendment-${suffix}`);
     await page.screenshot({ path: testInfo.outputPath("privacy-claims-complete-after-amendment.png"), fullPage: true });
+    assertNoIntegrationErrors();
   } finally {
     await Promise.all([
       db.collection("privacidad_reclamos").doc(caso).delete(),
@@ -260,6 +278,7 @@ test("Backoffice calcula la respuesta desde la recepción verificable de la subs
 });
 
 test("operador sin facultad no ve el trámite ni puede invocar la callable", async ({ page, request }: { page: Page; request: APIRequestContext }) => {
+  const assertNoIntegrationErrors = monitorearIntegracion(page);
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
   const uid = `operator_priv_readonly_${suffix}`;
@@ -297,6 +316,7 @@ test("operador sin facultad no ve el trámite ni puede invocar la callable", asy
     const denied = await response.json() as { error?: { status?: string } };
     expect(denied.error?.status).toBe("PERMISSION_DENIED");
     expect((await db.collection("privacidad_reclamos").doc(casoId).get()).exists).toBe(false);
+    assertNoIntegrationErrors();
   } finally {
     await Promise.all([
       db.collection("privacidad_reclamos").doc(casoId).delete(),

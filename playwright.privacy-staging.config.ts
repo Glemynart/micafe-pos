@@ -14,7 +14,7 @@ const evidence = process.env.OPERATOR_PORTAL_EVIDENCE_DIR
 
 export default defineConfig({
   testDir: "./tests/e2e/operator-portal/specs",
-  testMatch: "privacy-claims.spec.ts",
+  testMatch: "privacy-*.spec.ts",
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,
