@@ -1670,3 +1670,23 @@ completa está en [`PROVEEDORES-EVIDENCIA-2026-11.md`](PROVEEDORES-EVIDENCIA-202
   supresión continúan probadas solo con Emulator/datos sintéticos; Storage/IAM
   productivos no se modificaron. Vercel Hobby y `saa-s-web` siguen pendientes
   de resolución. Detalle: [estado del PR #706](evidence/ESTADO-PR706-2026-11-29.md).
+
+## Reconciliación de fecha de vigencia Ley 2573 — 2026-11-29
+
+- Se precisa el texto de la evidencia del 2026-11-25: aunque esa entrada anotó
+  el 19-11 como fecha de inicio, la ley está fechada el 19-05 y el Diario
+  Oficial 53.496 se publicó el 20-05. El artículo 13 difiere la vigencia
+  general seis meses, con excepción de los parágrafos 1 y 2 del artículo 5.
+- Al corte del 29-11 el período ya transcurrió bajo ambos cómputos; no fijar el
+  día inicial exacto sin revisión jurídica del cómputo de promulgación y del
+  término «dentro de los seis meses». La corrección está aplicada en
+  [`REVISION-2026-11.md`](REVISION-2026-11.md), el
+  [`README legal`](README.md) y la
+  [evidencia específica Ley 2573](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
+- El alcance material sigue pendiente: el Boletín Jurídico 124 de la SFC dice
+  que la frase «demás establecimientos comerciales con esta competencia» no
+  está definida y trasladó la pregunta de alcance a la SIC. Esta búsqueda
+  read-only no encontró una respuesta general posterior; no demuestra que no
+  exista. No hay conclusión sobre la obligación de Diana ni sobre la función
+  de Dusema como proveedor del POS.
+- Fuentes: [Ley 2573, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), [Ley 4 de 1913 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426) y [Boletín Jurídico 124 — SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).

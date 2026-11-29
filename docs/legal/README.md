@@ -281,9 +281,12 @@ abiertos.
 
 ## Hallazgo legal adicional — Ley 2573 y cartera a crédito — 2026-11-29
 
-La ley tiene vigencia general desde el 19 de noviembre de 2026. El POS registra
-ventas Bodega a crédito y abonos, pero no tiene un proceso específico para
-disputas de deuda por suplantación. La Superfinanciera documentó que la expresión
+La vigencia general diferida de la Ley 2573 ya había transcurrido al corte del
+29 de noviembre de 2026. La ley está fechada el 19 de mayo y aparece en el
+Diario Oficial 53.496 del 20 de mayo; este corte no fija el día exacto de inicio
+sin revisión jurídica del cómputo. El POS registra ventas Bodega a crédito y
+abonos, pero no tiene un proceso específico para disputas de deuda por
+suplantación. La Superfinanciera documentó que la expresión
 «establecimientos comerciales con esta competencia» no está definida en la ley
 y trasladó preguntas de alcance a la SIC. No se puede concluir con la evidencia
 actual si las ventas a crédito del tenant concreto quedan dentro de ese supuesto.

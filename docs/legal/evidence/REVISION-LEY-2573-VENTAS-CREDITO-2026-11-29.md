@@ -2,9 +2,13 @@
 
 ## Hallazgo
 
-La Ley Estatutaria 2573 de 2026 fue promulgada el 19 de mayo. Su artículo 13
-dispone una vigencia general seis meses después, es decir, desde el 19 de
-noviembre de 2026. Sus artículos 5, 7 y 8 regulan, entre otros puntos, la
+La Ley Estatutaria 2573 de 2026 está fechada el 19 de mayo y fue publicada en
+el Diario Oficial 53.496 del 20 de mayo de 2026. Su artículo 13 dispone una
+vigencia general dentro de los seis meses siguientes a la promulgación, salvo
+los parágrafos 1 y 2 del artículo 5, vigentes desde la promulgación. Al corte
+de esta revisión (29 de noviembre de 2026), el período de vigencia diferida ya
+transcurrió cualquiera que sea el cómputo entre esas fechas; esta evidencia no
+fija el día inicial exacto. Sus artículos 5, 7 y 8 regulan, entre otros puntos, la
 validación de identidad en la adquisición, la atención de solicitudes de
 presunta suplantación, la suspensión de cobros y el tratamiento de obligaciones
 asociadas a información reportada. La interacción entre los plazos y condiciones
@@ -66,5 +70,6 @@ decisión de alcance y arquitectura correspondiente.
 ## Fuentes oficiales
 
 - [Ley Estatutaria 2573 de 2026, Diario Oficial 53.496, PDF de la Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf).
+- [Ley 4 de 1913, artículos 52, 59 y 60, Gestor Normativo](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=8426), para distinguir fecha de promulgación/publicación y cómputo general.
 - [Superintendencia Financiera, Boletín Jurídico No. 124, concepto sobre el alcance de «establecimientos comerciales con esta competencia»](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
 - [Gestor Normativo de Función Pública, Ley 2573 de 2026](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=277136).
