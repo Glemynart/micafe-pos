@@ -3,6 +3,7 @@ import { getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
 import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { PRIVACY_CALENDAR_VERSION, sumarHabiles } from "../../../../functions/src/legal/privacy-calendar";
 
 const projectId = process.env.OPERATOR_PORTAL_PROJECT_ID ?? "demo-operator-portal";
 const functionsBaseUrl = process.env.OPERATOR_PORTAL_FUNCTIONS_BASE_URL
@@ -22,6 +23,12 @@ function fechaBogota(): string {
   }).formatToParts(new Date());
   const values = Object.fromEntries(parts.map(({ type, value }) => [type, value]));
   return `${values.year}-${values.month}-${values.day}`;
+}
+
+function moverFecha(fecha: string, dias: number): string {
+  const resultado = new Date(`${fecha}T00:00:00.000Z`);
+  resultado.setUTCDate(resultado.getUTCDate() + dias);
+  return resultado.toISOString().slice(0, 10);
 }
 
 function idCaso(empresaId: string, consecutivo: string): string {
@@ -168,6 +175,84 @@ test("Backoffice tramita un reclamo sintético de principio a fin y preserva el 
       db.collection("clientes").doc(fixture.clienteA).get(),
       db.collection("clientes").doc(fixture.clienteB).get(),
       db.collection("saas_operadores").doc(operatorUid).get(),
+    ]);
+    expect(remaining.every((snapshot) => !snapshot.exists)).toBe(true);
+    if (createdUser) expect(await existeUsuarioAuth(operatorUid)).toBe(false);
+  }
+});
+
+test("Backoffice calcula la respuesta desde la recepción verificable de la subsanación", async ({ page }, testInfo) => {
+  const fixture = await crearFixture();
+  const suffix = `${Date.now()}`;
+  const operatorUid = `operator_priv_complete_${suffix}`;
+  const email = `operator-privacy-complete-${suffix}@e2e.local`;
+  const password = `E2e-${suffix}-Complete`;
+  const consecutivo = `e2e-privacy-complete-${suffix}`;
+  const caso = idCaso(fixture.empresaA, consecutivo);
+  const recibido = moverFecha(fechaBogota(), -4);
+  const fechaEnvio = moverFecha(recibido, 1);
+  const completo = fechaBogota();
+  const vencimientoEsperado = sumarHabiles(completo, 15, PRIVACY_CALENDAR_VERSION);
+  let createdUser = false;
+
+  try {
+    await auth.createUser({ uid: operatorUid, email, password, displayName: "Operador E2E de subsanación" });
+    createdUser = true;
+    await auth.setCustomUserClaims(operatorUid, { saas: { operador: true, versionAutorizacion: 1, facultades: [privacyPermission] } });
+    await db.collection("saas_operadores").doc(operatorUid).set({ uid: operatorUid, estado: "ACTIVO", facultades: [privacyPermission], versionAutorizacion: 1 });
+
+    await iniciarSesion(page, email, password);
+    await page.goto("/backoffice/privacidad");
+    await page.getByText("Registrar recepción de un reclamo incompleto").click();
+    const recepcion = page.locator("details form");
+    await recepcion.getByLabel("Consecutivo de recepción").fill(consecutivo);
+    await recepcion.getByLabel("ID de empresa").fill(fixture.empresaA);
+    await recepcion.getByLabel("Fecha de recepción en Colombia").fill(recibido);
+    await recepcion.getByRole("button", { name: "Registrar recepción" }).click();
+    await expect(page.locator('p[role="status"]')).toContainText("Recepción registrada");
+    await expect(page.getByLabel("Código del reclamo")).toHaveValue(caso);
+
+    await page.getByLabel("Fecha de envío en Colombia").fill(fechaEnvio);
+    await page.getByLabel("Referencia del requerimiento").fill(`request-${suffix}`);
+    await page.getByRole("button", { name: "Registrar requerimiento" }).click();
+    await expect(page.getByText(`Requerimiento enviado: ${fechaEnvio} · referencia request-${suffix}`)).toBeVisible();
+
+    const completar = page.locator("form").nth(1);
+    await completar.locator('[name="clienteId"]').fill(fixture.clienteA);
+    await completar.locator('[name="identidadRef"]').fill(`identity-${suffix}`);
+    await completar.locator('[name="instruccionRef"]').fill(`instruction-${suffix}`);
+    await completar.locator('[name="trasladoRef"]').fill(`transfer-${suffix}`);
+    await completar.locator('[name="completo"]').fill(completo);
+    await completar.locator('[name="subsanacionRecibida"]').fill(completo);
+    await completar.locator('[name="subsanacionRef"]').fill(`amendment-${suffix}`);
+    await completar.locator('[name="motivo"]').fill("Reclamo sintético completado después de subsanar; sin datos personales.");
+    await completar.locator('[name="verificacion"]').check();
+    await completar.getByRole("button", { name: "Completar y anotar en la ficha" }).click();
+
+    await expect(page.locator('p[role="status"]')).toContainText("Reclamo registrado");
+    await expect(page.getByText("Plazo de respuesta", { exact: true })).toBeVisible();
+    await expect(page.getByText("Referencia interna provisional de respuesta", { exact: true })).toHaveCount(0);
+    await expect(page.getByRole("note")).toContainText("desde el día siguiente a la recepción verificable del reclamo completo");
+    await expect(page.getByText(vencimientoEsperado, { exact: true })).toBeVisible();
+    expect(vencimientoEsperado).not.toBe(sumarHabiles(recibido, 15, PRIVACY_CALENDAR_VERSION));
+
+    const expediente = (await db.collection("privacidad_reclamos").doc(caso).get()).data();
+    expect(expediente?.plazoRespuestaVersion).toBe("RECIBO_COMPLETO_V1");
+    expect(expediente?.vencimientoRespuesta).toBe(vencimientoEsperado);
+    expect(expediente?.subsanacionRecibidaRef).toBe(`amendment-${suffix}`);
+    await page.screenshot({ path: testInfo.outputPath("privacy-claims-complete-after-amendment.png"), fullPage: true });
+  } finally {
+    await Promise.all([
+      db.collection("privacidad_reclamos").doc(caso).delete(),
+      fixture.cleanup(),
+      db.collection("saas_operadores").doc(operatorUid).delete(),
+      ...(createdUser ? [auth.deleteUser(operatorUid)] : []),
+    ]);
+    const remaining = await Promise.all([
+      db.collection("privacidad_reclamos").doc(caso).get(),
+      db.collection("saas_operadores").doc(operatorUid).get(),
+      db.collection("empresas").doc(fixture.empresaA).get(),
+      db.collection("clientes").doc(fixture.clienteA).get(),
     ]);
     expect(remaining.every((snapshot) => !snapshot.exists)).toBe(true);
     if (createdUser) expect(await existeUsuarioAuth(operatorUid)).toBe(false);

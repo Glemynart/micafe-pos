@@ -670,3 +670,21 @@ jurídica, IAM productivo, Storage y release permanecían pendientes.
 - Fuente oficial: [SIC — personas obligadas a registrar bases de datos en el
   RNBD](https://sedeelectronica.sic.gov.co/index.php/publicaciones/boletin-juridico/concepto/cuales-personas-estan-obligadas-realizar-el-registro-de-bases-de-datos-personales-en-el-rnbd),
   contrastada con el [Decreto 90 de 2018](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=85039).
+
+## Reconciliación de plazo visible tras subsanación — 2026-11-29
+
+ADR-SAAS-110 fue aceptado para usar la fecha efectiva y verificable de recepción
+del reclamo completo como base del término de respuesta; cuando hubo
+subsanación, se usa la fecha registrada de recepción de esa información. El
+plazo para pedir información faltante conserva como origen la recepción
+inicial. La implementación server-side y las pruebas incluyen la versión
+`RECIBO_COMPLETO_V1`.
+
+La nota de interfaz anterior decía incorrectamente que el vencimiento seguía
+calculándose desde la recepción inicial y lo calificaba como provisional. Se
+actualizó el texto de Backoffice para reflejar la regla aprobada. La entrada
+histórica del 2026-11-27 describe el comportamiento anterior a ADR-SAAS-110 y
+no representa el comportamiento actual. La validación de la fecha efectiva de
+recepción sigue dependiendo de la revisión y referencia documental del
+operador; este cambio no constituye concepto jurídico profesional ni habilita
+la publicación/aceptación de los borradores.
