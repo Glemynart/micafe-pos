@@ -125,6 +125,31 @@
   verificación del proxy de origen confiable, el secreto HMAC del entorno y la
   decisión de retención/supervisión de la nueva cola.
 
+- **Checkpoint post-merge PR #707 y preflight contractual de Diana —
+  2026-11-30:** #707 quedó integrado por squash en
+  `main@aa7bedf68ab4512d1cd81e6c6891e3936e1ed23d`; su check requerido y la CI
+  post-merge `46505457425` terminaron `SUCCESS`. App Hosting de producción sirve
+  ese commit en `micafe-pos-build-2026-11-30-001` al 100 %. No se ejecutó un
+  despliegue manual en esta tarea. Staging sigue en
+  `micafe-pos-build-2026-11-29-003` con v0.14; los cuatro assets v0.16 devuelven
+  404. Las Functions de recepción pública de #707 no están desplegadas en
+  staging ni en producción; las Functions legales productivas observadas
+  mantienen la cuenta Compute predeterminada con `roles/editor`. No se tocó
+  IAM, Functions, Rules ni Storage. La consulta de Firebase Rules devolvió
+  `403 SERVICE_DISABLED` para el proyecto consumidor de las credenciales
+  locales, que no tenían proyecto de cuota asignado; no se verificó si esto
+  corresponde al estado de la API en los proyectos Dusema. No se habilitó API ni
+  se cambió la configuración. La lectura limitada de
+  `distribuidora-las-jimenez` encontró membresía admin activa, cero recibos
+  legales, ficha de anexo y autoridad de contacto ausentes. La oferta v2
+  aprobada conserva `1.600.000 COP` y `trialDias=15`, pero el Trial terminó el
+  2026-11-09 aunque la suscripción siga marcada `trialing`; no se alteró el
+  estado comercial y `readinessComercial` resulta falso después de esa fecha.
+  Los cuatro documentos v0.16 siguen `BORRADOR`/`PREPARACION` y no son aptos para
+  publicación o aceptación. ADR-SAAS-115 se propone para exigibilidad por
+  tenant; permanece pendiente de aprobación antes de implementar esa frontera.
+  Detalle: [preflight contractual de Diana](../legal/evidence/PREFLIGHT-ACTIVACION-DIANA-2026-11-30.md)
+  y [ADR-SAAS-115](../../ADR-SAAS-115-activacion-legal-por-tenant.md).
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.
