@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -190,10 +190,35 @@ Los controles técnicos concretos, las autorizaciones de acceso y los compromiso
 contractuales de cada proveedor deben verificarse antes de describirlos como
 vigentes. No se prometen controles que no hayan sido comprobados.
 
-El inventario de proveedores y ubicaciones efectivas de tratamiento debe
-completarse antes de publicar. Las transmisiones o transferencias internacionales
-se evaluarán conforme al rol del receptor y los requisitos legales; no se presume
-que un contrato con un proveedor extranjero cubre cualquier transferencia.
+El snapshot técnico de producción, verificado por metadatos el 2026-11-29,
+identifica ubicaciones distintas según el servicio: la base Firestore está en
+`southamerica-east1` (Brasil); Firebase Authentication procesa datos en Estados
+Unidos; las Functions, Cloud Scheduler y el bucket Firebase Storage están en
+`us-central1`/`US-CENTRAL1` (Iowa); y el backend de App Hosting tiene región
+principal `us-central1`. App Hosting está configurado con `GLOBAL_ACCESS`, que
+permite replicar configuración y contenido cacheado en puntos de presencia
+globales; no demuestra que expedientes de negocio hayan sido cacheados ni que
+toda la base se replique globalmente. Cloud Logging tiene buckets globales con
+retenciones observadas de 30 y 400 días. Estas observaciones describen recursos
+concretos y pueden cambiar; no significan que toda operación se limite a esas
+ubicaciones.
+
+Firebase indica que Auth opera exclusivamente desde centros de datos de Estados
+Unidos y que, si un producto no ofrece selección de ubicación, Google puede
+procesar o almacenar datos donde él o sus agentes tengan instalaciones. El
+inventario oficial de subencargados de Google es amplio, depende del producto,
+región y actividad (por ejemplo, soporte iniciado por el cliente) y puede
+cambiar; no se atribuye cada entidad publicada a un acceso efectivo a datos de
+Dusema. La entidad contractual pública para acuerdos GCP con dirección de
+facturación en Colombia apunta a Google LLC, salvo acuerdo distinto; no se
+verificó la entidad, cuenta, fecha ni versión aceptada por este prestador.
+
+Los flujos internacionales se clasificarán por rol: transmisión a un encargado
+que trata datos por cuenta del responsable y transferencia a otro responsable
+no son equivalentes. El contrato de encargado, su alcance, las garantías y la
+regla aplicable deben verificarse para cada servicio; no se presume que aceptar
+términos generales resuelva por sí solo los requisitos de la Ley 1581, el
+Decreto 1074 o la Circular SIC 002 de 2025.
 
 La revisión técnica identificó Google/Firebase/GCP para infraestructura,
 autenticación, archivos y notificaciones; Vercel para builds/previews históricos
@@ -206,11 +231,18 @@ previews no se eliminaron. Se retiró el alias público histórico
 directas de producción consultadas redirigieron a SSO. Producción POS sirve
 desde Firebase App Hosting. Véase la [evidencia detallada de Vercel](evidence/VERCEL-PROYECTOS-DUSEMA-READONLY-2026-11-28.md).
 
-La revalidación del 2026-11-28 encontró además un proyecto Vercel de staging
+La revalidación del 2026-11-29 encontró además un proyecto Vercel de staging
 separado, cuya portada identifica una aplicación de gestión laboral distinta
-de la interfaz del POS. Tiene despliegues Git habilitados y un dominio
-personalizado que no está cubierto por la protección SSO de deployments. No se
-verificó si recibe datos personales del POS; no se afirma que los haya recibido.
+de la interfaz del POS. La metadata del proyecto sitúa sus Functions en
+`iad1` (Washington, D. C., Estados Unidos). El código tiene rutas server-side
+que reenvían solicitudes autenticadas al destino configurado en `API_URL` o
+`NEXT_PUBLIC_API_URL`, y el esquema contempla datos de empleados, contratos,
+expedientes y nómina/PILA. Por ello Vercel puede procesar esos datos si la app se
+usa con registros reales; no se verificó actividad real, el destino del API, la
+región de PostgreSQL ni si esos datos pertenecen a clientes de Dusema POS. No se
+afirma que datos de tenants del POS hayan llegado a ese proyecto. Tiene
+despliegues Git habilitados y un dominio personalizado que no está cubierto por
+la protección SSO de deployments.
 La cuenta observada está en Hobby: sus [términos](https://vercel.com/legal/terms)
 limitan el plan a uso personal/no comercial e incluyen una cláusula de
 entrenamiento sobre contenido y la posibilidad de compartirlo con terceros para
@@ -219,12 +251,15 @@ aplica al tratamiento por cuenta de clientes Pro y Enterprise, no Hobby. No hay
 evidencia de que datos de clientes del POS hayan sido enviados a ese staging; no
 se afirma que Vercel haya tratado o entrenado modelos con ellos. Por tanto, no
 se declara ese staging como subencargado autorizado para datos del POS hasta
-verificar el flujo y la cobertura aplicable. El plan Hobby, la retención
-de los artefactos históricos y los contratos siguen sin resolverse; no se cambió
-el plan ni se eliminaron deployments. Sus funciones, regiones verificadas y
-contratos pendientes constan en el inventario operativo interno. No afirmar que
-todos los datos permanecen en Colombia ni atribuir a toda la plataforma una sola
-región.
+verificar el flujo y la cobertura aplicable. El código de `saa-s-web` implementa
+acceso a PostgreSQL y una integración compatible con Cloudflare R2, pero no se
+verificó que esas variables estén activas ni sus destinos. El plan Hobby, la
+retención de artefactos y los contratos siguen sin resolverse; no se cambió el
+plan ni se eliminaron deployments. No tratar Vercel Hobby como subencargado
+autorizado para datos personales reales hasta resolver el contrato, flujo y
+región. No afirmar que todos los datos permanecen en Colombia ni atribuir a toda
+la plataforma una sola región. El inventario operativo interno conserva las
+fuentes y limitaciones de esta comprobación.
 
 El código también contiene integraciones condicionales en superficies heredadas:
 Wompi para el checkout de reservas públicas, Make.com para un webhook opcional de
@@ -269,7 +304,7 @@ sistemas. No se instala un banner que afirme cookies inexistentes.
 
 ## 6. Conservación y cambios
 
-Las categorías y plazos de conservación de este borrador 0.15 retoman decisiones
+Las categorías y plazos de conservación de este borrador retoman decisiones
 operativas propuestas inicialmente en el borrador 0.6 y revisadas en la versión
 0.8. Siguen sujetas a comprobar que el proceso pueda ejecutarlas. Este borrador
 no fija una fecha de entrada en vigor; antes de publicarlo se debe aprobar el

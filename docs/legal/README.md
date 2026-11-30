@@ -1,21 +1,24 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.15`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.16`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
 `0.2` a `0.14` permanecen como versiones inmutables en sus rutas públicas. Las
 versiones `0.10`, `0.11`, `0.13` y `0.14` se sirvieron en staging; la v0.14 se
-usó en el smoke autenticado 4/4 de #706. La v0.15 es el nuevo borrador de trabajo,
-no desplegado ni exigible. Se conservan inmutables los snapshots históricos.
+usó en el smoke autenticado 4/4 de #706. La v0.15 fue el borrador de trabajo
+anterior; la v0.16 es el nuevo borrador, no desplegado ni exigible. Se conservan
+inmutables los snapshots históricos.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
 reembolso por retracto y evaluó la Ley 2573 para la cartera Bodega. La revisión
 complementaria v0.14 concluye que la cobertura de Diana no está determinada y
-ajusta el análisis de proveedores. La v0.15 corrige la clasificación de la
-dirección del RUT y las referencias de versión; no cambia la conclusión legal.
+ajusta el análisis de proveedores. La v0.15 corrigió la clasificación de la
+dirección del RUT. La v0.16 incorpora ubicaciones de servicios verificadas y
+limita lo que puede afirmarse sobre subencargados, Vercel y canales; no cambia
+las conclusiones legales ni hace vigente el texto.
 No es una certificación profesional ni cierra los pendientes factuales y
 operativos; el texto sigue en borrador y no es exigible. Véanse la
 [revisión v0.14](REVISION-V0.14-2026-11-29.md), el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md) y el
@@ -415,3 +418,14 @@ fuente, checks y límites está en
 [`ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md`](evidence/ROLLOUT-STAGING-LEGAL-PR706-C52E1B1-2026-11-29.md).
 El bundle sigue en `PREPARACION`, los documentos siguen en `BORRADOR`, y no se
 habilitó aceptación contractual.
+
+## Actualización v0.16 — 2026-11-29
+
+Los cuatro borradores y el bundle interno incorporan evidencia de regiones y
+servicios observados en Google Cloud/Firebase, los límites de `GLOBAL_ACCESS`,
+el uso potencial de Vercel por `saa-s-web` (producto laboral separado) y los
+canales de privacidad que aún no están probados. El detalle está en el
+[inventario operativo de proveedores](evidence/INVENTARIO-PROVEEDORES-2026-11-29.md).
+No se leyeron secretos, contenido de clientes, buzones ni bases de datos; no se
+envió correo, no se cambió el plan de Vercel y no se tocó producción. La v0.16
+sigue como `BORRADOR`; no se habilita aceptación.

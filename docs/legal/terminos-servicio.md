@@ -1,6 +1,6 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
@@ -121,6 +121,16 @@ El acceso de soporte debe tener una finalidad autorizada, limitarse a lo necesar
 y respetar los controles de acceso. Aceptar estos términos no concede acceso
 indiscriminado ni autoriza campañas publicitarias.
 
+La plataforma utiliza servicios de Google Firebase/Google Cloud. La base Firestore
+de producción está en Brasil (`southamerica-east1`); Firebase Authentication
+procesa datos en Estados Unidos; Functions, Scheduler, Storage y el backend de
+App Hosting tienen recursos en Estados Unidos. App Hosting está configurado con
+servicio global para configuración y contenido cacheado; esto no significa que
+todos los datos del negocio se repliquen globalmente. La política detalla las
+ubicaciones observadas y sus límites. Dusema no promete residencia exclusiva en
+Colombia. La cuenta y versión contractual aplicables siguen pendientes de
+vinculación verificable.
+
 El POS permite al negocio registrar ventas a crédito, abonos y saldos. El negocio
 decide si concede el plazo, verifica al comprador, pacta vencimientos, conserva
 soportes y realiza la cobranza. Dusema proporciona la herramienta y no es parte
@@ -221,9 +231,10 @@ indicados en la sección 1 son datos declarados; este borrador no acredita que
 sean canales operativos ni que emitan constancia de radicación.
 
 Las consultas y reclamos sobre datos personales siguen los canales y plazos de
-la política de tratamiento; ese trámite no sustituye las PQR de consumo. Si una
-oferta configura una relación de consumo celebrada por comercio electrónico, el
-prestador debe disponer en ese mismo medio canales de fácil acceso y atención
+la política de tratamiento una vez estén operativos; ese trámite no sustituye
+las PQR de consumo. Si una oferta configura una relación de consumo celebrada
+por comercio electrónico, el prestador debe disponer en ese mismo medio canales
+de fácil acceso y atención
 que orienten y asistan al consumidor, permitan radicar PQR y den trazabilidad.
 Debe quedar constancia mediante un número de registro o radicado, fecha y hora
 de radicación, y un mecanismo para el seguimiento posterior. Cuando aplique el

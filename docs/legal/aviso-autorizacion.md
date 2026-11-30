@@ -1,6 +1,6 @@
 # Aviso de privacidad de Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## Aviso propuesto para datos propios del servicio
 
@@ -12,6 +12,13 @@ segucor0526@gmail.com, el teléfono +57 310 333 7837 y la
 dirección se incorporan según lo informado. La dirección no se presenta como
 canal de notificación judicial o de solicitudes, y la recepción efectiva de los
 demás canales debe comprobarse antes de anunciarlos como habilitados.
+
+Dusema POS utiliza infraestructura Google Firebase/Google Cloud. Según el
+servicio, el tratamiento puede ocurrir en Brasil, Estados Unidos y mediante
+infraestructura global de entrega/caché; la política describe las ubicaciones
+observadas y sus límites. No se ofrece residencia exclusiva de datos en
+Colombia. El canal de contacto y la cobertura contractual de cada proveedor
+siguen sujetos a comprobación; este aviso continúa en borrador.
 
 Para los datos que Dusema trata con finalidades propias —como los de identificación
 y contacto del contratante, cuentas autorizadas, soporte y relación comercial—

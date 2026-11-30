@@ -270,6 +270,47 @@ global. Solicitar aceptación contractual solo cuando el contenido esté aprobad
 la versión exacta esté publicada, exista autoridad de representación comprobada
 y se presente el acuerdo correcto a cada negocio.
 
+## Addendum operativo v0.16 — 2026-11-29
+
+Este addendum supersede los datos de versión/estado del PR que figuran arriba;
+las conclusiones de publicación y los bloqueos que no se cierran aquí siguen
+vigentes.
+
+- Los cuatro textos de trabajo ahora son v0.16; siguen marcados como borrador.
+  El inventario operativo está en
+  [`evidence/INVENTARIO-PROVEEDORES-2026-11-29.md`](evidence/INVENTARIO-PROVEEDORES-2026-11-29.md).
+- Metadatos productivos confirman Firestore en Brasil, Auth en EE. UU., recursos
+  Functions/Scheduler/Storage y región primaria de App Hosting en Iowa. App
+  Hosting usa `GLOBAL_ACCESS`, que permite presencia global de configuración y
+  contenido cacheado. No se inspeccionó contenido cacheado ni se afirma que la
+  base de datos o todos los datos se repliquen globalmente.
+- La entidad, versión y evento de aceptación del contrato Google aplicable a la
+  cuenta siguen sin vincularse. Vercel `saa-s-web` es un producto separado;
+  sus rutas pueden procesar información laboral si se usan con datos reales,
+  pero los destinos de API/PostgreSQL/R2 y el uso efectivo no se verificaron.
+  No se extrajeron secretos ni se cambió el plan.
+- El correo personal no está conectado ni probado, y el Backoffice de privacidad
+  es un registro interno, no un canal público de recepción. Los canales reales
+  siguen bloqueando declarar operativo el procedimiento.
+- PR #706 permanece abierto y sin merge. Al inicio de este corte el HEAD era
+  `42111cc0a03001bf82afc64c2a628cfad8da03f2`, estado `CLEAN`, sin revisiones
+  humanas ni solicitudes de revisión; `Tipos y pruebas` estaba en `SUCCESS`
+  (run `46322464897`). El smoke autenticado 4/4, Emulator 20/20 y bundle 9/9
+  previamente acreditados corresponden al candidato anterior y no se repiten
+  por cambios documentales. Tras el push se requiere CI para el nuevo HEAD; el
+  smoke de v0.14 no acredita v0.16 desplegada.
+- Producción no se modificó. Aceptación contractual, exportación y supresión
+  reales siguen deshabilitadas. El registro durable para reaplicar restricciones
+  tras restauraciones, el piloto de mínimo privilegio y el bucket de staging
+  dependen de sus ADR/preflight; no se cambiaron IAM, bucket o datos reales.
+
+Recomendación vigente: mantener el bundle `PREPARACION`, documentos `BORRADOR`
+y aceptación contractual deshabilitada en producción. No hay base suficiente
+para declarar cumplimiento jurídico-operativo integral ni para activar los
+documentos. La versión 0.16 documenta evidencia y límites conocidos, pero no
+cierra los gates de contrato de encargado, canal real de reclamos, salida de
+datos, supresión/restauración ni seguridad de infraestructura.
+
 ### Fuentes jurídicas y técnicas principales
 
 - [Ley 1581/2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981), [Decreto 1074/2015](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=76608).

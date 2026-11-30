@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.15 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -233,19 +233,34 @@ autorización, aviso de cambios, objeción y terminación debe acordarse en el
 contrato; este borrador no concede una autorización general ni inventa un derecho
 de objeción ya pactado.
 
-La revisión técnica del 2026-11-25 identificó este alcance preliminar:
+La revisión técnica y de metadatos del 2026-11-29 identificó este alcance
+preliminar:
 
-| Proveedor/servicio identificado en código o metadatos | Función posible | Estado; no es autorización contractual |
+| Proveedor/servicio identificado en código o metadatos | Función, datos y ubicación observada | Estado; no es autorización contractual |
 |---|---|---|
-| Google Cloud / Firebase | Autenticación, Firestore, Storage, App Hosting, Functions, logs y FCM según módulo | Se observaron regiones de recursos concretos; esto no identifica la ubicación de todos los tratamientos ni prueba cobertura contractual, DPA o subencargados aplicables a la cuenta. |
-| Vercel | Builds y previews históricos | Los términos públicos de Hobby limitan uso comercial y permiten model training/compartir contenido con terceros; el DPA publicado cubre Pro/Enterprise, no Hobby. No se acredita autorización ni envío de datos productivos. Verificar contenido y cerrar despliegues históricos. |
-| Gmail personal | Correo declarado para contacto y privacidad | Recepción, controles, tratamiento y condiciones contractuales no están verificados. No se considera canal operativo probado por aparecer en los términos. |
-| Wompi, Make.com, Google Maps y Google Fonts | Referencias/integraciones heredadas en código | Activación, datos transmitidos, cuentas, contratos y pertenencia al servicio no comprobados. No autorizados para datos del negocio por esta tabla. |
+| Google Firebase / Google Cloud: Firestore | Registros operativos del tenant. Producción `southamerica-east1` (Brasil). | Recurso y región observados; cuenta/entidad contractual, aceptación, subencargados aplicables y flujo internacional del tenant aún no vinculados. |
+| Firebase Authentication | Identidades de acceso y datos técnicos de autenticación; Google publica procesamiento exclusivo en Estados Unidos. | Ubicación del servicio confirmada por Google; actividad concreta y términos aceptados por esta cuenta no se verificaron. |
+| Cloud Functions y Cloud Scheduler | Ejecución de lógica POS y tareas; recursos observados en `us-central1` (Iowa). | Región y recursos observados; no equivale a residencia de las bases. Las identidades runtime y permisos de producción requieren remediación aparte. |
+| Firebase Storage | Archivos del negocio. Bucket productivo `US-CENTRAL1` (Iowa); staging no tiene bucket Firebase de aplicación. | Bucket y región observados; ACL históricas siguen sin atribución completa. No se ha probado un bucket aislado de staging ni la eliminación/restauración de archivos. |
+| Firebase App Hosting / Cloud Run / Cloud CDN | Interfaz POS y respuestas del servicio. Región principal `us-central1`; `GLOBAL_ACCESS` permite replicar configuración y contenido cacheado en puntos de presencia globales. | No implica que todos los datos del negocio se cacheen; el contenido dinámico y los caches concretos no se inspeccionaron. No se promete residencia exclusivamente regional. |
+| Cloud Logging | Registros operativos y de seguridad; buckets globales con retenciones observadas de 30 y 400 días. | Metadatos de retención observados; no se inspeccionó contenido ni se probó expiración. |
+| Firebase Cloud Messaging | Tokens push y notificaciones opcionales según permisos/módulo; servicio global según documentación Firebase. | El código tiene soporte FCM; el uso efectivo y el contenido exacto de cada envío por tenant requieren verificación. |
+| Vercel — `saa-s-web` separado del POS | App laboral/educativa; Functions en `iad1` (Washington, D. C.). El código reenvía solicitudes autenticadas a `API_URL`/`NEXT_PUBLIC_API_URL` y contempla datos de empleados, expedientes y nómina. | Endpoint/API, región PostgreSQL, configuración compatible con R2, actividad real y relación con clientes POS no se pudieron verificar sin leer secretos. Hobby no se declara subencargado autorizado; términos no comerciales y DPA Pro/Enterprise. |
+| Gmail personal | Contacto declarado para privacidad. | No hay sistema de correo conectado ni prueba externa de recepción. No es un canal operativo verificado. |
+| GitHub | Repositorio, CI, código y metadatos de construcción. | Cuenta/contrato y retenciones aplicables no se vincularon; no almacenar datos/expedientes reales en PRs, Issues o artefactos. |
+| Wompi, Make.com, Google Maps, Google Fonts y consulta DIAN | Referencias o integraciones condicionales/heredadas en código. | Activación, datos transmitidos, cuentas, contratos y relación con el POS no comprobados. No autorizados por esta tabla. |
 
-Esta tabla es solo un inventario técnico preliminar, no una lista contractual
-definitiva de subencargados ni evidencia de que todos esos flujos estén activos.
-Antes de aceptar el anexo se precisarán los productos usados, finalidades,
-categorías de datos, destinatarios, países/regiones, instrumentos y controles.
+Esta tabla es un inventario técnico por producto y recurso observado, no una
+lista contractual definitiva ni evidencia de que todos los flujos estén activos.
+Google identifica públicamente a Google LLC para acuerdos GCP con dirección de
+facturación en Colombia, salvo acuerdo distinto; la entidad y versión realmente
+aceptadas por Dusema siguen pendientes de vinculación. Google publica un
+inventario amplio y variable de subencargados por producto, región y función;
+no se presume que todas las entidades listadas hayan accedido a datos de Dusema.
+Antes de aceptar el anexo se precisarán para el tenant los productos usados,
+finalidades, categorías de datos, destinatarios, países/regiones, instrumentos y
+controles. El detalle de la investigación técnica y sus fuentes se conserva en
+el inventario interno de proveedores, separado de este anexo contractual.
 No se agregará un proveedor solo por aparecer en código ni se habilitará un
 destinatario desconocido. El envío del CUFE al sitio de consulta de la DIAN es un
 flujo de validación documental; por sí solo no demuestra una relación de
