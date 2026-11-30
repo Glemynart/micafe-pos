@@ -16,7 +16,20 @@ test("el entrypoint legal no consulta servicios externos al importarse", () => {
           return target[key];
         }});
       }
-      if (request === 'firebase-functions/params') throw new Error('SECRET');
+      if (request === 'firebase-functions/params') {
+        const params = originalLoad.call(this, request, parent, isMain);
+        return new Proxy(params, { get(target, key) {
+          if (key !== 'defineSecret') return target[key];
+          return (...args) => {
+            const secret = target.defineSecret(...args);
+            return new Proxy(secret, { get(secretTarget, secretKey) {
+              if (secretKey === 'value') throw new Error('SECRET_VALUE_READ');
+              const value = secretTarget[secretKey];
+              return typeof value === 'function' ? value.bind(secretTarget) : value;
+            }});
+          };
+        }});
+      }
       return loaded;
     };
     require(${JSON.stringify(entry)});

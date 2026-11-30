@@ -1,4 +1,4 @@
-import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { autorizarPlataforma, type TokenPlataforma } from "../platform/authorization";
 import { createHash } from "node:crypto";
@@ -284,7 +284,7 @@ async function recibir(db: Firestore, actor: Actor, data: Record<string, unknown
   });
 }
 
-async function registrar(db: Firestore, actor: Actor, data: Record<string, unknown>) {
+async function registrar(db: Firestore, actor: Actor, data: Record<string, unknown>, existingTx?: Transaction, sourceFolio?: string) {
   const { accion, consecutivo, empresaId, clienteId, motivo, instruccionRef,
     identidadRef, recibido, completo, trasladoRef, verificacionConfirmada,
     subsanacionRecibida, subsanacionRef, ...extra } = data;
@@ -307,12 +307,15 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
   const huella = createHash("sha256").update(JSON.stringify(tieneSubsanacion
     ? [datos, recibido, completo, subsanacionRecibida, referenciaSubsanacion]
     : [datos, recibido, completo])).digest("hex");
-  return db.runTransaction(async tx => {
+  const execute = async (tx: Transaction) => {
     await autorizarPlataforma(db, actor.uid, actor.token, FACULTAD, tx);
     const casoRef = db.collection("privacidad_reclamos").doc(casoId);
     const anterior = (await tx.get(casoRef)).data();
     if (anterior) {
       if (anterior.operadorUid !== actor.uid) denegar();
+      if (sourceFolio && anterior.origenEntradaPublica !== sourceFolio) {
+        throw new HttpsError("already-exists", "RECLAMO_REGISTRO_DISTINTO");
+      }
       const reqAnterior = requerimientoSubsanacion(anterior);
       validarSubsanacionRecibida(anterior, reqAnterior);
       if (anterior.estado !== "RECIBIDO") {
@@ -366,6 +369,7 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
         subsanacionRecibidaEn: subsanacionEn, subsanacionRecibidaRef: referenciaSubsanacion,
         subsanacionRegistradaEn: FieldValue.serverTimestamp(),
       } : {}),
+      ...(sourceFolio ? { origenEntradaPublica: sourceFolio } : {}),
     };
     if (anterior) tx.update(casoRef, expediente);
     else tx.create(casoRef, expediente);
@@ -375,7 +379,16 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
     });
     tx.update(fichaRef, { reclamosPrivacidadAbiertos: abiertos + 1 });
     return { casoId, estado: "ABIERTO" };
-  });
+  };
+  return existingTx ? execute(existingTx) : db.runTransaction(execute);
+}
+
+/** Shared writer for regular registration and atomic public-intake promotion. */
+export async function registrarReclamoPrivacidadEnTransaccion(
+  db: Firestore, actor: Actor, input: unknown, tx: Transaction, sourceFolio: string,
+) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) entradaInvalida();
+  return registrar(db, actor, input as Record<string, unknown>, tx, sourceFolio);
 }
 
 function normalizar(data: unknown) {

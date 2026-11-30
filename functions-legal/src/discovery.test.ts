@@ -15,7 +15,7 @@ async function freePort() {
   return address.port;
 }
 
-test("saas-legal descubre únicamente sus callables declaradas", async () => {
+test("saas-legal descubre únicamente sus endpoints y secreto declarados", async () => {
   const port = await freePort();
   const bin = resolve(import.meta.dirname, "../node_modules/firebase-functions/lib/bin/firebase-functions.js");
   const child = spawn(process.execPath, [bin], { cwd: resolve(import.meta.dirname, ".."), env: { ...process.env, GCLOUD_PROJECT: "micafe-pos-staging", FUNCTIONS_CONTROL_API: "true", PORT: String(port) } });
@@ -29,12 +29,12 @@ test("saas-legal descubre únicamente sus callables declaradas", async () => {
     await new Promise((done) => setTimeout(done, 100));
   }
   assert.ok(payload);
-  assert.deepEqual(Object.keys(payload.endpoints).sort(), ["aceptarDocumentosLegalesTenant", "administrarContactoExportacionSaas", "consultarEstadoLegalTenant", "tramitarConsultaPrivacidadSaas", "tramitarReclamoPrivacidadSaas"]);
+  assert.deepEqual(Object.keys(payload.endpoints).sort(), ["aceptarDocumentosLegalesTenant", "administrarContactoExportacionSaas", "consultarEstadoLegalTenant", "gestionarEntradaPublicaPrivacidad", "tramitarConsultaPrivacidadSaas", "tramitarEntradaPublicaPrivacidadSaas", "tramitarReclamoPrivacidadSaas"]);
   for (const endpoint of Object.values(payload.endpoints) as Array<{ serviceAccountEmail?: string }>) {
     assert.equal(endpoint.serviceAccountEmail, "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com");
   }
   assert.deepEqual(payload.endpoints.consultarEstadoLegalTenant.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.aceptarDocumentosLegalesTenant.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.administrarContactoExportacionSaas.region, ["us-central1"]);
-  assert.deepEqual(payload.params ?? [], []);
+  assert.deepEqual(payload.params ?? [], [{ name: "PUBLIC_PRIVACY_INTAKE_HMAC_SECRET", type: "secret" }]);
 });
