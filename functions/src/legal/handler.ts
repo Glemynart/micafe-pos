@@ -2,20 +2,26 @@ import { createHash } from "node:crypto";
 import { FieldPath, FieldValue, getFirestore, type Firestore } from "firebase-admin/firestore";
 import { getAuth } from "firebase-admin/auth";
 import { HttpsError } from "firebase-functions/v2/https";
-import { esSnapshotContratoCompatible, type SnapshotContrato } from "../../../lib/suscripciones/contrato";
+import { esSnapshotContratoCompatible } from "../../../lib/suscripciones/contrato";
 import { exigirTenantActivo } from "../tenant-configuration/authority";
 import { leerRelacionContractualVigente } from "../suscripciones/relacion-vigente";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import {
-  EXPORT_CONTACT_AUTHORITY_COLLECTION,
-  TENANT_ANNEX_COLLECTION,
-  crearSnapshotAnexoTenant,
-  validarAutoridadContacto,
   validarSnapshotAnexoPersistido,
   type TenantAnnexResult,
   type TenantAnnexSnapshot,
 } from "./tenant-annex";
-import { EXPORT_CONTACT_DESIGNATION_COLLECTION, validarDesignacionContactoActiva } from "./contact-designation";
+import { leerSnapshotAnexoTenantActual } from "./current-annex";
+import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "./enforcement";
+import {
+  hashCondicionesComerciales,
+  proyectarCondiciones,
+  snapshotCondicionesCoincide,
+  validarContrato,
+  type ContratoVigente,
+  type CondicionesComercialesTenant,
+} from "./contract-conditions";
+export { hashCondicionesComerciales, proyectarCondiciones } from "./contract-conditions";
 
 type Request = { auth?: { uid: string; token: Record<string, unknown> }; data?: unknown };
 type Tenant = Awaited<ReturnType<typeof exigirTenantActivo>>;
@@ -34,21 +40,6 @@ const ERROR_AUTH = "Autenticación requerida.";
 const ERROR_ACCESS = "Acceso denegado.";
 const CORRELATION = /^[A-Za-z0-9._:-]{1,100}$/;
 const CONTRACT_REFERENCE = /^[A-Za-z0-9._:-]{1,120}$/;
-
-type CondicionesComercialesTenant = {
-  referenciaContrato: string;
-  codigoPlan: string;
-  planVersion: number;
-  periodicidad: "ANUAL";
-  precio: { importe: number; moneda: string };
-  vigencia: { inicio: string; fin: string };
-  capacidades: string[];
-  limites: Record<string, { unidad: string; valor: number }>;
-  fiscalidad: { pais?: string; modalidad?: string; habilitada?: boolean } | null;
-  trialDias: number | null;
-};
-
-type ContratoVigente = { snapshot: SnapshotContrato; referencia: string };
 
 function fail(code: HttpsError["code"], message: string): never {
   throw new HttpsError(code, message);
@@ -79,40 +70,6 @@ function leerEntradaAceptacion(value: unknown) {
   return { bundleId: data.bundleId, correlationId: data.correlationId, referenciaContrato: data.referenciaContrato, sha256AnexoTenant: data.sha256AnexoTenant };
 }
 
-function validarContrato(snapshot: unknown, revision: unknown, relacionId?: unknown): ContratoVigente | null {
-  if (!esSnapshotContratoCompatible(snapshot) || !Number.isSafeInteger(revision) || (revision as number) < 1) return null;
-  const referencia = typeof relacionId === "string" && /^[A-Za-z0-9_-]{1,100}$/.test(relacionId)
-    ? `relacion:${relacionId}`
-    : `suscripcion:r${revision}`;
-  return { snapshot, referencia };
-}
-
-function proyectarCondiciones(contrato: ContratoVigente): CondicionesComercialesTenant {
-  const snapshot = contrato.snapshot;
-  const limites = Object.fromEntries(Object.entries(snapshot.limites)
-    .filter(([ , value ]) => !!value && typeof value.unidad === "string"
-      && Number.isSafeInteger(value.valor) && value.valor >= 0)
-    .sort(([left], [right]) => left.localeCompare(right)));
-  const rawFiscalidad = snapshot.fiscalidad;
-  const fiscalidad = rawFiscalidad ? {
-    ...(typeof rawFiscalidad.pais === "string" ? { pais: rawFiscalidad.pais } : {}),
-    ...(typeof rawFiscalidad.modalidad === "string" ? { modalidad: rawFiscalidad.modalidad } : {}),
-    ...(typeof rawFiscalidad.habilitada === "boolean" ? { habilitada: rawFiscalidad.habilitada } : {}),
-  } : null;
-  return {
-    referenciaContrato: contrato.referencia,
-    codigoPlan: snapshot.codigoPlan,
-    planVersion: snapshot.planVersion,
-    periodicidad: snapshot.periodicidad,
-    precio: { importe: snapshot.precio.importe, moneda: snapshot.precio.moneda },
-    vigencia: { inicio: snapshot.vigencia.inicio, fin: snapshot.vigencia.fin },
-    capacidades: [...snapshot.capacidades].sort(),
-    limites,
-    fiscalidad,
-    trialDias: "trialDias" in snapshot ? snapshot.trialDias : null,
-  };
-}
-
 async function leerContratoVigente(db: any, empresaId: string): Promise<ContratoVigente | null> {
   const subscriptionRef = db.collection("suscripciones").doc(empresaId);
   const [subscriptionSnap, relation] = await Promise.all([
@@ -120,12 +77,16 @@ async function leerContratoVigente(db: any, empresaId: string): Promise<Contrato
     leerRelacionContractualVigente(db, empresaId),
   ]);
   const subscription = subscriptionSnap.data();
-  if (relation) return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId);
+  if (relation) return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId, {
+    estado: relation.estado,
+    trialFin: relation.trialFin ?? subscription?.trialFin,
+    periodoFin: relation.periodoFin ?? subscription?.periodoFin,
+  });
   if (subscription?.empresaId !== empresaId) return null;
-  return validarContrato(subscription?.snapshotContrato, subscription?.revision);
+  return validarContrato(subscription?.snapshotContrato, subscription?.revision, undefined, subscription);
 }
 
-async function leerContratoVigenteEnTransaccion(db: any, tx: any, empresaId: string): Promise<ContratoVigente | null> {
+export async function leerContratoVigenteEnTransaccion(db: any, tx: any, empresaId: string): Promise<ContratoVigente | null> {
   const subscriptionRef = db.collection("suscripciones").doc(empresaId);
   const relationsRef = subscriptionRef.collection("relaciones");
   const [subscriptionSnap, controlSnap] = await Promise.all([
@@ -142,11 +103,16 @@ async function leerContratoVigenteEnTransaccion(db: any, tx: any, empresaId: str
     if (!relationSnap.exists || relation?.relacionId !== relacionId || relation?.empresaId !== empresaId || relation?.schemaVersion !== 1) {
       fail("failed-precondition", "No fue posible verificar el contrato vigente. Actualiza la pantalla.");
     }
-    return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId);
+    const subscription = subscriptionSnap.data();
+    return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId, {
+      estado: relation.estado,
+      trialFin: relation.trialFin ?? subscription?.trialFin,
+      periodoFin: relation.periodoFin ?? subscription?.periodoFin,
+    });
   }
   const subscription = subscriptionSnap.data();
   if (subscription?.empresaId !== empresaId) return null;
-  return validarContrato(subscription?.snapshotContrato, subscription?.revision);
+  return validarContrato(subscription?.snapshotContrato, subscription?.revision, undefined, subscription);
 }
 
 function idAceptacion(empresaId: string, referenciaContrato: string, uid: string, bundleId: string, sha256AnexoTenant?: string): string {
@@ -175,7 +141,7 @@ async function exigirAdminTenant(request: Request, dependencies: Dependencies) {
   if (!request.auth) fail("unauthenticated", ERROR_AUTH);
   const uid = await validarSesionVigente(request, dependencies);
   const db = dependencies.db ?? getFirestore();
-  const tenant: Tenant = await (dependencies.exigirTenant ?? exigirTenantActivo)(request, db);
+  const tenant: Tenant = await (dependencies.exigirTenant ?? exigirTenantActivo)(request, db, { excepcionLegal: "DOCUMENTOS" });
   if (tenant.id !== request.auth.token.empresaId || tenant.rol !== "admin" || request.auth.token.rol !== "admin") fail("permission-denied", ERROR_ACCESS);
   return { db, empresaId: tenant.id, uid };
 }
@@ -185,68 +151,21 @@ function refAceptacion(db: any, empresaId: string, referenciaContrato: string, u
   return { id, ref: db.collection("empresas").doc(empresaId).collection("aceptacionesLegales").doc(id) };
 }
 
-async function leerSnapshotAnexoTenant(input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string }): Promise<TenantAnnexResult> {
-  const projectId = input.projectId ?? process.env.GCLOUD_PROJECT ?? process.env.GCLOUD_PROJECT_ID;
-  if (!projectId || !/^[A-Za-z0-9_-]{1,120}$/.test(projectId)) return { disponible: false, faltantes: ["proyecto de ejecución verificable"] };
-  const annexRef = input.db.collection(TENANT_ANNEX_COLLECTION).doc(input.empresaId);
-  const authorityRef = input.db.collection(EXPORT_CONTACT_AUTHORITY_COLLECTION).doc(input.empresaId);
-  const designationRef = input.db.collection(EXPORT_CONTACT_DESIGNATION_COLLECTION).doc(input.empresaId);
-  const get = (ref: any) => input.tx ? input.tx.get(ref) : ref.get();
-  const [annexSnap, authoritySnap, designationSnap] = await Promise.all([get(annexRef), get(authorityRef), get(designationRef)]);
-  const authority = authoritySnap.exists ? authoritySnap.data() : null;
-  const designation = designationSnap.exists ? designationSnap.data() : null;
-  const authorityWithCurrentDesignation = authority && designation && validarAutoridadContacto(authority, projectId, input.empresaId)
-    && validarDesignacionContactoActiva(designation, {
-      projectId, empresaId: input.empresaId, contactId: authority.contacto.id, channel: authority.contacto.canal,
-      designationRef: authority.contacto.designacionRef, designationAt: authority.contacto.designadoEn,
-      designationVersion: authority.contacto.designacionVersion,
-    }) ? authority : null;
-  return crearSnapshotAnexoTenant({
-    empresaId: input.empresaId,
-    projectId,
-    annexRecord: annexSnap.exists ? annexSnap.data() : null,
-    authority: authorityWithCurrentDesignation,
-    capacidadesContrato: input.capacidadesContrato,
-  });
+export async function leerSnapshotAnexoTenant(input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string }): Promise<TenantAnnexResult> {
+  return leerSnapshotAnexoTenantActual(input);
 }
 
-function aceptaBundle(bundle: BundleLegal): boolean {
+export function aceptaBundle(bundle: BundleLegal): boolean {
   return bundle.estado === "EXIGIBLE"
     && bundle.documentosContractualesRequeridos.every((id) => bundle.documentos.some((doc) => doc.id === id && doc.estado === "PUBLICADO"));
 }
 
-function documentosContratados(bundle: BundleLegal) {
+export function documentosContratados(bundle: BundleLegal) {
   return bundle.documentosContractualesRequeridos.map((docId) => {
     const doc = bundle.documentos.find((candidate) => candidate.id === docId && candidate.estado === "PUBLICADO");
     if (!doc) fail("failed-precondition", "Falta una versión contractual publicada.");
     return { id: doc.id, version: doc.version, sha256: doc.sha256 };
   });
-}
-
-function ordenarJson(value: unknown): unknown {
-  if (value === null || typeof value === "string" || typeof value === "boolean" || typeof value === "number") return value;
-  if (Array.isArray(value)) return value.map(ordenarJson);
-  if (typeof value === "object") {
-    const entries = Object.entries(value as Record<string, unknown>)
-      .filter(([, entry]) => entry !== undefined)
-      .sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0)
-      .map(([key, entry]) => [key, ordenarJson(entry)] as const);
-    return Object.fromEntries(entries);
-  }
-  fail("failed-precondition", "No fue posible conservar las condiciones comerciales.");
-}
-
-function hashCondicionesComerciales(condiciones: CondicionesComercialesTenant): string {
-  return createHash("sha256").update(JSON.stringify(ordenarJson(condiciones)) ?? "null", "utf8").digest("hex");
-}
-
-function snapshotCondicionesCoincide(value: unknown, expectedHash: string): boolean {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
-  try {
-    return hashCondicionesComerciales(value as CondicionesComercialesTenant) === expectedHash;
-  } catch {
-    return false;
-  }
 }
 
 function fechaReciboValida(value: unknown): Date | null {
@@ -302,9 +221,14 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
     leerContratoVigente(db, empresaId),
     consultarHistorialLegal(db, empresaId, typeof data.cursor === "string" ? data.cursor : null),
   ]);
+  const exigibilidad = await resolverExigibilidadLegalTenant(db, empresaId, {
+    bundle,
+    projectId: dependencies.projectId,
+    loadTenantAnnex: dependencies.loadTenantAnnex,
+  });
   if (!company.exists) fail("permission-denied", ERROR_ACCESS);
 
-  const habilitado = aceptaBundle(bundle);
+  const habilitado = aceptaBundle(bundle) && exigibilidad.estado === "EXIGIBLE";
   const condicionesComerciales = contract ? proyectarCondiciones(contract) : null;
   const hashCondiciones = condicionesComerciales ? hashCondicionesComerciales(condicionesComerciales) : null;
   const anexoTenant: TenantAnnexResult = contract
@@ -343,6 +267,7 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
       : typeof company.data()?.nombre === "string" ? company.data().nombre : empresaId,
     bundleId: bundle.id,
     estado: habilitado ? "EXIGIBLE" : "PREPARACION",
+    exigibilidadTenant: exigibilidad.estado,
     requiereAceptacion: habilitado && (!acceptance?.exists || !contract || !anexoTenant.disponible),
     aceptacionDisponible: habilitado && !!contract && anexoTenant.disponible,
     aceptado: habilitado && !!acceptance?.exists && !!contract && anexoTenant.disponible,
@@ -371,6 +296,15 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
   const empresaRef = db.collection("empresas").doc(empresaId);
   const membershipRef = db.collection("membresias").doc(`${empresaId}_${uid}`);
   const outcome = await db.runTransaction(async (tx: any) => {
+    const exigibilidad = await resolverExigibilidadLegalTenant(db, empresaId, {
+      tx,
+      bundle,
+      projectId: dependencies.projectId,
+      loadTenantAnnex: dependencies.loadTenantAnnex,
+    });
+    if (exigibilidad.estado !== "EXIGIBLE") {
+      fail("failed-precondition", "Esta versión todavía no se ha liberado para este negocio o necesita una nueva revisión de release.");
+    }
     const [empresaSnap, membershipSnap, receiptSnap] = await Promise.all([
       tx.get(empresaRef), tx.get(membershipRef), tx.get(ref),
     ]);
@@ -415,6 +349,27 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
       correlationId: input.correlationId,
       aceptadoEn: (dependencies.serverTimestamp ?? (() => FieldValue.serverTimestamp()))(),
     };
+    const controlRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
+    const controlSnap = await tx.get(controlRef);
+    const control = controlSnap.data();
+    if (!controlSnap.exists || control?.schemaVersion !== 1 || control?.estado !== "EXIGIBLE"
+      || control?.empresaId !== empresaId || !Number.isSafeInteger(control?.revision)
+      || control?.bundleId !== bundle.id || control?.referenciaContrato !== contract.referencia
+      || control?.sha256CondicionesComerciales !== hashCondiciones
+      || control?.sha256AnexoTenant !== anexoTenant.sha256
+      || JSON.stringify(control?.documentos) !== JSON.stringify(documentos)) {
+      fail("failed-precondition", "El release legal cambió. Actualiza la pantalla e inténtalo de nuevo.");
+    }
+    const proyeccionAceptacion = {
+      aceptacionId: id,
+      uid,
+      bundleId: bundle.id,
+      referenciaContrato: contract.referencia,
+      sha256CondicionesComerciales: hashCondiciones,
+      sha256AnexoTenant: anexoTenant.sha256,
+      documentos,
+      revisionExigibilidad: control.revision,
+    };
 
     if (receiptSnap.exists) {
       const previous = receiptSnap.data();
@@ -433,9 +388,11 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
         && previous?.facultadRepresentacionDeclarada === true
         && JSON.stringify(previous?.documentos) === JSON.stringify(documento.documentos);
       if (!same) fail("data-loss", "El registro de aceptación no coincide con la versión vigente.");
+      tx.update(controlRef, { aceptacion: proyeccionAceptacion });
       return { idempotente: true };
     }
     tx.create(ref, documento);
+    tx.update(controlRef, { aceptacion: proyeccionAceptacion });
     return { idempotente: false };
   });
 

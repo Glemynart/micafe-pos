@@ -13,6 +13,10 @@ import {
 import { createContactExportManager } from "./contact-export-manager";
 import { createPublicPrivacyHttpHandler, resolvePublicPrivacySecurity } from "./public-privacy-http";
 import { tramitarEntradaPublicaPrivacidad } from "../../functions/src/legal/public-privacy-intake";
+import { exigirTenantActivo } from "../../functions/src/tenant-configuration/authority";
+import { resolverExigibilidadLegalTenant } from "../../functions/src/legal/enforcement";
+import { consultarExigibilidadLegalTenantSaas as ejecutarConsultarExigibilidadLegalTenantSaas, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
+import type { TokenPlataforma } from "../../functions/src/platform/authorization";
 
 if (!getApps().length) initializeApp();
 
@@ -27,6 +31,37 @@ export const consultarEstadoLegalTenant = onCall(
 export const aceptarDocumentosLegalesTenant = onCall(
   { region: "us-central1", invoker: "public", serviceAccount },
   async (request) => ejecutarAceptarDocumentosLegalesTenant(request),
+);
+
+/** Estado mínimo de exigibilidad para mostrar la puerta de acceso a cualquier miembro. */
+export const consultarExigibilidadLegalTenant = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    const tenant = await exigirTenantActivo(request, getFirestore(), { excepcionLegal: "DOCUMENTOS" });
+    return resolverExigibilidadLegalTenant(getFirestore(), tenant.id);
+  },
+);
+
+/** Release idempotente y auditado, con facultad de plataforma no concedida por defecto. */
+export const transicionarExigibilidadLegalTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+    return transicionarExigibilidadLegal(
+      getFirestore(), request.auth.uid, request.auth.token as TokenPlataforma, request.data,
+    );
+  },
+);
+
+/** Consulta de una sola empresa para el operador con facultad dedicada. */
+export const consultarExigibilidadLegalTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    if (!request.auth) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+    return ejecutarConsultarExigibilidadLegalTenantSaas(
+      getFirestore(), request.auth.uid, request.auth.token as TokenPlataforma,
+    );
+  },
 );
 
 export const tramitarReclamoPrivacidadSaas = onCall(

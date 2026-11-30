@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { LoaderCircle, ShieldX } from 'lucide-react'
 import { useSaaS } from '@/contexts/saas-context'
 import { useConfiguracionEmpresa } from '@/contexts/configuracion-empresa-context'
@@ -13,6 +14,7 @@ import type { ReactNode } from 'react'
  * Firebase, que puede ser válida para el Backoffice SaaS.
  */
 export function TenantAccessGuard({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   const { loading, accesoTenantDenegado, errorVerificacionTenant, empresaId, refresh } = useSaaS()
   const { empresaId: empresaConfiguracionId, estado, error, proyecciones, refrescar } = useConfiguracionEmpresa()
 
@@ -61,6 +63,12 @@ export function TenantAccessGuard({ children }: { children: ReactNode }) {
   // Login, activación DIRECTA y rutas SaaS que comparten el layout no poseen
   // todavía una sesión tenant. Solo los hijos operativos exigen configuración.
   if (!empresaId) return <>{children}</>
+
+  // La consulta contractual usa callables server-side y debe seguir accesible
+  // aunque las Rules ya hayan cerrado las lecturas operativas del tenant.
+  if (pathname === '/admin/documentos-legales' || pathname?.startsWith('/admin/documentos-legales/')) {
+    return <>{children}</>
+  }
 
   if (estado === "CARGANDO") {
     return (

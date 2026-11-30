@@ -2,8 +2,12 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { esRolTenant, type RolTenant } from "../contracts";
+import { exigirAceptacionLegalVigente } from "../legal/enforcement";
 
 const ERROR_CREDENCIALES = "Credenciales operativas inválidas.";
+
+export type ExcepcionExigibilidadLegal = "DOCUMENTOS" | "PERFIL_COMERCIAL" | "ONBOARDING" | "RECUPERACION" | "SOPORTE";
+export type OpcionesAutoridadTenant = { excepcionLegal?: ExcepcionExigibilidadLegal };
 
 interface MembresiaCanonica {
   empresaId?: unknown;
@@ -62,6 +66,7 @@ export async function validarMembresiaActiva(
 export async function exigirTenantActivo(
   request: { auth?: { uid: string; token: Record<string, unknown> } },
   dbParam?: any,
+  opciones: OpcionesAutoridadTenant = {},
 ) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Autenticación requerida.");
   const empresaId = request.auth.token.empresaId;
@@ -79,6 +84,7 @@ export async function exigirTenantActivo(
   if (request.auth.token.rol !== membresiaActual.rol) {
     throw new HttpsError("permission-denied", "Acceso denegado.");
   }
+  if (!opciones.excepcionLegal) await exigirAceptacionLegalVigente(db, empresaId);
   return {
     id: empresaId,
     estado: estado as string,

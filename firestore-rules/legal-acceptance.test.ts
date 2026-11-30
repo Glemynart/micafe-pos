@@ -1,7 +1,7 @@
 import { after, before, test } from "node:test";
 import { randomUUID } from "node:crypto";
 import { fixtures } from "./fixtures";
-import { cleanupRulesTestEnvironment, clearRulesData, contextFor, expectDenied, rulesTestEnvironment, seedDocument } from "./test-helpers";
+import { cleanupRulesTestEnvironment, clearRulesData, contextFor, expectAllowed, expectDenied, rulesTestEnvironment, seedDocument } from "./test-helpers";
 
 before(async () => { await rulesTestEnvironment(); });
 after(async () => { await cleanupRulesTestEnvironment(); });
@@ -20,6 +20,124 @@ test("ADR-SAAS-099: el recibo legal es inaccesible directamente desde clientes",
     await expectDenied(db.doc(path).delete());
     await expectDenied(db.collection("empresas/empresa-a/aceptacionesLegales").get());
   }
+});
+
+test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la proyección válida", async () => {
+  await clearRulesData();
+  const admin = (await contextFor(fixtures.tenantA.admin)).firestore();
+  const seller = (await contextFor(fixtures.tenantA.vendedor)).firestore();
+  const neighbor = (await contextFor(fixtures.tenantB.admin)).firestore();
+  const releasePath = "saas_legal_release_controls/empresa-a";
+  const receiptId = "a".repeat(64);
+  const docs = [{ id: "terminos", version: "1.0", sha256: "b".repeat(64) }];
+  const receiptPath = `empresas/empresa-a/aceptacionesLegales/${receiptId}`;
+  const relationId = "contrato-sintetico";
+  const snapshotContrato = {
+    schemaVersion: 1, planId: "mvp_comercial", planVersion: 2, codigoPlan: "MVP_COMERCIAL",
+    periodicidad: "ANUAL", precio: { importe: 1800000, moneda: "COP" }, capacidades: ["sell"],
+    limites: {}, sedeConceptual: { cantidad: 1 }, fiscalidad: null,
+    vigencia: { inicio: "2026-11-01", fin: "2027-11-01" },
+  };
+  await seedDocument("suscripciones/empresa-a", { empresaId: "empresa-a", revision: 1, estado: "trialing", snapshotContrato });
+  await seedDocument(`suscripciones/empresa-a/relaciones/_vigente`, { relacionVigenteId: relationId });
+  await seedDocument(`suscripciones/empresa-a/relaciones/${relationId}`, {
+    empresaId: "empresa-a", relacionId: relationId, revision: 1, estado: "trialing", snapshotContrato,
+  });
+  await seedDocument("clientes/legal-release-fixture", { empresaId: "empresa-a", nombre: "Cliente sintético" });
+  await seedDocument(releasePath, {
+    schemaVersion: 1,
+    empresaId: "empresa-a",
+    estado: "EXIGIBLE",
+    revision: 4,
+    bundleId: "dps-sintetico-v1",
+    referenciaContrato: "relacion:contrato-sintetico",
+    revisionContrato: 1,
+    relacionVigenteId: relationId,
+    estadoContrato: "trialing",
+    snapshotContrato,
+    vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
+    sha256CondicionesComerciales: "c".repeat(64),
+    sha256AnexoTenant: "d".repeat(64),
+    documentos: docs,
+    aceptacion: null,
+  });
+
+  await expectDenied(admin.doc("clientes/legal-release-fixture").get());
+  await expectDenied(seller.doc("clientes/legal-release-fixture").get());
+  await expectDenied(admin.doc("clientes/legal-release-create").set({ empresaId: "empresa-a", nombre: "Bloqueado" }));
+  await expectDenied(neighbor.doc("clientes/legal-release-fixture").get());
+
+  await seedDocument(receiptPath, {
+    schemaVersion: 2,
+    empresaId: "empresa-a",
+    aceptacionId: receiptId,
+    uid: fixtures.tenantA.admin.uid,
+    relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO",
+    facultadRepresentacionDeclarada: true,
+    bundleId: "dps-sintetico-v1",
+    referenciaContrato: "relacion:contrato-sintetico",
+    sha256CondicionesComerciales: "c".repeat(64),
+    sha256AnexoTenant: "d".repeat(64),
+    documentos: docs,
+  });
+  await seedDocument(releasePath, {
+    schemaVersion: 1,
+    empresaId: "empresa-a",
+    estado: "EXIGIBLE",
+    revision: 4,
+    bundleId: "dps-sintetico-v1",
+    referenciaContrato: "relacion:contrato-sintetico",
+    revisionContrato: 1,
+    relacionVigenteId: relationId,
+    estadoContrato: "trialing",
+    snapshotContrato,
+    vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
+    sha256CondicionesComerciales: "c".repeat(64),
+    sha256AnexoTenant: "d".repeat(64),
+    documentos: docs,
+    aceptacion: {
+      aceptacionId: receiptId,
+      uid: fixtures.tenantA.admin.uid,
+      bundleId: "dps-sintetico-v1",
+      referenciaContrato: "relacion:contrato-sintetico",
+      sha256CondicionesComerciales: "c".repeat(64),
+      sha256AnexoTenant: "d".repeat(64),
+      documentos: docs,
+      revisionExigibilidad: 4,
+    },
+  });
+
+  await expectAllowed(admin.doc("clientes/legal-release-fixture").get());
+  await expectAllowed(seller.doc("clientes/legal-release-fixture").get());
+  await expectAllowed(admin.doc("clientes/legal-release-create").set({ empresaId: "empresa-a", nombre: "Permitido" }));
+  await expectDenied(admin.doc(releasePath).get());
+  await expectDenied(admin.doc(releasePath).set({ estado: "PAUSADA" }));
+
+  await seedDocument(`suscripciones/empresa-a/relaciones/${relationId}`, {
+    empresaId: "empresa-a", relacionId: relationId, revision: 2, estado: "trialing",
+    snapshotContrato: { ...snapshotContrato, precio: { importe: 1900000, moneda: "COP" } },
+  });
+  await expectDenied(admin.doc("clientes/legal-release-fixture").get());
+  await seedDocument(`suscripciones/empresa-a/relaciones/${relationId}`, {
+    empresaId: "empresa-a", relacionId: relationId, revision: 1, estado: "trialing", snapshotContrato,
+  });
+  await seedDocument(releasePath, { vigenciaComercialFin: new Date("2020-01-01T00:00:00.000Z") });
+  await expectDenied(admin.doc("clientes/legal-release-fixture").get());
+});
+
+test("ADR-SAAS-115: preparación y pausa no alteran otros tenants ni requieren recibo", async () => {
+  await clearRulesData();
+  const adminA = (await contextFor(fixtures.tenantA.admin)).firestore();
+  await seedDocument("saas_legal_release_controls/empresa-a", {
+    schemaVersion: 1, empresaId: "empresa-a", estado: "PREPARACION", revision: 1,
+  });
+  await seedDocument("clientes/legal-release-preparation", { empresaId: "empresa-a", nombre: "Sintético" });
+  await expectAllowed(adminA.doc("clientes/legal-release-preparation").get());
+
+  await seedDocument("saas_legal_release_controls/empresa-a", {
+    schemaVersion: 1, empresaId: "empresa-a", estado: "PAUSADA", revision: 2,
+  });
+  await expectAllowed(adminA.doc("clientes/legal-release-preparation").get());
 });
 
 test("ADR-SAAS-107/108/112: autoridad, destino de contacto y ficha específica son inaccesibles desde clientes", async () => {

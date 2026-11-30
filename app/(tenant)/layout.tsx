@@ -6,6 +6,7 @@ import { UIProvider } from '@/contexts/ui-context'
 import { ModulosProvider } from '@/contexts/modulos-context'
 import { TenantAccessGuard } from '@/components/tenant/tenant-access-guard'
 import { BrandingRuntime } from '@/components/configuracion/branding-runtime'
+import { TenantLegalAcceptanceGate } from '@/components/legal/tenant-legal-acceptance-gate'
 
 export default function TenantLayout({
   children,
@@ -23,7 +24,7 @@ export default function TenantLayout({
           <EspaciosProvider>
             <UIProvider>
               <ModulosProvider>
-                {children}
+                <TenantLegalAcceptanceGate>{children}</TenantLegalAcceptanceGate>
               </ModulosProvider>
             </UIProvider>
           </EspaciosProvider>

@@ -22,7 +22,8 @@ import {
   registrarFallo,
   validarSnapshotEmpresaEscribible,
 } from "./operational/tenant-context";
-import { exigirTenantActivo, validarMembresiaActiva } from "./tenant-configuration/authority";
+import { exigirTenantActivo, validarMembresiaActiva, type OpcionesAutoridadTenant } from "./tenant-configuration/authority";
+import { exigirAceptacionLegalVigente } from "./legal/enforcement";
 import { PERMISOS_VENDEDOR, permisosPredeterminados } from "./tenant-permissions";
 
 export { PERMISOS_VENDEDOR, permisosPredeterminados } from "./tenant-permissions";
@@ -117,8 +118,12 @@ export function extraerEmpresaIdTenant(request: { auth?: { token: Record<string,
   return empresaId;
 }
 
-export async function exigirAdminTenant(request: { auth?: { uid: string; token: Record<string, unknown> } }, dbParam?: any) {
-  const tenant = await exigirTenantActivo(request, dbParam);
+export async function exigirAdminTenant(
+  request: { auth?: { uid: string; token: Record<string, unknown> } },
+  dbParam?: any,
+  opciones: OpcionesAutoridadTenant = {},
+) {
+  const tenant = await exigirTenantActivo(request, dbParam, opciones);
   if (tenant.rol !== "admin") {
     throw new HttpsError("permission-denied", "Acceso denegado.");
   }
@@ -126,7 +131,11 @@ export async function exigirAdminTenant(request: { auth?: { uid: string; token: 
 }
 
 /** Revalida claim, Empresa y membresía para lecturas administrativas (admite 'suspendida' solo para admin). */
-export async function exigirTenantLecturaAdmin(request: { auth?: { uid: string; token: Record<string, unknown> } }, dbParam?: any) {
+export async function exigirTenantLecturaAdmin(
+  request: { auth?: { uid: string; token: Record<string, unknown> } },
+  dbParam?: any,
+  opciones: OpcionesAutoridadTenant = {},
+) {
   if (!request.auth) throw new HttpsError("unauthenticated", "Autenticación requerida.");
   const empresaId = request.auth.token.empresaId;
   if (typeof empresaId !== "string" || !empresaId.trim()) throw new HttpsError("permission-denied", "Acceso denegado.");
@@ -142,6 +151,7 @@ export async function exigirTenantLecturaAdmin(request: { auth?: { uid: string; 
   if (!snap.exists || !estadoValido) {
     throw new HttpsError("permission-denied", "Acceso denegado.");
   }
+  if (!opciones.excepcionLegal) await exigirAceptacionLegalVigente(db, empresaId);
   return { id: empresaId, estado: estado as string, rol: membresiaActual.rol, permisos: membresiaActual.permisos };
 }
 
@@ -149,7 +159,9 @@ export async function exigirTenantLecturaAdmin(request: { auth?: { uid: string; 
 export async function validarEmpresaEscribible(empresaId: string, dbParam?: any): Promise<{ id: string; estado: string }> {
   const db = dbParam ?? getFirestore();
   const snap = await db.collection("empresas").doc(empresaId).get();
-  return validarSnapshotEmpresaEscribible(snap);
+  const empresa = validarSnapshotEmpresaEscribible(snap);
+  await exigirAceptacionLegalVigente(db, empresaId);
+  return empresa;
 }
 
 /**
@@ -240,7 +252,7 @@ export const rotarPinOperativo = onCall(
       throw new HttpsError("invalid-argument", "PIN inválido.");
     }
 
-    const empresa = await exigirTenantActivo(request);
+    const empresa = await exigirTenantActivo(request, undefined, { excepcionLegal: "RECUPERACION" });
     const credencial = await obtenerCredencialDelUid(empresa.id, request.auth.uid);
     if (!credencial || await estaBloqueada(credencial.ref)) throw errorCredenciales();
 

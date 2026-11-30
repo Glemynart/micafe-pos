@@ -19,6 +19,7 @@ export type ResultadoEndpointPush = {
 export type DependenciasEndpointPush = {
   verifyIdToken: (idToken: string, checkRevoked: true) => Promise<ClaimsPush>
   obtenerMembresia: (empresaId: string, uid: string) => Promise<MembresiaPush | undefined>
+  validarExigibilidadLegal?: (empresaId: string) => Promise<boolean>
   enviarPushAdmins: (params: {
     empresaId: string
     title: string
@@ -94,6 +95,9 @@ export async function procesarSolicitudPush(
     const membresia = await deps.obtenerMembresia(empresaId, uid)
     if (!puedeEnviarPushTenant(decoded, membresia)) {
       return resultado(403, { error: "Permisos insuficientes" })
+    }
+    if (deps.validarExigibilidadLegal && !await deps.validarExigibilidadLegal(empresaId)) {
+      return resultado(409, { error: "Se requiere aceptar los documentos del negocio", code: "LEGAL_ACCEPTANCE_REQUIRED" })
     }
 
     const contentLength = req.headers.get("content-length")

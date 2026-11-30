@@ -4,6 +4,8 @@ import { createHash } from "node:crypto";
 import { HttpsError } from "firebase-functions/v2/https";
 import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../../functions/src/legal/handler";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
+import { hashCondicionesComerciales, proyectarCondiciones, validarContrato } from "../../functions/src/legal/contract-conditions";
+import { LEGAL_RELEASE_CONTROL_COLLECTION } from "../../functions/src/legal/enforcement";
 import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
 type Stored = Record<string, any>;
@@ -52,6 +54,7 @@ const ANNEX_HASH = (() => {
 })();
 
 function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal; revoked?: boolean } = {}) {
+  const bundle = options.bundle ?? BUNDLE_LEGAL_ACTUAL;
   const records = new Map<string, Stored>();
   const writes: Array<{ path: string; data: Stored }> = [];
   const docRef = (collection: string, id: string) => {
@@ -76,15 +79,22 @@ function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal
   const db: any = {
     collection: (name: string) => ({ doc: (id: string) => docRef(name, id) }),
     runTransaction: async (work: (tx: any) => Promise<unknown>) => {
-      const pending: Array<{ path: string; data: Stored }> = [];
+      const pending: Array<{ path: string; kind: "create" | "update"; data: Stored }> = [];
       const result = await work({
         get: async (ref: { path: string }) => snapshot(records.get(ref.path)),
-        create: (ref: { path: string }, data: Stored) => { pending.push({ path: ref.path, data }); },
+        create: (ref: { path: string }, data: Stored) => { pending.push({ path: ref.path, kind: "create", data }); },
+        update: (ref: { path: string }, data: Stored) => { pending.push({ path: ref.path, kind: "update", data }); },
       });
       for (const write of pending) {
-        if (records.has(write.path)) throw new Error("ALREADY_EXISTS");
-        records.set(write.path, write.data);
-        writes.push(write);
+        if (write.kind === "create") {
+          if (records.has(write.path)) throw new Error("ALREADY_EXISTS");
+          records.set(write.path, write.data);
+          writes.push({ path: write.path, data: write.data });
+        } else {
+          const current = records.get(write.path);
+          if (!current) throw new Error("NOT_FOUND");
+          records.set(write.path, { ...current, ...write.data });
+        }
       }
       return result;
     },
@@ -94,10 +104,38 @@ function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal
     empresaId: "tenant-a", uid: "admin-a", rol: options.rol ?? "admin",
     estado: options.active === false ? "inactiva" : "activa", activo: options.active !== false,
   });
-  records.set("suscripciones/tenant-a", { empresaId: "tenant-a", revision: 1, snapshotContrato: SNAPSHOT_CONTRATO });
+  records.set("suscripciones/tenant-a", {
+    empresaId: "tenant-a", revision: 1, estado: "trialing", trialFin: "2027-11-23", periodoFin: "2027-11-23", snapshotContrato: SNAPSHOT_CONTRATO,
+  });
+  if (bundle.estado === "EXIGIBLE") {
+    const contract = validarContrato(SNAPSHOT_CONTRATO, 1)!;
+    const condiciones = proyectarCondiciones(contract);
+    const documentos = bundle.documentosContractualesRequeridos.map((id) => {
+      const doc = bundle.documentos.find((item) => item.id === id && item.estado === "PUBLICADO");
+      if (!doc) throw new Error(`Documento contractual de fixture no publicado: ${id}`);
+      return { id: doc.id, version: doc.version, sha256: doc.sha256 };
+    });
+    records.set(`${LEGAL_RELEASE_CONTROL_COLLECTION}/tenant-a`, {
+      schemaVersion: 1,
+      empresaId: "tenant-a",
+      estado: "EXIGIBLE",
+      revision: 1,
+      bundleId: bundle.id,
+      referenciaContrato: contract.referencia,
+      sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
+      sha256AnexoTenant: ANNEX_HASH,
+      documentos,
+      revisionContrato: 1,
+      relacionVigenteId: null,
+      estadoContrato: "trialing",
+      snapshotContrato: SNAPSHOT_CONTRATO,
+      vigenciaComercialFin: new Date("2027-11-23T00:00:00.000Z"),
+      aceptacion: null,
+    });
+  }
   const dependencies = {
     db,
-    bundle: options.bundle ?? BUNDLE_LEGAL_ACTUAL,
+    bundle,
     projectId: "demo-legal-unit",
     loadTenantAnnex: async ({ empresaId, capacidadesContrato }: { empresaId: string; capacidadesContrato: string[] }) => crearSnapshotAnexoTenant({
       empresaId, projectId: "demo-legal-unit", authority: { ...ANNEX_AUTHORITY, empresaId },
@@ -112,6 +150,32 @@ function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal
 
 function snapshot(data: Stored | undefined) {
   return { exists: data !== undefined, data: () => data };
+}
+
+function prepareReleaseForContract(h: { records: Map<string, Stored> }, referencia: string, contrato: Stored, revision: number) {
+  const releasePath = `${LEGAL_RELEASE_CONTROL_COLLECTION}/tenant-a`;
+  const current = h.records.get(releasePath);
+  if (!current) throw new Error("CONTROL_FIXTURE_MISSING");
+  const conditions = proyectarCondiciones({ referencia, snapshot: contrato } as any);
+  const relationId = referencia.startsWith("relacion:") ? referencia.slice("relacion:".length) : null;
+  const relation = relationId ? h.records.get(`suscripciones/tenant-a/relaciones/${relationId}`) : null;
+  const subscription = h.records.get("suscripciones/tenant-a")!;
+  const commercialState = relation?.estado ?? subscription.estado;
+  const commercialEnd = commercialState === "trialing"
+    ? relation?.trialFin ?? subscription.trialFin ?? (contrato.vigencia as Stored).fin
+    : relation?.periodoFin ?? subscription.periodoFin ?? (contrato.vigencia as Stored).fin;
+  h.records.set(releasePath, {
+    ...current,
+    revision,
+    referenciaContrato: referencia,
+    sha256CondicionesComerciales: hashCondicionesComerciales(conditions),
+    revisionContrato: relation?.revision ?? subscription.revision,
+    relacionVigenteId: relationId,
+    estadoContrato: commercialState,
+    snapshotContrato: contrato,
+    vigenciaComercialFin: new Date(`${commercialEnd}T00:00:00.000Z`),
+    aceptacion: null,
+  });
 }
 
 function request(data: Stored = {}, overrides: Stored = {}) {
@@ -166,6 +230,7 @@ test("aceptación contractual se registra una vez, con actor, tenant, bundle, ha
   assert.equal(saved.condicionesComerciales.precio.importe, 1800000);
   assert.match(saved.sha256CondicionesComerciales, /^[a-f0-9]{64}$/);
   assert.equal(saved.documentos.length, 2);
+  assert.equal(h.records.get(`${LEGAL_RELEASE_CONTROL_COLLECTION}/tenant-a`)?.aceptacion?.aceptacionId, result.aceptacionId);
   assert.ok(saved.documentos.every((doc: Stored) => READY_BUNDLE.documentos.find((item) => item.id === doc.id)?.sha256 === doc.sha256));
   assert.equal("pin" in saved || "password" in saved || "token" in saved, false);
   assert.equal("autorizacionPersonal" in saved, false);
@@ -262,16 +327,19 @@ test("usa la relación contractual vigente por encima del snapshot raíz histór
   const snapshotActual = { ...SNAPSHOT_CONTRATO, precio: { importe: 1900000, moneda: "COP" } };
   h.records.set("suscripciones/tenant-a/relaciones/_vigente", { relacionVigenteId: "contrato-actual" });
   h.records.set("suscripciones/tenant-a/relaciones/contrato-actual", {
-    relacionId: "contrato-actual", empresaId: "tenant-a", schemaVersion: 1, revision: 4, snapshotContrato: snapshotActual,
+    relacionId: "contrato-actual", empresaId: "tenant-a", schemaVersion: 1, revision: 4,
+    estado: "trialing", trialFin: "2027-11-23", snapshotContrato: snapshotActual,
   });
+  prepareReleaseForContract(h, "relacion:contrato-actual", snapshotActual, 2);
 
   const state = await consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies);
   assert.equal(state.condicionesComerciales?.precio.importe, 1900000);
   assert.equal(state.condicionesComerciales?.referenciaContrato, "relacion:contrato-actual");
-
-  await assert.rejects(aceptarDocumentosLegalesTenant(request(), h.dependencies), (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition");
-  const accepted = await aceptarDocumentosLegalesTenant(request({ referenciaContrato: "relacion:contrato-actual" }), h.dependencies);
-  assert.equal(accepted.idempotente, false);
+  assert.equal(state.exigibilidadTenant, "EXIGIBLE");
+  assert.equal(state.aceptacionDisponible, true);
+  const currentAcceptance = await aceptarDocumentosLegalesTenant(request({ referenciaContrato: "relacion:contrato-actual" }), h.dependencies);
+  assert.equal(currentAcceptance.referenciaContrato, "relacion:contrato-actual");
+  await assert.rejects(aceptarDocumentosLegalesTenant(request({ referenciaContrato: REFERENCIA_CONTRATO }), h.dependencies), (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition");
   assert.equal(h.writes.length, 1);
 });
 
@@ -283,8 +351,11 @@ test("una relación contractual nueva exige una aceptación y un recibo nuevos",
   h.records.set("suscripciones/tenant-a/relaciones/_vigente", { relacionVigenteId: "contrato-renovado" });
   h.records.set("suscripciones/tenant-a/relaciones/contrato-renovado", {
     relacionId: "contrato-renovado", empresaId: "tenant-a", schemaVersion: 1, revision: 2,
+    estado: "trialing", trialFin: "2027-11-23",
     snapshotContrato: { ...SNAPSHOT_CONTRATO, precio: { importe: 1900000, moneda: "COP" } },
   });
+  const renewedSnapshot = { ...SNAPSHOT_CONTRATO, precio: { importe: 1900000, moneda: "COP" } };
+  prepareReleaseForContract(h, renewedReference, renewedSnapshot, 2);
 
   const state = await consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies);
   assert.equal(state.aceptado, false);
@@ -298,23 +369,46 @@ test("una relación contractual nueva exige una aceptación y un recibo nuevos",
   assert.ok(history.historial.every((entry: { uid: string }) => entry.uid === "admin-a"));
 });
 
-test("rechaza reutilizar un recibo si cambió el snapshot bajo la misma referencia", async () => {
+test("bloquea el release si cambió el snapshot contractual bajo la misma referencia", async () => {
   const h = harness({ bundle: READY_BUNDLE });
   h.records.set("suscripciones/tenant-a/relaciones/_vigente", { relacionVigenteId: "contrato-actual" });
   h.records.set("suscripciones/tenant-a/relaciones/contrato-actual", {
     relacionId: "contrato-actual", empresaId: "tenant-a", schemaVersion: 1, revision: 4,
+    estado: "trialing", trialFin: "2027-11-23",
     snapshotContrato: SNAPSHOT_CONTRATO,
   });
+  prepareReleaseForContract(h, "relacion:contrato-actual", SNAPSHOT_CONTRATO, 2);
   const reference = "relacion:contrato-actual";
   await aceptarDocumentosLegalesTenant(request({ referenciaContrato: reference }), h.dependencies);
   h.records.set("suscripciones/tenant-a/relaciones/contrato-actual", {
     relacionId: "contrato-actual", empresaId: "tenant-a", schemaVersion: 1, revision: 4,
+    estado: "trialing", trialFin: "2027-11-23",
     snapshotContrato: { ...SNAPSHOT_CONTRATO, precio: { importe: 2000000, moneda: "COP" } },
   });
+  const state = await consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies);
+  assert.equal(state.exigibilidadTenant, "BLOQUEADA");
+  assert.equal(state.aceptado, false);
   await assert.rejects(
-    consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies),
-    (error: unknown) => error instanceof HttpsError && error.code === "data-loss",
+    aceptarDocumentosLegalesTenant(request(), h.dependencies),
+    (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition",
   );
+});
+
+test("bloquea aceptación y operaciones cuando el Trial contractual venció", async () => {
+  const h = harness({ bundle: READY_BUNDLE });
+  const subscription = h.records.get("suscripciones/tenant-a")!;
+  h.records.set("suscripciones/tenant-a", { ...subscription, trialFin: "2000-01-01" });
+
+  const state = await consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies);
+  assert.equal(state.exigibilidadTenant, "BLOQUEADA");
+  assert.equal(state.aceptado, false);
+  assert.equal(state.aceptacionDisponible, false);
+
+  await assert.rejects(
+    aceptarDocumentosLegalesTenant(request(), h.dependencies),
+    (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition",
+  );
+  assert.equal(h.writes.length, 0);
 });
 
 test("rechaza un recibo alterado aunque conserve la huella original", async () => {

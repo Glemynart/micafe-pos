@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAdminAuth, getAdminDb } from "@/lib/firebase-admin";
+import { exigirAceptacionLegalVigente } from "@/functions/src/legal/enforcement";
 
 type MembresiaDatos = {
   uid?: unknown;
@@ -37,6 +38,14 @@ export async function GET(request: Request) {
     const propiaSnap = await db.collection("membresias").doc(`${decoded.empresaId}_${decoded.uid}`).get();
     if (!esMembresiaActiva(propiaSnap.data() as MembresiaDatos | undefined)) {
       return NextResponse.json({ error: "Membresía inactiva" }, { status: 403 });
+    }
+    try {
+      await exigirAceptacionLegalVigente(db, decoded.empresaId);
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "failed-precondition") {
+        return NextResponse.json({ error: "Se requiere aceptar los documentos del negocio", code: "LEGAL_ACCEPTANCE_REQUIRED" }, { status: 409 });
+      }
+      throw error;
     }
 
     const membresiasSnap = await db.collection("membresias")

@@ -136,6 +136,16 @@ test("bloquea membresías ausentes, inactivas o que no coinciden con el tenant/i
   }
 })
 
+test("bloquea notificaciones operativas cuando el tenant debe aceptar documentos", async () => {
+  const { response, llamadas } = await procesar(
+    JSON.stringify({ title: "Aviso", message: "Mensaje" }),
+    { async validarExigibilidadLegal() { return false } },
+  )
+  assert.equal(response.status, 409)
+  assert.deepEqual(response.body, { error: "Se requiere aceptar los documentos del negocio", code: "LEGAL_ACCEPTANCE_REQUIRED" })
+  assert.equal(llamadas.sends.length, 0)
+})
+
 test("los fallos de token o envío devuelven un error genérico sin filtrar el detalle", async () => {
   const secreto = "detalle-interno-que-no-debe-filtrarse"
   const tokenRevocado = await procesar("{}", {

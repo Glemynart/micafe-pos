@@ -76,6 +76,20 @@ export interface ReciboAceptacionLegal {
   anexoTenant: NonNullable<EstadoLegalTenant["anexoTenant"]>;
 }
 
+export interface EstadoExigibilidadLegalTenant {
+  empresaId: string;
+  estado: "NO_APLICA" | "PREPARACION" | "PAUSADA" | "EXIGIBLE" | "BLOQUEADA";
+  revision: number | null;
+  bundleId: string | null;
+  aceptacionRequerida: boolean;
+  aceptacionValida: boolean;
+}
+
+export async function consultarExigibilidadLegalTenant(): Promise<EstadoExigibilidadLegalTenant> {
+  const callable = httpsCallable<void, EstadoExigibilidadLegalTenant>(getFirebaseFunctions(), "consultarExigibilidadLegalTenant");
+  return (await callable()).data;
+}
+
 export async function consultarEstadoLegalTenant(cursor?: string): Promise<EstadoLegalTenant> {
   const callable = httpsCallable<{ cursor?: string }, EstadoLegalTenant>(getFirebaseFunctions(), "consultarEstadoLegalTenant");
   return (await callable(cursor ? { cursor } : {})).data;

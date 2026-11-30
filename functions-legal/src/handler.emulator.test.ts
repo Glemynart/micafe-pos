@@ -5,6 +5,8 @@ import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../../functions/src/legal/handler";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
+import { hashCondicionesComerciales, proyectarCondiciones } from "../../functions/src/legal/contract-conditions";
+import { LEGAL_RELEASE_CONTROL_COLLECTION } from "../../functions/src/legal/enforcement";
 import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -38,6 +40,7 @@ test("Emulator: recibo contractual es atómico, append-only e idempotente ante c
   const membresiaRef = db.collection("membresias").doc(`${empresaId}_${uid}`);
   const suscripcionRef = db.collection("suscripciones").doc(empresaId);
   const relacionesRef = suscripcionRef.collection("relaciones");
+  const releaseRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
 const annexAuthority = {
   schemaVersion: 1, projectId: "demo-legal-acceptance", empresaId, revision: 1, estado: "ACTIVO",
   contacto: { id: `contact-${runId}`, version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO", designacionRef: `designation:${runId}`, pruebaCanalRef: `channel:${runId}`, designadoEn: "2026-11-27T15:00:00.000Z", verificadoEn: "2026-11-27T15:05:00.000Z" },
@@ -58,7 +61,7 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
   try {
     await empresaRef.set({ estado: "trial", nombreComercial: "Empresa sintética" });
     await membresiaRef.set({ empresaId, uid, rol: "admin", estado: "activa", activo: true });
-    await suscripcionRef.set({ empresaId, revision: 1 });
+    await suscripcionRef.set({ empresaId, revision: 1, estado: "trialing", trialFin: "2027-11-23", periodoFin: "2027-11-23" });
     await db.collection("saas_export_contact_authorities").doc(empresaId).set(annexAuthority);
     await db.collection("saas_export_contact_designations").doc(empresaId).set({
       schemaVersion: 1, projectId: "demo-legal-acceptance", empresaId, revision: 1, estado: "ACTIVO",
@@ -71,7 +74,30 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
     });
     await db.collection("saas_legal_tenant_annexes").doc(empresaId).set(annexRecord);
     await relacionesRef.doc("_vigente").set({ relacionVigenteId: relacionId });
-    await relacionesRef.doc(relacionId).set({ relacionId, empresaId, schemaVersion: 1, revision: 1, snapshotContrato });
+    await relacionesRef.doc(relacionId).set({ relacionId, empresaId, schemaVersion: 1, revision: 1, estado: "trialing", trialFin: "2027-11-23", snapshotContrato });
+    const condiciones = proyectarCondiciones({ referencia: referenciaContrato, snapshot: snapshotContrato });
+    const documentos = bundle.documentosContractualesRequeridos.map((id) => {
+      const document = bundle.documentos.find((candidate) => candidate.id === id && candidate.estado === "PUBLICADO");
+      if (!document) throw new Error(`Documento contractual sintético no publicado: ${id}`);
+      return { id: document.id, version: document.version, sha256: document.sha256 };
+    });
+    await releaseRef.set({
+      schemaVersion: 1,
+      empresaId,
+      estado: "EXIGIBLE",
+      revision: 1,
+      bundleId: bundle.id,
+      referenciaContrato,
+      sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
+      sha256AnexoTenant: annexResult.sha256,
+      documentos,
+      revisionContrato: 1,
+      relacionVigenteId: relacionId,
+      estadoContrato: "trialing",
+      snapshotContrato,
+      vigenciaComercialFin: new Date("2027-11-23T00:00:00.000Z"),
+      aceptacion: null,
+    });
     const [first, replay] = await Promise.all([
       aceptarDocumentosLegalesTenant(request, dependencies),
       aceptarDocumentosLegalesTenant({
@@ -107,7 +133,7 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
   } finally {
     const receipts = await empresaRef.collection("aceptacionesLegales").get();
     await Promise.all(receipts.docs.map((doc) => doc.ref.delete()));
-    await Promise.all([empresaAjenaRef.collection("aceptacionesLegales").doc("foreign").delete(), empresaRef.delete(), membresiaRef.delete(), relacionesRef.doc("_vigente").delete(), relacionesRef.doc(relacionId).delete(), suscripcionRef.delete(), db.collection("saas_export_contact_authorities").doc(empresaId).delete(), db.collection("saas_export_contact_designations").doc(empresaId).delete(), db.collection("saas_legal_tenant_annexes").doc(empresaId).delete()]);
+    await Promise.all([empresaAjenaRef.collection("aceptacionesLegales").doc("foreign").delete(), empresaRef.delete(), membresiaRef.delete(), relacionesRef.doc("_vigente").delete(), relacionesRef.doc(relacionId).delete(), suscripcionRef.delete(), releaseRef.delete(), db.collection("saas_export_contact_authorities").doc(empresaId).delete(), db.collection("saas_export_contact_designations").doc(empresaId).delete(), db.collection("saas_legal_tenant_annexes").doc(empresaId).delete()]);
     await deleteApp(app);
   }
 });
