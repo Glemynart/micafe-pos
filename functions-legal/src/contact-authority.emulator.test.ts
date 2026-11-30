@@ -82,6 +82,24 @@ test("Emulator: private designation source binds one-use channel proof without c
     assert.equal(await ports.contactVersionIsActive({ project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 1 }), true);
     assert.equal(await ports.contactVersionIsActive({ project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 2 }), false);
 
+    // Export approval provides its active transaction; the contact-version port
+    // must use that exact transaction instead of starting a nested read.
+    const transactionOnlyDb = {
+      collection: db.collection.bind(db),
+      runTransaction: async () => { throw new Error("CONTACT_CHECK_STARTED_NESTED_TRANSACTION"); },
+    } as unknown as typeof db;
+    const transactionalRepository = createFirestoreContactAuthorityRepository({
+      db: transactionOnlyDb, serverTimestamp: () => new Date(),
+    });
+    const transactionalPorts = createVerifiedExportContactPorts({
+      repository: transactionalRepository,
+      resolveDestination: () => Promise.resolve("synthetic-contact@example.invalid"),
+    });
+    const activeInApprovalTransaction = await db.runTransaction(transaction => transactionalPorts.contactVersionIsActive({
+      transaction, project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 1,
+    }));
+    assert.equal(activeInApprovalTransaction, true);
+
     await assert.rejects(workflow.verify({ projectId, empresaId, operatorUid: "operator-synthetic", challengeId: challenge.challengeId, token: deliveredToken }), /CONTACT_AUTHORITY_CHALLENGE_INVALID/);
     await workflow.revoke({ projectId, empresaId, operatorUid: "operator-synthetic" });
     assert.equal(await repository.readActive(projectId, empresaId), null);

@@ -51,7 +51,7 @@ export type ContactAuthorityRepository = {
   markFailed(projectId: string, empresaId: string, challengeId: string, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
   consume(input: { projectId: string; empresaId: string; challengeId: string; tokenSha256: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<ContactAuthoritySnapshot | null>;
   revoke(input: { projectId: string; empresaId: string; actorUid: string; eventId: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
-  readActive(projectId: string, empresaId: string): Promise<ContactAuthoritySnapshot | null>;
+  readActive(projectId: string, empresaId: string, transaction?: any): Promise<ContactAuthoritySnapshot | null>;
 };
 
 export function createContactAuthorityWorkflow({
@@ -365,9 +365,9 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
         });
       } catch { return false; }
     },
-    async readActive(projectId, empresaId) {
+    async readActive(projectId, empresaId, transaction) {
       try {
-        return await db.runTransaction(async (tx: any) => {
+        const read = async (tx: any) => {
           const [snap, designationSnap] = await Promise.all([tx.get(tenantRef(empresaId)), tx.get(designationRef(empresaId))]);
           const value = snap.data();
           const designation = designationSnap.data();
@@ -378,7 +378,8 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
               designationVersion: value.contacto.designacionVersion,
             })
             ? value : null;
-        });
+        };
+        return transaction ? await read(transaction) : await db.runTransaction(read);
       } catch { return null; }
     },
   });
@@ -401,8 +402,10 @@ export function createVerifiedExportContactPorts({ repository, resolveDestinatio
         version: authority.contacto.version, channel: authority.contacto.canal, verified: true, active: true, destination,
       };
     },
-    async contactVersionIsActive({ project, tenant, contactId, version }: { project: string; tenant: string; contactId: string; version: number }) {
-      const authority = await repository.readActive(project, tenant);
+    async contactVersionIsActive({ project, tenant, contactId, version, transaction }: {
+      project: string; tenant: string; contactId: string; version: number; transaction?: any;
+    }) {
+      const authority = await repository.readActive(project, tenant, transaction);
       return !!authority && authority.contacto.id === contactId && authority.contacto.version === version;
     },
   });
