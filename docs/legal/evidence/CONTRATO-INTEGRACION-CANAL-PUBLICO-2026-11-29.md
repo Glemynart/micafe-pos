@@ -166,34 +166,35 @@ uso real; no asignar TTL legal sin decisión/evidencia.
 
 ## 6. Escenarios Emulator y criterios de aceptación
 
-| ID | Escenario sintético | Aceptación |
+| ID | Escenario sintético | Resultado y evidencia |
 |---|---|---|
-| E1 | Recepción anónima válida | PASS: folio aleatorio, `receivedAt` y estado pendiente; no se exige Auth. |
-| E2 | Token e idempotencia | Mismo secreto/clave/huella devuelve mismo folio; solo HMAC en Firestore; secreto no aparece en logs/URL. |
-| E3 | Reintento conflictivo | Mismo submissionKey con distinto cuerpo o secreto se rechaza sin sobrescribir entrada. |
-| E4 | Schema/body | Campos extra, IDs tenant/cliente, tipo inválido, longitudes excedidas, body grande, método distinto o origen no aceptado rechazados antes de lectura/escritura de dominio. |
-| E5 | Antispam | Honeypot, cuota por origen confiable y cuota global activan un bloqueo temporal antes de leer o escribir datos del dominio; se verifica su expiración, respuesta genérica y ausencia de PII o indicios de existencia del tenant. |
-| E6 | Consulta secreta | Folio+secreto válidos muestran solo estado permitido; folio solo, secreto errado e ID inexistente son indistinguibles y rate-limited. Simular pérdida del secreto: no existe recuperación ni consulta con folio solo; la interfaz explica el re-radicado o el canal verificado futuro sin revelar si la entrada existe. |
-| E7 | Rules | Cliente autenticado/no autenticado no lee/escribe la cola ni los expedientes. Rules existentes de reclamos/consultas siguen denegando acceso directo. |
-| E8 | Facultades | Sin nueva facultad no lista ni tramita la cola; con facultad de cola pero sin facultad del caso no promueve; revocación/versionado invalida siguiente operación. |
-| E9 | Aislamiento | Operador/empresa/titular sintéticos ajenos no obtienen acceso; tenant enviado por formulario público se rechaza. |
-| E10 | Promoción de consulta | Verificación e instrucción presentes; caso y cola cambian juntos, con fecha civil original y vencimiento existente de 10 días. |
-| E11 | Promoción de reclamo | Cliente de la misma empresa; identidad/instrucción/traslado verificados; caso, anotación, contador y cola cambian en una transacción; conserva recepción inicial y cálculo desde `completo` aprobado. |
-| E12 | Replay/concurrencia | Dos promociones simultáneas producen un solo caso y una sola anotación; replay idéntico no-op; intento distinto falla sin estado parcial. |
-| E13 | Datos fuera del directorio | No inventa `clienteId`, no crea anotación ni revela existencia; deja escalamiento para trámite del responsable. |
-| E14 | Fallo a mitad | Error forzado en escritura impide promoción parcial; tras retry se observa un único estado coherente. |
-| E15 | Sin dependencias prohibidas | Sin adjuntos, bucket, Storage, correo, datos reales ni despliegue remoto. |
-| E16 | UI | `/privacidad/solicitudes` accesible sin login y enlaza la política `/privacidad`; usa errores genéricos; ofrece constancia imprimible o descargable con folio, recepción y estado general; el secreto se presenta aparte y no aparece en URL, referrer, analytics ni en la constancia; layout usable móvil/desktop y sin analytics de contenido sensible. |
+| E1 | Recepción anónima válida | **PASS — Emulator**, `functions-legal/src/public-privacy-intake.emulator.test.ts` (E1): folio aleatorio, `receivedAt` del servidor, estado pendiente y sin Firebase Auth. |
+| E2 | Token e idempotencia | **PASS — Emulator**, mismo archivo (E2/E3): replay idéntico devuelve el mismo folio; Firestore guarda HMAC y no el secreto en claro. **PASS — E2E**, `tests/e2e/privacy-public-local/public-intake.spec.ts`: el secreto no queda en URL. No hay logging de payload en los handlers revisados. |
+| E3 | Reintento conflictivo | **PASS — Emulator**, mismo archivo (E3): otro cuerpo o secreto con la misma clave se rechaza sin reemplazar la entrada. |
+| E4 | Schema/body | **PASS — Emulator**, mismo archivo (E4/E9): campos extra, IDs tenant/cliente, enum inválido y longitudes excesivas se rechazan; **PASS — pruebas HTTP** cubren tamaño, método y origen antes de operar sobre expedientes. |
+| E5 | Antispam | **PASS — Emulator**, mismo archivo (E5): honeypot, límite por origen y techo global independiente de 100 solicitudes se verifican; el contador por origen vuelve a admitir al concluir su ventana. Las respuestas son genéricas y no se guardan IP cruda ni datos de tenant en cuota. |
+| E6 | Consulta secreta | **PASS — Emulator**, mismo archivo (E6): requiere folio y secreto; consulta válida entrega estado general, credenciales erradas son indistinguibles y se limitan los intentos. **PASS — UI**, `components/legal/public-privacy-intake-page.tsx`: explica que el secreto se muestra una vez y no puede recuperarse; consulta sin folio o sin secreto se rechaza. |
+| E7 | Rules | **PASS — Rules Emulator, 53/53**, suite `test:rules`: clientes autenticados y anónimos no leen/escriben cola ni expedientes privados; las reglas previas siguen cerradas. |
+| E8 | Facultades | **PASS — Emulator**, integración E8: facultad de cola no sustituye facultad del expediente; revocación y cambio de versión de autorización bloquean la operación siguiente. |
+| E9 | Aislamiento | **PASS — Emulator**, E4/E9 y E9/E13: tenant enviado por formulario y ficha perteneciente a otra empresa son rechazados; no queda caso ni transición parcial. |
+| E10 | Promoción de consulta | **PASS — Emulator**, integración E10: verificación e instrucción, vínculo del caso con la entrada, `receivedAt` original y vencimiento de 10 días quedan coherentes. |
+| E11 | Promoción de reclamo | **PASS — Emulator**, integración E11: requiere facultad, verificación y ficha de la empresa; expediente, anotación, contador y cola se escriben juntos; se conserva recepción inicial y cálculo desde fecha completa aprobada. |
+| E12 | Replay/concurrencia | **PASS — Emulator**, integración E12: dos comandos concurrentes y replay idéntico producen un único expediente/anotación; comando conflictivo se rechaza y no crea duplicados. |
+| E13 | Datos fuera del directorio | **PASS — Emulator**, E13: ficha inexistente o de otro tenant no promueve, no crea expediente/anotación y mantiene la entrada pendiente. |
+| E14 | Fallo a mitad | **PASS — Emulator**, E14: interrupción sintética revierte expediente, anotación, contador y cola; retry del mismo comando crea un único estado coherente y se verifica expediente, anotación, contador y referencia de cola. |
+| E15 | Sin dependencias prohibidas | **PASS — revisión estática y alcance de cambios**: los esquemas y handler no guardan adjuntos, identidad documental, correo, Storage ni IP cruda; los handlers no registran payloads. La ejecución de este PR no tocó Storage, staging, producción ni datos reales. |
+| E16 | UI | **PASS — Vitest 1/1 y Playwright 1/1**, `components/legal/public-privacy-intake-page.test.tsx` y `tests/e2e/privacy-public-local/public-intake.spec.ts`: acceso anónimo, política enlazada, errores genéricos, folio/fecha/estado imprimibles, secreto separado y excluido de URL/impresión, ancho móvil/escritorio sin desbordamiento. |
 
-Resultado al `2026-11-30`: E1–E6 y E8–E15 pasaron en Firestore Emulator con
-`demo-legal-acceptance` (9/9 suites de integración); E7 pasó en Rules Emulator
-(53/53); E16 pasó en Playwright local, incluyendo viewport móvil/escritorio y
-emulación de impresión. Descubrimiento, carga de módulo, SSR, 38 pruebas unitarias
-legales, typecheck, builds, ESLint y `git diff --check` pasaron. No se probaron
-staging, producción ni datos reales. La revisión final corrigió el índice del
-cliente en `X-Forwarded-For`: se selecciona la dirección inmediatamente antes
-del sufijo de proxies confiables y una regresión sintética cubre un prefijo
-falsificado; la suite unitaria específica se volvió a ejecutar.
+Resultado reproducible al `2026-11-30`: E1–E6 y E8–E15 pasan en Firestore
+Emulator con `demo-legal-acceptance` en la suite de integración; E7 pasa en
+Rules Emulator (53/53); E16 pasa en Vitest y Playwright locales. Las pruebas de
+rollback y recuperación E14 se ejecutaron en esta revisión. También pasaron el
+descubrimiento/carga de módulo, SSR, 38 pruebas unitarias legales, typecheck,
+builds, ESLint y `git diff --check`. No se probaron staging, producción ni datos
+reales. La revisión corrigió el índice del cliente en `X-Forwarded-For`: se
+selecciona la dirección inmediatamente antes del sufijo de proxies confiables;
+una regresión cubre prefijo falsificado y dos proxies. La cantidad real de
+saltos de staging sigue sin verificarse y es precondición para un despliegue.
 
 ## 7. Investigación de la carpeta local `functions-legal/`
 

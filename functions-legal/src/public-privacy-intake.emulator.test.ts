@@ -24,6 +24,10 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
   const operator = db.collection("saas_operadores").doc(uid);
   const empresa = db.collection("empresas").doc(empresaId);
   const ficha = db.collection("clientes").doc(clienteId);
+  const empresaAjenaId = empresaId + "-ajena";
+  const clienteAjenoId = clienteId + "-ajeno";
+  const empresaAjena = db.collection("empresas").doc(empresaAjenaId);
+  const fichaAjena = db.collection("clientes").doc(clienteAjenoId);
   const faculties = [FACULTAD_ENTRADAS_PUBLICAS, "PRIVACIDAD_CONSULTAS_TRAMITAR", "PRIVACIDAD_RECLAMOS_TRAMITAR"];
   const actor = { uid, token: { saas: { operador: true, versionAutorizacion: 1 } } };
   const hmacSecret = randomBytes(48).toString("hex");
@@ -46,6 +50,8 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
       operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: [FACULTAD_ENTRADAS_PUBLICAS] }),
       empresa.set({ estado: "activa" }),
       ficha.set({ empresaId, creadoEn: Timestamp.fromMillis(now - 60_000), reclamosPrivacidadAbiertos: 0 }),
+      empresaAjena.set({ estado: "activa" }),
+      fichaAjena.set({ empresaId: empresaAjenaId, creadoEn: Timestamp.fromMillis(now - 60_000), reclamosPrivacidadAbiertos: 0 }),
     ]);
     await operator.update({ facultades: ["PLATAFORMA_CONSULTAR"] });
     await assert.rejects(list(), /PLATFORM_ACCESS_DENIED/);
@@ -104,6 +110,15 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     assert.ok(afterWindow.receipt);
     assert.ok((await db.collection(CUOTAS_ENTRADA_COLLECTION).get()).size > 0);
 
+    // E5: the independent global submit ceiling blocks even when every origin is under its own limit.
+    const globalSecret = randomBytes(48).toString("hex");
+    for (let attempt = 1; attempt <= 100; attempt += 1) {
+      await submit(solicitud(), { hmacSecret: globalSecret, trustedOrigin: `198.51.100.${attempt}`, now: () => now });
+    }
+    await assert.rejects(submit(solicitud(), {
+      hmacSecret: globalSecret, trustedOrigin: "203.0.113.1", now: () => now,
+    }), /PRIVACIDAD_ENTRADA_NO_DISPONIBLE/);
+
     // E6: lookup requires both values and returns only generalized status fields.
     const validLookup = await lookupPublicPrivacyIntake(db, security(), { folio: first.receipt!.folio, accessSecret: first.receipt!.accessSecret });
     assert.equal(validLookup.encontrado, true);
@@ -117,6 +132,8 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     const wrongFolio = await lookupPublicPrivacyIntake(db, security(), { folio: "DPS-" + "F".repeat(48), accessSecret: first.receipt!.accessSecret });
     assert.deepEqual(wrongSecret, { encontrado: false });
     assert.deepEqual(wrongFolio, { encontrado: false });
+    await assert.rejects(lookupPublicPrivacyIntake(db, security(), { folio: first.receipt!.folio }), /PRIVACIDAD_ENTRADA_INVALIDA/);
+    await assert.rejects(lookupPublicPrivacyIntake(db, security(), { folio: "DPS-" + "F".repeat(48) }), /PRIVACIDAD_ENTRADA_INVALIDA/);
     for (let attempt = 0; attempt < 17; attempt += 1) {
       await lookupPublicPrivacyIntake(db, security(), { folio: first.receipt!.folio, accessSecret: randomBytes(32).toString("hex") });
     }
@@ -132,6 +149,11 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     });
     await assert.rejects(missingTarget, /PLATFORM_ACCESS_DENIED/);
     assert.equal((await list()).items.length > 0, true);
+    await operator.update({ facultades: [] });
+    await assert.rejects(list(), /PLATFORM_ACCESS_DENIED/);
+    await operator.update({ versionAutorizacion: 2 });
+    await assert.rejects(list(), /PLATFORM_ACCESS_DENIED/);
+    await operator.update({ versionAutorizacion: 1, facultades: [FACULTAD_ENTRADAS_PUBLICAS] });
     await operator.update({ facultades: faculties });
 
     // E10: inquiry and queue transition share a transaction and preserve the server receipt date.
@@ -158,6 +180,13 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     }), /PLATFORM_ACCESS_DENIED/);
     await operator.update({ facultades: faculties });
     const claim = await submit(solicitud("RECLAMO"));
+    const unverifiedClaim = await submit(solicitud("RECLAMO"));
+    await assert.rejects(promote(unverifiedClaim.receipt!.folio, {
+      destino: "RECLAMO", empresaId, consecutivo: "unverified-" + suffix, clienteId,
+      completo: completeToday, motivo: "Reclamo sintético", identidadRef: "id-ref",
+      instruccionRef: "instr-ref", trasladoRef: "traslado-ref", verificacionConfirmada: false,
+    }), /PRIVACIDAD_ENTRADA_INVALIDA/);
+    assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", unverifiedClaim.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
     const claimData = {
       destino: "RECLAMO", empresaId, consecutivo: "reclamo-" + suffix, clienteId, completo: completeToday,
       motivo: "Corrección de datos", identidadRef: "id-ref", instruccionRef: "instr-ref", trasladoRef: "traslado-ref",
@@ -178,8 +207,13 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal(claimCase.vencimientoRespuesta, sumarHabiles(completeToday, 15));
     assert.equal((await tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret) as { caseId: string }).caseId, claimFirst.caseId);
+    await assert.rejects(tramitarEntradaPublicaPrivacidad(db, actor, {
+      ...claimInput, commandId: "conflictivo-" + suffix, motivo: "Motivo diferente",
+    }, hmacSecret), /PRIVACIDAD_ENTRADA_NO_DISPONIBLE/);
+    assert.equal((await db.collection("privacidad_reclamos").where("origenEntradaPublica", "==", claim.receipt!.folio).get()).size, 1);
 
     // E13: invalid/out-of-tenant client reference is not promoted and cannot create a partial case.
+    now += 16 * 60_000;
     const invalidClaim = await submit(solicitud("RECLAMO"));
     const invalidClaimId = createHash("sha256").update(JSON.stringify([empresaId, "bad-client-" + suffix])).digest("hex");
     await assert.rejects(promote(invalidClaim.receipt!.folio, {
@@ -187,6 +221,16 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     }), /RECLAMO_NO_AUTORIZADO/);
     assert.equal((await db.collection("privacidad_reclamos").doc(invalidClaimId).get()).exists, false);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", invalidClaim.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
+
+    // E9/E13: a real client belonging to another tenant is rejected without a case or state change.
+    const crossTenantEntry = await submit(solicitud("RECLAMO"));
+    const crossTenantConsecutivo = "cross-tenant-" + suffix;
+    const crossTenantCaseId = createHash("sha256").update(JSON.stringify([empresaId, crossTenantConsecutivo])).digest("hex");
+    await assert.rejects(promote(crossTenantEntry.receipt!.folio, {
+      ...claimData, consecutivo: crossTenantConsecutivo, clienteId: clienteAjenoId,
+    }), /RECLAMO_NO_AUTORIZADO/);
+    assert.equal((await db.collection("privacidad_reclamos").doc(crossTenantCaseId).get()).exists, false);
+    assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", crossTenantEntry.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
 
     // E14: forced error after the shared case writer stages writes rolls back every write.
     now += 16 * 60_000;
@@ -212,15 +256,27 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
         return typeof value === "function" ? value.bind(target) : value;
       },
     });
-    await assert.rejects(tramitarEntradaPublicaPrivacidad(failingDb, actor, {
+    const rollbackInput = {
       accion: "PROMOVER", folio: rollbackEntry.receipt!.folio, commandId: "rollback-" + suffix,
       destino: "RECLAMO", empresaId, consecutivo: rollbackConsecutivo, clienteId, completo: completeToday,
       motivo: "Corrección sintética", identidadRef: "id-ref", instruccionRef: "instr-ref", trasladoRef: "traslado-ref",
       verificacionConfirmada: true,
-    }, hmacSecret), /synthetic commit interruption/);
+    };
+    await assert.rejects(tramitarEntradaPublicaPrivacidad(failingDb, actor, rollbackInput, hmacSecret), /synthetic commit interruption/);
     assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCaseId).get()).exists, false);
+    assert.equal((await ficha.collection("anotaciones_privacidad").doc(rollbackCaseId).get()).exists, false);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", rollbackEntry.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
+    const recovered = await tramitarEntradaPublicaPrivacidad(db, actor, rollbackInput, hmacSecret) as { caseId: string; estado: string; idempotente?: boolean };
+    assert.equal(recovered.estado, "PROMOVIDA");
+    assert.equal(recovered.caseId, rollbackCaseId);
+    assert.equal(recovered.idempotente, false);
+    assert.equal((await db.collection("privacidad_reclamos").where("origenEntradaPublica", "==", rollbackEntry.receipt!.folio).get()).size, 1);
+    assert.equal((await ficha.collection("anotaciones_privacidad").doc(rollbackCaseId).get()).exists, true);
+    assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 2);
+    const recoveredEntry = (await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", rollbackEntry.receipt!.folio).get()).docs[0]!;
+    assert.equal(recoveredEntry.get("estado"), "PROMOVIDA");
+    assert.equal(recoveredEntry.get("caseId"), rollbackCaseId);
 
     // E15: no upload, identity-document, email or Storage fields are persisted.
     const persisted = (await firstDoc.ref.get()).data()!;
