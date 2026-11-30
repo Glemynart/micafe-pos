@@ -17,6 +17,7 @@ export const FACULTADES_PLATAFORMA = [
   "EXPORTACION_CONTACTO_GOBERNAR",
   "PRIVACIDAD_RECLAMOS_TRAMITAR",
   "PRIVACIDAD_CONSULTAS_TRAMITAR",
+  "PRIVACIDAD_ENTRADAS_PUBLICAS_TRAMITAR",
   "DUSEMA_TENANT_CONSULTAR",
 ] as const;
 
@@ -72,6 +73,27 @@ async function invocar<T>(nombre: string, data: unknown = {}): Promise<T> {
 
 export const consultarContexto = () =>
   invocar<ContextoPlataforma>("consultarContextoPlataforma");
+
+export type EntradaColaPrivacidad = {
+  folio: string;
+  tipo: "CONSULTA" | "RECLAMO";
+  motivo: string;
+  solicitante: { nombre: string; medioRespuesta: "EMAIL" | "TELEFONO"; contacto: string };
+  titularNombre: string | null;
+  negocioRelacionado: string | null;
+  descripcion: string;
+  estado: "RECIBIDA_PENDIENTE_VERIFICACION" | "SUBSANACION_SOLICITADA" | "PROMOVIDA";
+  receivedAt: string | null;
+  receivedDate: string;
+  assignedToUid: string | null;
+  caseId: string | null;
+};
+
+export function tramitarEntradaColaPrivacidad(data: Record<string, unknown>) {
+  return invocar<{ items: EntradaColaPrivacidad[]; siguienteCursor: string | null } | EntradaColaPrivacidad | { folio: string; estado: string; caseId?: string | null; idempotente: boolean }>(
+    "tramitarEntradaPublicaPrivacidadSaas", data,
+  );
+}
 
 export interface ReclamoPrivacidad {
   casoId: string;

@@ -270,6 +270,15 @@ service cloud.firestore {
     match /privacidad_consultas/{casoId} {
       allow read, write: if false;
     }
+    match /privacidad_entradas_publicas/{entradaId} {
+      allow read, write: if false;
+      match /actuaciones/{actuacionId} {
+        allow read, write: if false;
+      }
+    }
+    match /privacidad_entrada_cuotas/{cuotaId} {
+      allow read, write: if false;
+    }
     match /cuentas_bancarias/{id} {
       allow read: if puedeLeerTenant() && esOperativo();
       allow create, update, delete: if false;

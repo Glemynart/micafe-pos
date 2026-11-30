@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { FieldValue, Timestamp, type Firestore } from "firebase-admin/firestore";
+import { FieldValue, Timestamp, type Firestore, type Transaction } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { autorizarPlataforma, type TokenPlataforma } from "../platform/authorization";
 import {
@@ -124,34 +124,7 @@ export async function tramitarConsultaPrivacidad(db: Firestore, actor: Actor, in
     });
   }
   if (accion === "REGISTRAR") {
-    if (Object.keys(data).some(key => !["accion", "empresaId", "consecutivo", "recibido", "identidadRef", "instruccionRef", "verificacionConfirmada"].includes(key)) || data.verificacionConfirmada !== true) return fail("invalid-argument");
-    const empresaId = id(data.empresaId), consecutivo = id(data.consecutivo);
-    const identidadRef = id(data.identidadRef), instruccionRef = id(data.instruccionRef);
-    const recibidoEn = date(data.recibido);
-    const casoId = createHash("sha256").update(JSON.stringify([empresaId, consecutivo])).digest("hex");
-    const huella = createHash("sha256").update(JSON.stringify([empresaId, consecutivo, data.recibido, identidadRef, instruccionRef])).digest("hex");
-    return db.runTransaction(async tx => {
-      await autorizarPlataforma(db, actor.uid, actor.token, FACULTAD, tx);
-      const ref = db.collection("privacidad_consultas").doc(casoId);
-      const existing = (await tx.get(ref)).data();
-      if (existing) {
-        if (!casoIntegro(casoId, existing)) return fail("failed-precondition");
-        if (existing.operadorUid !== actor.uid) return fail("permission-denied");
-        if (existing.estado !== "RECIBIDA") {
-          if (existing.huellaRegistro !== huella) return fail("already-exists");
-          return { casoId, estado: existing.estado as string };
-        }
-        if (!(existing.recibidoEn instanceof Timestamp) || !existing.recibidoEn.isEqual(recibidoEn)) return fail("already-exists");
-      }
-      if (!existing && !(await tx.get(db.collection("empresas").doc(empresaId))).exists) return fail("permission-denied");
-      const expediente = { empresaId, consecutivo, operadorUid: actor.uid, identidadRef, instruccionRef,
-        identidadVerificada: true, huellaRegistro: huella, recibidoEn,
-        vencimientoRespuesta: sumarHabiles(fechaBogota(recibidoEn.toMillis()), 10, PRIVACY_CALENDAR_VERSION),
-        calendarioVersion: PRIVACY_CALENDAR_VERSION, estado: "ABIERTA" };
-      if (existing) tx.update(ref, { ...expediente, verificadoEn: FieldValue.serverTimestamp() });
-      else tx.create(ref, { ...expediente, registradoEn: FieldValue.serverTimestamp() });
-      return { casoId, estado: "ABIERTA" };
-    });
+    return db.runTransaction(tx => registrarConsultaPrivacidadEnTransaccion(db, actor, data, tx));
   }
   if (!["CONSULTAR", "PRORROGAR", "RESPONDER"].includes(String(accion))) return fail("invalid-argument");
   if (Object.keys(data).some(key => !["accion", "casoId", "referencia", "resultado"].includes(key))) return fail("invalid-argument");
@@ -195,4 +168,42 @@ export async function tramitarConsultaPrivacidad(db: Firestore, actor: Actor, in
     tx.update(ref, { estado: "RESPONDIDA", respuestaRef: referencia, resultado, respondidaEn: FieldValue.serverTimestamp() });
     return { casoId, estado: "RESPONDIDA" };
   });
+}
+
+/** Shared writer for normal Backoffice registration and atomic public-intake promotion. */
+export async function registrarConsultaPrivacidadEnTransaccion(
+  db: Firestore, actor: Actor, input: unknown, tx: Transaction, sourceFolio?: string,
+) {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return fail("invalid-argument");
+  const data = input as Record<string, unknown>;
+  if (data.accion !== "REGISTRAR"
+    || Object.keys(data).some(key => !["accion", "empresaId", "consecutivo", "recibido", "identidadRef", "instruccionRef", "verificacionConfirmada"].includes(key))
+    || data.verificacionConfirmada !== true) return fail("invalid-argument");
+  const empresaId = id(data.empresaId), consecutivo = id(data.consecutivo);
+  const identidadRef = id(data.identidadRef), instruccionRef = id(data.instruccionRef);
+  const recibidoEn = date(data.recibido);
+  const casoId = createHash("sha256").update(JSON.stringify([empresaId, consecutivo])).digest("hex");
+  const huella = createHash("sha256").update(JSON.stringify([empresaId, consecutivo, data.recibido, identidadRef, instruccionRef])).digest("hex");
+  await autorizarPlataforma(db, actor.uid, actor.token, FACULTAD, tx);
+  const ref = db.collection("privacidad_consultas").doc(casoId);
+  const existing = (await tx.get(ref)).data();
+  if (existing) {
+    if (!casoIntegro(casoId, existing)) return fail("failed-precondition");
+    if (existing.operadorUid !== actor.uid) return fail("permission-denied");
+    if (sourceFolio && existing.origenEntradaPublica !== sourceFolio) return fail("already-exists");
+    if (existing.estado !== "RECIBIDA") {
+      if (existing.huellaRegistro !== huella) return fail("already-exists");
+      return { casoId, estado: existing.estado as string };
+    }
+    if (!(existing.recibidoEn instanceof Timestamp) || !existing.recibidoEn.isEqual(recibidoEn)) return fail("already-exists");
+  }
+  if (!existing && !(await tx.get(db.collection("empresas").doc(empresaId))).exists) return fail("permission-denied");
+  const expediente = { empresaId, consecutivo, operadorUid: actor.uid, identidadRef, instruccionRef,
+    identidadVerificada: true, huellaRegistro: huella, recibidoEn,
+    vencimientoRespuesta: sumarHabiles(fechaBogota(recibidoEn.toMillis()), 10, PRIVACY_CALENDAR_VERSION),
+    calendarioVersion: PRIVACY_CALENDAR_VERSION, estado: "ABIERTA",
+    ...(sourceFolio ? { origenEntradaPublica: sourceFolio } : {}) };
+  if (existing) tx.update(ref, { ...expediente, verificadoEn: FieldValue.serverTimestamp() });
+  else tx.create(ref, { ...expediente, registradoEn: FieldValue.serverTimestamp() });
+  return { casoId, estado: "ABIERTA" };
 }

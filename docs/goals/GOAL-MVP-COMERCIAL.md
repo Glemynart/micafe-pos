@@ -114,6 +114,17 @@
   Emulator y staging. El bundle v0.8 sigue como borrador; su staging no
   constituye validación jurídica profesional ni activa el flujo en producción.
 
+- **Checkpoint post-merge PR #706 — 2026-11-30:** #706 quedó integrado por
+  squash en `main@257d4813f69e4beefb6e52a2c6d3be1179d606d4`; su check requerido y
+  la CI post-merge `46437827198` terminaron `SUCCESS`. ADR-SAAS-114, aceptado
+  para implementación local sintética, ya tiene su corte independiente en
+  `codex/e2-2-public-privacy-intake`, basado exactamente en ese SHA. E1–E16
+  pasan en Emulator/Rules/UI/Playwright local; typecheck, builds y lint también
+  pasan. El PR técnico está en preparación. No hubo despliegues a staging o
+  producción ni uso de datos reales. Antes de staging siguen pendientes la
+  verificación del proxy de origen confiable, el secreto HMAC del entorno y la
+  decisión de retención/supervisión de la nueva cola.
+
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.

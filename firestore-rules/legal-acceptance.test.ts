@@ -93,3 +93,29 @@ test("ADR-SAAS-102: el expediente y el indicador quedan bajo autoridad de servid
     empresaId: "empresa-a", reclamosPrivacidadAbiertos: 1,
   }));
 });
+
+test("ADR-SAAS-114: la recepción pública, sus actuaciones y las cuotas son privadas frente a clientes", async () => {
+  await clearRulesData();
+  const suffix = randomUUID();
+  const entry = `privacidad_entradas_publicas/${suffix}`;
+  const action = `${entry}/actuaciones/${suffix}`;
+  const quota = `privacidad_entrada_cuotas/${suffix}`;
+  await seedDocument(entry, { folio: `DPS-${suffix.replace(/-/g, "").toUpperCase()}`, estado: "RECIBIDA_PENDIENTE_VERIFICACION" });
+  await seedDocument(action, { accion: "ASIGNAR", actorUid: "sintetico" });
+  await seedDocument(quota, { count: 1, expiresAt: new Date(Date.now() + 60_000) });
+  const clients = [
+    (await contextFor(fixtures.tenantA.admin)).firestore(),
+    (await contextFor(fixtures.tenantA.vendedor)).firestore(),
+    (await contextFor(fixtures.tenantB.admin)).firestore(),
+    (await contextFor(fixtures.anonimo)).firestore(),
+  ];
+  for (const db of clients) {
+    for (const path of [entry, action, quota]) {
+      await expectDenied(db.doc(path).get());
+      await expectDenied(db.doc(path).set({ altered: true }));
+      await expectDenied(db.doc(path).delete());
+    }
+    await expectDenied(db.collection("privacidad_entradas_publicas").get());
+    await expectDenied(db.collection("privacidad_entrada_cuotas").get());
+  }
+});
