@@ -146,8 +146,12 @@
   2026-11-09 aunque la suscripción siga marcada `trialing`; no se alteró el
   estado comercial y `readinessComercial` resulta falso después de esa fecha.
   Los cuatro documentos v0.16 siguen `BORRADOR`/`PREPARACION` y no son aptos para
-  publicación o aceptación. ADR-SAAS-115 se propone para exigibilidad por
-  tenant; permanece pendiente de aprobación antes de implementar esa frontera.
+  publicación o aceptación. ADR-SAAS-115 alternativa A fue aceptado el 2026-11-30 para implementar control
+  de exigibilidad y proyección server-only por tenant, inicialmente solo para
+  Diana. No modifica comerciales ni convierte borradores en vigentes; código,
+  Emulator, Rules, Functions, staging, producción y aceptación personal siguen
+  sus gates respectivos. El Trial continúa vencido al 2026-11-09 y no se extiende
+  por este ADR.
   Detalle: [preflight contractual de Diana](../legal/evidence/PREFLIGHT-ACTIVACION-DIANA-2026-11-30.md)
   y [ADR-SAAS-115](../../ADR-SAAS-115-activacion-legal-por-tenant.md).
 - Provisionamiento reproducible de un tenant de referencia.

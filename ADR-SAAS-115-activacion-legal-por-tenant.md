@@ -2,12 +2,14 @@
 
 ## Estado
 
-**Propuesto; pendiente de aprobación.**
+**Aceptado — 2026-11-30, por aprobación expresa del responsable en este hilo.**
 
-Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-099 y ADR-SAAS-113;
-no los reemplaza. La recomendación es A. Esta propuesta no publica documentos,
-no registra aceptación de Diana, no modifica el Trial ni la oferta y no autoriza
-escrituras o despliegues productivos.
+Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-099 y precisa, para la
+activación limitada a Diana, el enforcement por tenant relacionado en ADR-SAAS-113.
+La aprobación autoriza la implementación, pruebas locales/Emulator y el preflight
+correspondiente de staging. No publica documentos por sí sola, no registra la
+aceptación de Diana, no modifica el Trial ni la oferta y no permite saltar los
+gates de seguridad y release de las fases 8–9 de la misión vigente.
 
 ## Contexto
 
@@ -98,10 +100,12 @@ el servicio opere bajo las condiciones aceptadas ni evita rutas alternas.
 - El inventario de Functions, API, Rules y consumidores debe ser completo para
   las operaciones que se declaren protegidas. Conteos estáticos o un E2E visual
   por sí solos no acreditan enforcement.
-- La aprobación de este ADR habilita implementación y pruebas locales/Emulator y
-  un preflight de staging. No autoriza publicar documentos definitivos, escribir
-  controles reales, cambiar IAM privilegiado, desplegar en producción ni aceptar
-  por Diana.
+- La aprobación de este ADR habilita implementación y pruebas locales/Emulator,
+  además del preflight de staging definido en la misión vigente. El despliegue
+  productivo queda condicionado a que documentos aptos, condiciones comerciales
+  reconciliadas, identidad runtime, Rules, SHA y smoke satisfagan los gates de
+  release; la aprobación no sustituye esas evidencias. Nunca permite aceptar en
+  nombre de Diana ni cambiar precio, plan o Trial.
 
 ## Validación requerida
 
@@ -131,5 +135,6 @@ soporte sigan accesibles.
 
 ## Aprobación
 
-Pendiente. Recomiendo aprobar **A**, con el alcance de activación limitado a
-Distribuidora Las Jiménez y todas las condiciones de este ADR.
+Aceptado el 2026-11-30: alternativa **A**, control de exigibilidad por tenant,
+limitado inicialmente a Distribuidora Las Jiménez y sujeto a todos los criterios
+de este ADR.

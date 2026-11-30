@@ -3,6 +3,11 @@
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
 Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.16`.
 
+ADR-SAAS-115 (aceptado el 2026-11-30) habilita implementar enforcement de
+aceptación limitado por tenant para Diana. No cambia el estado de borrador de la
+v0.16 ni autoriza publicarla o aceptarla antes de cerrar los gates documentales,
+comerciales y de seguridad.
+
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
 `0.2` a `0.14` permanecen como versiones inmutables en sus rutas públicas. Las
