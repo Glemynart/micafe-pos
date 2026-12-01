@@ -154,7 +154,14 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
 
     const badInput = { ...declaration(randomUUID()), referenciaDesignacion: "1234567890" };
     await assert.rejects(declararAnexoTenant(tenantRequest(tenantUid, empresaId, badInput), dependencies), /LEGAL_ANNEX_DECLARATION_INVALID/);
-    for (const reference of ["https://example.invalid/rut", "admin@example.invalid", "eyJhbGciOiJIUzI1NiJ9"]) {
+    for (const reference of [
+      "https://example.invalid/rut",
+      "admin@example.invalid",
+      "eyJhbGciOiJIUzI1NiJ9",
+      "REF-RUT-900.123.456-7",
+      "REF-CC-9.876.543.210",
+      "REF-TELEFONO-000-000-0000",
+    ]) {
       await assert.rejects(declararAnexoTenant(tenantRequest(tenantUid, empresaId, {
         ...declaration(randomUUID()), referenciaDesignacion: reference,
       }), dependencies), /LEGAL_ANNEX_DECLARATION_INVALID/);

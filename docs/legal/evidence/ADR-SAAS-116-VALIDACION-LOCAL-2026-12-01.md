@@ -29,11 +29,16 @@ cerrada si existe ese control y todavía no se inyecta su adaptador compartido.
 | `git diff --check` | PASS |
 
 La cobertura Emulator incluye referencias con PII/URL/token rechazadas,
-declaración vinculada al tenant, facultad independiente, rechazo de
-autoverificación, cotejo de identidad y representación, idempotencia,
-versionado, auditoría, revocación, preservación del recibo previo y rechazo de
-snapshot aceptable después de revocar. Rules niega acceso cliente directo a las
-colecciones nuevas.
+incluidos NIT, cédula y teléfono con puntos o guiones; declaración vinculada al
+tenant, facultad independiente, rechazo de autoverificación, cotejo de identidad
+y representación, idempotencia, versionado, auditoría, revocación, preservación
+del recibo previo y rechazo de snapshot aceptable después de revocar. Rules niega
+acceso cliente directo a las colecciones nuevas.
+
+La revisión de código detectó que el filtro anterior solo rechazaba seis dígitos
+contiguos. Se endureció el servidor para rechazar seis o más dígitos aunque se
+separen con puntuación, evitando que un soporte personal se introduzca como
+referencia supuestamente opaca.
 
 ## Dependencia de integración
 

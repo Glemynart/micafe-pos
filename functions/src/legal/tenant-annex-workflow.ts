@@ -92,7 +92,9 @@ function onlyKeys(value: Record<string, unknown>, allowed: string[]): boolean {
 function validOpaqueReference(value: unknown): value is string {
   return typeof value === "string" && OPAQUE_REF.test(value)
     && !/@|:\/\/|www\.|bearer|eyJ[A-Za-z0-9_-]{10}/i.test(value)
-    && !/\d{6,}/.test(value);
+    // Reject document/phone numbers even when users add separators such as
+    // dots, spaces, or hyphens to evade the contiguous-digit check.
+    && (value.match(/\d/g)?.length ?? 0) < 6;
 }
 function validText(value: unknown, max: number): value is string {
   return typeof value === "string" && value.trim().length > 0 && value.length <= max
