@@ -40,6 +40,43 @@ dirección de facturación está en Colombia (ubicación no listada de otro modo
 salvo acuerdo previo distinto. Esto es la regla pública aplicable, no prueba de
 la entidad del contrato concreto de Dusema.
 
+### Revalidación de términos públicos — 2026-11-30
+
+La página oficial de [Términos de Firebase](https://firebase.google.com/terms/)
+(última modificación publicada: 2026-09-24) confirma que Cloud Firestore, Cloud
+Functions for Firebase, Cloud Storage for Firebase, Firebase App Hosting y
+Firebase Authentication se rigen por Google Cloud Platform Terms of Service y
+sus Service Specific Terms. La misma página expresa que el uso de Firebase es
+para fines relacionados con el comercio, negocio, oficio o profesión del usuario;
+ese requisito es compatible con el uso empresarial declarado de Dusema POS y no
+prohíbe por sí solo que el acceso administrativo use una cuenta Gmail personal.
+
+Los [Google Cloud Platform Terms](https://cloud.google.com/terms/), sección 5.2,
+remiten el tratamiento de Customer Data al [Cloud Data Processing
+Addendum](https://cloud.google.com/terms/data-processing-addendum), que forma
+parte del acuerdo aplicable. El Addendum define su fecha efectiva como la fecha
+en que el cliente lo aceptó o las partes lo acordaron. Por tanto, las fuentes
+públicas no establecen que sea imprescindible una firma manuscrita o un contrato
+offline separado para este marco. El titular reportó aceptación online, pero
+esta revisión no pudo identificar independientemente la cuenta, fecha, versión
+ni la entidad de ese acuerdo; no se afirma un evento de aceptación verificado.
+
+La [lista oficial de entidades contractuales de
+Google](https://cloud.google.com/terms/google-entity) asigna Google LLC a GCP
+cuando la dirección de facturación está en Estados Unidos o en una ubicación no
+enumerada por separado. Colombia no aparece como entidad distinta en esa tabla;
+Google LLC es, por ello, la entidad pública esperable si la facturación del
+proyecto corresponde a Colombia. La dirección del RUT no prueba la dirección de
+facturación del proyecto ni descarta un acuerdo previo o una compra mediante
+revendedor. La entidad del acuerdo concreto sigue sin verificarse.
+
+**Conclusión actualizada:** el tipo de cuenta Gmail y la falta de un contrato
+offline separado no son, por sí solos, bloqueos para identificar el marco
+contractual público de Firebase/GCP. Sigue pendiente verificar qué cuenta y qué
+entidad aceptaron el acuerdo aplicable; Gmail personal debe tratarse por separado
+para comunicaciones y no atribuirle un DPA de Google Workspace que no se ha
+acreditado.
+
 Google publica una lista general de terceros subencargados, con actividad,
 servicio y región relevante. La página incluye actividades condicionales como
 soporte iniciado por el cliente; no se atribuye el acceso a cada compañía de la
