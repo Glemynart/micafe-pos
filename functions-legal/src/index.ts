@@ -5,6 +5,7 @@ import { HttpsError, onCall, onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { tramitarReclamoPrivacidad } from "../../functions/src/legal/privacy-claims";
 import { tramitarConsultaPrivacidad } from "../../functions/src/legal/privacy-inquiries";
+import { isPublicPrivacyIntakeEnabled } from "../../lib/legal/public-privacy-intake-feature";
 import { obtenerCuentaRuntimeLegal } from "./runtime-identity";
 import {
   aceptarDocumentosLegalesTenant as ejecutarAceptarDocumentosLegalesTenant,
@@ -128,6 +129,7 @@ export const gestionarEntradaPublicaPrivacidad = onRequest(
   },
   createPublicPrivacyHttpHandler({
     db: () => getFirestore(),
+    enabled: () => isPublicPrivacyIntakeEnabled(),
     security: (request) => resolvePublicPrivacySecurity(request, publicPrivacyHmacSecret.value()),
   }),
 );
