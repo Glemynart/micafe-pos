@@ -22,7 +22,7 @@ cerrada si existe ese control y todavía no se inyecta su adaptador compartido.
 | `npm --prefix functions run build` | PASS |
 | `npm --prefix functions-legal run build` | PASS |
 | `npm --prefix functions-legal test` sin Emulator | 38 PASS, 0 FAIL; 10 pruebas Emulator omitidas por no estar levantado el servicio |
-| `npx firebase --project demo-legal-annex-workflow emulators:exec --only firestore,auth "npm --prefix functions-legal run test:emulator"` | 11 PASS, 0 FAIL, 0 omitidas |
+| `npx firebase --project demo-legal-acceptance emulators:exec --only firestore "npm --prefix functions-legal run test:emulator"` | 11 PASS, 0 FAIL, 0 omitidas; replica el comando de CI |
 | `npm run test:rules` | 54 PASS, 0 FAIL |
 | `npm run test:auth-foundation` | 570 PASS, 0 FAIL; 27 omitidas por sus condiciones locales |
 | `npm run test:backoffice-ui` | 36 PASS, 0 FAIL |

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
 import { getFirestore, type DocumentReference, type DocumentSnapshot, type Transaction } from "firebase-admin/firestore";
 import {
   consultarDeclaracionAnexoTenant,
@@ -17,11 +16,9 @@ import { crearSnapshotAnexoTenant, EXPORT_CONTACT_AUTHORITY_COLLECTION, TENANT_A
 import { EXPORT_CONTACT_DESIGNATION_COLLECTION } from "../../functions/src/legal/contact-designation";
 
 const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
-const authHost = process.env.FIREBASE_AUTH_EMULATOR_HOST;
 const projectId = "demo-legal-annex-workflow";
 const app = getApps().find(candidate => candidate.name === "[DEFAULT]") ?? initializeApp({ projectId });
 const db = getFirestore(app);
-const auth = getAuth(app);
 
 function tenantRequest(uid: string, empresaId: string, data: unknown) {
   return { auth: { uid, token: { auth_time: Math.floor(Date.now() / 1000), empresaId, rol: "admin" } }, data };
@@ -86,7 +83,6 @@ function verification(input: { requestId: string; empresaId: string; expectedRev
 }
 
 async function makeTenant(uid: string, empresaId: string) {
-  await auth.createUser({ uid, email: `${uid}@example.invalid`, password: "Synthetic-only-123!" });
   await db.collection("empresas").doc(empresaId).set({ empresaId, estado: "trial", nombre: "Comercio Sintético QA" });
   await db.collection("membresias").doc(`${empresaId}_${uid}`).set({
     empresaId, uid, rol: "admin", estado: "activa", activo: true, permisos: [],
@@ -122,13 +118,11 @@ async function cleanupTenant(empresaId: string, uids: string[], auditActorUids: 
   batch.delete(db.collection("empresas").doc(empresaId));
   batch.delete(db.collection("membresias").doc(`${empresaId}_${uids[0]}`));
   batch.delete(db.collection("saas_operadores").doc(uids[1]));
-  for (const uid of uids) await auth.deleteUser(uid).catch(() => undefined);
   await batch.commit();
 }
 
 test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, revocación e invalidación del release", { skip: !firestoreHost }, async () => {
   assert.match(firestoreHost ?? "", /^(127\.0\.0\.1|localhost):\d+$/);
-  assert.match(authHost ?? "", /^(127\.0\.0\.1|localhost):\d+$/);
   assert.equal(Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS), false);
   const suffix = randomUUID();
   const tenantUid = `tenant-admin-${suffix}`;
@@ -258,7 +252,6 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
 
 test("Emulator ADR-SAAS-116: la falta del adaptador ADR-SAAS-115 bloquea escrituras si existe control de release", { skip: !firestoreHost }, async () => {
   assert.match(firestoreHost ?? "", /^(127\.0\.0\.1|localhost):\d+$/);
-  assert.match(authHost ?? "", /^(127\.0\.0\.1|localhost):\d+$/);
   const suffix = randomUUID();
   const uid = `tenant-admin-${suffix}`;
   const empresaId = `tenant-${suffix}`;
