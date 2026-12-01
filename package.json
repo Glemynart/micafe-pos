@@ -37,6 +37,7 @@
     "test:backoffice-ui": "tsx --test components/backoffice/*.test.tsx lib/auth/admin-username-storage.test.ts lib/auth/operator-code-storage.test.ts",
     "test:public-privacy-ui": "tsx --test components/legal/public-privacy-intake-page.test.tsx",
     "e2e:privacy:public-local": "playwright test -c playwright.public-privacy-local.config.ts",
+    "e2e:privacy:public-disabled-local": "playwright test -c playwright.public-privacy-disabled-local.config.ts",
     "test:purchase-command": "tsx --test lib/compra-command.test.ts lib/compra-input-validation.test.ts",
     "test:bodega-ui": "tsx --test lib/bodega/*.test.ts",
     "test:firebase-push-service-worker": "tsx --test lib/__tests__/firebase-push-service-worker.test.ts",
