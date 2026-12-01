@@ -12,7 +12,7 @@ import {
   type TenantAnnexSnapshot,
 } from "./tenant-annex";
 import { leerSnapshotAnexoTenantActual } from "./current-annex";
-import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "./enforcement";
+import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "./enforcement-functions";
 import {
   hashCondicionesComerciales,
   proyectarCondiciones,

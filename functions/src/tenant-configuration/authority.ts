@@ -2,7 +2,7 @@ import { getAuth } from "firebase-admin/auth";
 import { getFirestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
 import { esRolTenant, type RolTenant } from "../contracts";
-import { exigirAceptacionLegalVigente } from "../legal/enforcement";
+import { exigirAceptacionLegalVigente } from "../legal/enforcement-functions";
 
 const ERROR_CREDENCIALES = "Credenciales operativas inválidas.";
 

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { HttpsError } from "firebase-functions/v2/https";
 import { esFechaComercial, esSnapshotContratoCompatible } from "../../../lib/suscripciones/contrato";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import { hashCondicionesComerciales, proyectarCondiciones, type ContratoVigente } from "./contract-conditions";
@@ -9,6 +8,15 @@ import { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 
 export { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 export type EstadoExigibilidadLegal = "NO_APLICA" | "PREPARACION" | "PAUSADA" | "EXIGIBLE" | "BLOQUEADA";
+
+export class LegalEnforcementError extends Error {
+  readonly code = "failed-precondition" as const;
+
+  constructor(message: string) {
+    super(message);
+    this.name = "LegalEnforcementError";
+  }
+}
 
 type DocumentoControl = { id: string; version: string; sha256: string };
 type ControlLegal = {
@@ -83,13 +91,13 @@ async function leerContratoActual(db: any, empresaId: string, tx?: any) {
   if (controlSnap.exists) {
     const relationId = controlSnap.data()?.relacionVigenteId;
     if (typeof relationId !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(relationId)) {
-      throw new HttpsError("failed-precondition", "LEGAL_CONTRACT_REFERENCE_INVALID");
+      throw new LegalEnforcementError("LEGAL_CONTRACT_REFERENCE_INVALID");
     }
     const relationSnap = await get(relationsRef.doc(relationId));
     const relation = relationSnap.data();
     if (!relationSnap.exists || relation?.relacionId !== relationId || relation?.empresaId !== empresaId
       || relation?.schemaVersion !== 1 || !esSnapshotContratoCompatible(relation.snapshotContrato)) {
-      throw new HttpsError("failed-precondition", "LEGAL_CONTRACT_REFERENCE_INVALID");
+      throw new LegalEnforcementError("LEGAL_CONTRACT_REFERENCE_INVALID");
     }
     return {
       referencia: currentContractReference(relation.revision, relation.relacionId),
@@ -196,7 +204,7 @@ export async function resolverExigibilidadLegalTenant(
   if (control?.schemaVersion !== 1 || control.empresaId !== empresaId
     || !Number.isSafeInteger(control.revision) || control.revision < 1
     || !["PREPARACION", "PAUSADA", "EXIGIBLE"].includes(control.estado)) {
-    throw new HttpsError("failed-precondition", "LEGAL_RELEASE_CONTROL_INVALID");
+    throw new LegalEnforcementError("LEGAL_RELEASE_CONTROL_INVALID");
   }
   if (control.estado !== "EXIGIBLE") return {
     empresaId, estado: control.estado, revision: control.revision,
@@ -273,6 +281,6 @@ export async function exigirAceptacionLegalVigente(db: any, empresaId: string): 
   const estado = await resolverExigibilidadLegalTenant(db, empresaId);
   if (estado.estado === "NO_APLICA" || estado.estado === "PREPARACION" || estado.estado === "PAUSADA") return;
   if (estado.estado !== "EXIGIBLE" || !estado.aceptacionValida) {
-    throw new HttpsError("failed-precondition", "LEGAL_ACCEPTANCE_REQUIRED");
+    throw new LegalEnforcementError("LEGAL_ACCEPTANCE_REQUIRED");
   }
 }

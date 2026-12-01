@@ -5,7 +5,7 @@ import { esFechaComercial } from "../../../lib/suscripciones/contrato";
 import { autorizarPlataforma, type TokenPlataforma } from "../platform/authorization";
 import { crearObligacionAuditoria, emitirObligacionAuditoria } from "../platform/audit";
 import { validarEnvelope } from "../platform/validation";
-import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant, type EstadoExigibilidadLegal } from "./enforcement";
+import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant, type EstadoExigibilidadLegal } from "./enforcement-functions";
 import { BUNDLE_LEGAL_ACTUAL } from "./catalog";
 import { aceptaBundle, documentosContratados, hashCondicionesComerciales, leerContratoVigenteEnTransaccion, leerSnapshotAnexoTenant, proyectarCondiciones } from "./handler";
 

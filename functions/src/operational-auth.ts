@@ -23,7 +23,7 @@ import {
   validarSnapshotEmpresaEscribible,
 } from "./operational/tenant-context";
 import { exigirTenantActivo, validarMembresiaActiva, type OpcionesAutoridadTenant } from "./tenant-configuration/authority";
-import { exigirAceptacionLegalVigente } from "./legal/enforcement";
+import { exigirAceptacionLegalVigente } from "./legal/enforcement-functions";
 import { PERMISOS_VENDEDOR, permisosPredeterminados } from "./tenant-permissions";
 
 export { PERMISOS_VENDEDOR, permisosPredeterminados } from "./tenant-permissions";
