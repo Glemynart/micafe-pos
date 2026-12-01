@@ -140,16 +140,23 @@
   Emulator y staging. El bundle v0.8 sigue como borrador; su staging no
   constituye validación jurídica profesional ni activa el flujo en producción.
 
-- **Checkpoint post-merge PR #706 — 2026-11-30:** #706 quedó integrado por
-  squash en `main@257d4813f69e4beefb6e52a2c6d3be1179d606d4`; su check requerido y
-  la CI post-merge `46437827198` terminaron `SUCCESS`. ADR-SAAS-114, aceptado
-  para implementación local sintética, ya tiene su corte independiente en
-  `codex/e2-2-public-privacy-intake`, basado exactamente en ese SHA. E1–E16
-  pasan en Emulator/Rules/UI/Playwright local; typecheck, builds y lint también
-  pasan. El PR técnico está en preparación. No hubo despliegues a staging o
-  producción ni uso de datos reales. Antes de staging siguen pendientes la
-  verificación del proxy de origen confiable, el secreto HMAC del entorno y la
-  decisión de retención/supervisión de la nueva cola.
+- **Checkpoint PR #706 y #707 — 2026-12-01:** #706 quedó integrado por squash
+  en `main@257d4813f69e4beefb6e52a2c6d3be1179d606d4`; su CI post-merge
+  `46437827198` terminó `SUCCESS`. ADR-SAAS-114 se implementó en la rama
+  independiente `codex/e2-2-public-privacy-intake`; sus pruebas locales E1–E16,
+  Rules, UI, Playwright y builds pasaron. PR #707 se integró por squash en
+  `main@aa7bedf68ab4512d1cd81e6c6891e3936e1ed23d`; CI del PR `46459513657` y
+  CI post-merge `46505457425` terminaron `SUCCESS`.
+  Una comprobación GET de solo lectura del 2026-12-01 encontró
+  `https://pos.dusema.com/privacidad/solicitudes` con HTTP 200. La página pública
+  está visible en producción; no se confirmó el SHA servido ni se envió un
+  formulario. La descripción de #707 excluía staging y producción, por lo que
+  esta respuesta indica que el rollout automático de App Hosting publicó al
+  menos la interfaz después del merge. No se confirmó que el backend esté
+  operativo ni se crearon casos o trataron datos reales.
+  Antes de admitir solicitudes reales siguen pendientes la verificación del
+  proxy de origen confiable, el secreto HMAC y la decisión de retención y
+  supervisión de la cola.
 
 - **Checkpoint post-merge PR #707 y preflight contractual de Diana —
   2026-11-30:** #707 quedó integrado por squash en
