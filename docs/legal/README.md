@@ -130,17 +130,28 @@ aceptación contractual de autorizaciones personales. No guarda PIN, contraseña
 tokens ni IP/UA. Las pruebas cubren autorización, aislamiento, idempotencia,
 huellas y Rules. No cambia snapshots, precio, Trial, pagos ni plazo.
 
-El flujo técnico de aceptación versionada está implementado en PR #706. El
-2026-11-24 se desplegaron las dos callables del codebase `saas-legal` y las Rules
-en `micafe-pos-staging` y `micafe-pos`. Los Rulesets activos coinciden con el
-candidato desplegado. Ambas callables responden `UNAUTHENTICATED` (HTTP 401) sin
-credenciales. No se ejecutó un smoke autenticado ni se registraron aceptaciones
-durante el corte. El PR sigue abierto en draft; App Hosting no ha recibido este
-candidato. El catálogo legal permanece en `PREPARACION`: los textos siguen siendo
-borradores, no se ofrece su aceptación contractual y no se bloquean clientes
-existentes. No se registran consentimientos personales desde la aceptación del
-contrato empresarial. Las condiciones para tratar clientes existentes y exigir
-una versión siguen pendientes de decisión y release.
+El flujo técnico de aceptación versionada fue implementado en el PR #706 y quedó
+integrado por squash en main mediante el commit
+257d4813f69e4beefb6e52a2c6d3be1179d606d4 (2026-11-30). PR #708 implementa el
+control de exigibilidad limitado por tenant conforme a ADR-SAAS-115; sigue
+abierto y separado del release productivo. Su candidato
+2905a4f259640988f5186f8b55c27695b60e5458 está desplegado en staging: App Hosting
+reporta READY y 100 % de tráfico, cinco Functions legales objetivo están activas
+con identidad runtime dedicada y las Rules de staging corresponden al candidato.
+CI de #708 y rollout están verdes.
+
+El smoke autenticado en staging pasó 4/4 con fixtures sintéticos para reclamos,
+subsanación/plazos, separación de facultades y consultas. La evidencia
+reproducible y las capturas están en [smoke autenticado de staging](evidence/SMOKE-AUTENTICADO-PRIVACIDAD-STAGING-ADR115-2026-11-30.md). Este smoke
+valida privacidad y acceso a los flujos exceptuados; no prueba ni activa la
+aceptación contractual de Diana.
+
+El catálogo legal permanece en PREPARACION: los textos continúan como borradores
+y no se ofrece aceptación contractual. No se registró consentimiento de Diana ni
+se cambiaron su oferta o Trial. Los términos comerciales/Trial deben
+reconciliarse, el anexo y la autoridad de contacto del negocio deben verificarse,
+y el release productivo requiere cerrar los gates jurídicos, comerciales e IAM.
+No se cambió producción durante el corte de #708.
 
 ## Fuentes oficiales consultadas
 

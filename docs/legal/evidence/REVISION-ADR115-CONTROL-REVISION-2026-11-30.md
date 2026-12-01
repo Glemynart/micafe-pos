@@ -1,9 +1,12 @@
 # Evidencia técnica — ADR-SAAS-115
 
-**Fecha:** 2026-11-30, America/Bogota  
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**Rama:** `codex/e2-2-diana-legal-activation`  
-**Entorno:** local y Firebase Emulator, exclusivamente con fixtures sintéticos.
+- **Fecha:** 2026-11-30, America/Bogota
+- **Goal:** G-SAAS-02 → M2 → E2.2
+- **Rama:** codex/e2-2-diana-legal-activation
+- **Entorno inicial:** local y Firebase Emulator, exclusivamente con fixtures sintéticos.
+
+
+**Revalidación posterior — 2026-11-30:** el candidato 2905a4f259640988f5186f8b55c27695b60e5458 quedó desplegado en App Hosting de staging al 100 %; cinco Functions legales objetivo están activas bajo saas-legal-runtime y CI terminó SUCCESS. El smoke autenticado de privacidad en staging pasó 4/4 escenarios sintéticos. Esta evidencia posterior supersede los renglones de límites abajo que indicaban que no se había desplegado ni ejecutado smoke en staging y que CI seguía pendiente. No cambia el dictamen jurídico ni los gates de producción. Véase [evidencia de smoke y rollout](SMOKE-AUTENTICADO-PRIVACIDAD-STAGING-ADR115-2026-11-30.md).
 
 ## Hallazgos cerrados
 
