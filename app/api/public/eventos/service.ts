@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { getAdminDb } from "@/lib/firebase-admin"
+import { exigirAceptacionLegalVigente } from "@/functions/src/legal/enforcement"
 import type { EventoPublico } from "@/lib/eventos-service"
 
 const ESTADOS_PUBLICABLES = new Set(["trial", "activa"])
@@ -37,6 +38,7 @@ function proyectarEventoPublico(id: string, data: FirebaseFirestore.DocumentData
 export async function listarEventosPublicos(
   req: Request,
   db: FirebaseFirestore.Firestore = getAdminDb(),
+  options: { exigirLegal?: typeof exigirAceptacionLegalVigente } = {},
 ) {
   try {
     const slug = new URL(req.url).searchParams.get("slug")?.trim()
@@ -52,6 +54,12 @@ export async function listarEventosPublicos(
     }
 
     const empresaId = empresa.id
+    try {
+      await (options.exigirLegal ?? exigirAceptacionLegalVigente)(db, empresaId)
+    } catch (error) {
+      if (error instanceof Error && "code" in error && error.code === "failed-precondition") return respuestaNoEncontrada()
+      throw error
+    }
     const eventos = await db.collection("eventos")
       .where("empresaId", "==", empresaId)
       .where("activo", "==", true)

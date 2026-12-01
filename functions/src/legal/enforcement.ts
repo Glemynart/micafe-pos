@@ -277,8 +277,12 @@ export async function resolverExigibilidadLegalTenant(
   };
 }
 
-export async function exigirAceptacionLegalVigente(db: any, empresaId: string): Promise<void> {
-  const estado = await resolverExigibilidadLegalTenant(db, empresaId);
+export async function exigirAceptacionLegalVigente(
+  db: any,
+  empresaId: string,
+  options: { tx?: any } = {},
+): Promise<void> {
+  const estado = await resolverExigibilidadLegalTenant(db, empresaId, options);
   if (estado.estado === "NO_APLICA" || estado.estado === "PREPARACION" || estado.estado === "PAUSADA") return;
   if (estado.estado !== "EXIGIBLE" || !estado.aceptacionValida) {
     throw new LegalEnforcementError("LEGAL_ACCEPTANCE_REQUIRED");

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { getAdminDb } from '@/lib/firebase-admin'
+import { exigirAceptacionLegalVigente } from '@/functions/src/legal/enforcement'
 import { evaluarReadinessConfiguracion, type ConfiguracionEmpresa } from '@/lib/configuracion'
 import { resolverLineaImpuesto, type RegimenTributario } from '@/lib/impuestos-service'
 import {
@@ -13,7 +14,13 @@ import { firmaIntegridadCheckout } from '@/lib/reservas-publicas/crypto-servidor
 
 interface BloqueAgenda { reservaId: string; estado: 'hold' | 'confirmado'; holdExpira: string | null; creadoEn: string }
 interface AgendaDoc { empresaId?: unknown; mesaId?: unknown; espacioId?: unknown; bloques?: Record<string, BloqueAgenda> }
-interface OpcionesHold { habilitada?: boolean; publicKey?: string; integritySecret?: string; ahora?: Date }
+interface OpcionesHold {
+  habilitada?: boolean
+  publicKey?: string
+  integritySecret?: string
+  ahora?: Date
+  exigirLegal?: typeof exigirAceptacionLegalVigente
+}
 const HOLD_TTL_MS = 15 * 60 * 1000
 
 function esBloqueOcupado(bloque: BloqueAgenda, ahora: Date) {
@@ -58,6 +65,7 @@ export async function crearHoldPublico(req: Request, db: FirebaseFirestore.Fires
       const empresa = empresaSnap.data() as { estado?: unknown; slug?: unknown; paisFiscal?: unknown } | undefined
       const config = configSnap.data() as ConfiguracionEmpresa | undefined
       if (!empresaSnap.exists || !configSnap.exists || !empresa || !config || !['trial', 'activa'].includes(String(empresa.estado))) throw new Error('RESERVA_INVALIDA')
+      await (opciones.exigirLegal ?? exigirAceptacionLegalVigente)(db, mesa.empresaId, { tx })
       if (!validarSolicitudHoldPublico(body, config.localizacion?.zonaHoraria ?? '', ahora) || body.mesaId !== mesaId || body.slug !== empresa.slug) throw new Error('RESERVA_INVALIDA')
       if (!validarConfiguracionReservasPublicas(config.reservasPublicas) || !config.reservasPublicas.habilitadas || config.localizacion.moneda !== 'COP') throw new Error('CAPACIDAD_NO_DISPONIBLE')
       if (!evaluarReadinessConfiguracion(config, { empresaId: mesa.empresaId, paisFiscalEmpresa: String(empresa.paisFiscal ?? config.localizacion.paisFiscal) }).fiscal.lista) throw new Error('READINESS_FISCAL_INCOMPLETA')
@@ -110,7 +118,7 @@ export async function crearHoldPublico(req: Request, db: FirebaseFirestore.Fires
     if (code === 'BODY_TOO_LARGE') return NextResponse.json({ error: 'Solicitud demasiado grande' }, { status: 413 })
     if (code === 'BODY_INVALID' || code === 'RESERVA_INVALIDA' || code === 'DURACION_NO_PERMITIDA') return NextResponse.json({ error: 'Datos de reserva inválidos' }, { status: 400 })
     if (code === 'BLOQUE_OCUPADO') return NextResponse.json({ error: 'BLOQUE_OCUPADO' }, { status: 409 })
-    if (['CAPACIDAD_NO_DISPONIBLE', 'READINESS_FISCAL_INCOMPLETA', 'PRODUCTO_TARIFA_INVALIDO', 'AGENDA_INCONSISTENTE'].includes(code)) return NextResponse.json({ error: 'Reservas públicas no disponibles' }, { status: 503 })
+    if (code === 'LEGAL_ACCEPTANCE_REQUIRED' || ['CAPACIDAD_NO_DISPONIBLE', 'READINESS_FISCAL_INCOMPLETA', 'PRODUCTO_TARIFA_INVALIDO', 'AGENDA_INCONSISTENTE'].includes(code)) return NextResponse.json({ error: 'Reservas públicas no disponibles' }, { status: 503 })
     console.error('Error en /api/reservas/hold:', error)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }

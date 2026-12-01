@@ -1,8 +1,13 @@
 import { NextResponse } from 'next/server'
 import { getAdminDb } from '@/lib/firebase-admin'
+import { exigirAceptacionLegalVigente } from '@/functions/src/legal/enforcement'
 
 /** Catálogo público de salas, acotado por el slug público del tenant. */
-export async function listarSalasPublicas(req: Request, db: FirebaseFirestore.Firestore = getAdminDb()) {
+export async function listarSalasPublicas(
+  req: Request,
+  db: FirebaseFirestore.Firestore = getAdminDb(),
+  options: { exigirLegal?: typeof exigirAceptacionLegalVigente } = {},
+) {
   try {
     const slug = new URL(req.url).searchParams.get('slug')?.trim()
     if (!slug) return NextResponse.json({ error: 'slug es obligatorio' }, { status: 400 })
@@ -16,6 +21,12 @@ export async function listarSalasPublicas(req: Request, db: FirebaseFirestore.Fi
     }
 
     const empresaId = empresaSnap.docs[0].id
+    try {
+      await (options.exigirLegal ?? exigirAceptacionLegalVigente)(db, empresaId)
+    } catch (error) {
+      if (error instanceof Error && 'code' in error && error.code === 'failed-precondition') return NextResponse.json({ error: 'Empresa no encontrada' }, { status: 404 })
+      throw error
+    }
     const snap = await db.collection('mesas').where('empresaId', '==', empresaId).get()
     const salas = snap.docs
       .map((doc) => ({ id: doc.id, nombre: doc.data().nombre }))

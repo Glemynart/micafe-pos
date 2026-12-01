@@ -5,6 +5,7 @@ import { listarEventosPublicos } from "./service"
 type Datos = Record<string, Record<string, Record<string, unknown>>>
 
 function dbDePrueba(datos: Datos) {
+  const snapshot = (data: Record<string, unknown> | undefined) => ({ exists: !!data, data: () => data })
   function consulta(coleccion: string, filtros: Array<[string, unknown]> = [], limite?: number) {
     const builder = {
       where(campo: string, _operador: string, valor: unknown) {
@@ -15,6 +16,9 @@ function dbDePrueba(datos: Datos) {
       },
       orderBy() {
         return builder
+      },
+      doc(id: string) {
+        return { get: async () => snapshot(datos[coleccion]?.[id]) }
       },
       async get() {
         const docs = Object.entries(datos[coleccion] || {})
@@ -65,6 +69,26 @@ test("eventos públicos: devuelve únicamente eventos activos del tenant resuelt
   assert.deepEqual(body.eventos.map((item: { titulo: string }) => item.titulo), ["Evento A"])
   assert.equal(body.eventos[0].empresaId, undefined)
   assert.equal(body.eventos[0].creadoPor, undefined)
+})
+
+test("eventos públicos: no expone contenido mientras el release legal del tenant está pendiente", async () => {
+  const db = dbDePrueba({
+    empresas: { a: { slug: "tenant-a", estado: "activa" } },
+    eventos: { "a-activo": evento("a", "Evento A") },
+  })
+  let tenantConsultado = ""
+  const denegarLegal = async (_db: unknown, empresaId: string) => {
+    tenantConsultado = empresaId
+    throw Object.assign(new Error("LEGAL_ACCEPTANCE_REQUIRED"), { code: "failed-precondition" })
+  }
+
+  const response = await listarEventosPublicos(
+    new Request("https://app.test/api/public/eventos?slug=tenant-a"),
+    db,
+    { exigirLegal: denegarLegal as never },
+  )
+  assert.equal(response.status, 404)
+  assert.equal(tenantConsultado, "a")
 })
 
 test("eventos públicos: slug inexistente, ambiguo y tenant suspendido no enumeran empresas", async () => {
