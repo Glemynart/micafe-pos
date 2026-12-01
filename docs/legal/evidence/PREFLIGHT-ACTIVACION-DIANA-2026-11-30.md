@@ -197,3 +197,22 @@ Esta revalidación no cambia el dictamen documental o comercial del preflight:
 los cuatro textos v0.16 siguen en borrador, el Trial aprobado terminó el
 2026-11-09, y faltan el anexo/ficha y autoridad de contacto verificados. No se
 activó la exigibilidad ni se registró aceptación de Diana.
+
+
+## Revalidación de despliegues de staging y producción — 2026-12-01 05:04 UTC
+
+Consulta de solo lectura contra Firebase App Hosting, Cloud Functions y Firestore Rules. Esta captura posterior supersede las observaciones de despliegue previas, incluida la verificación de Rules de las 02:12 UTC. No se consultaron documentos de negocio ni se realizaron escrituras.
+
+| Entorno/superficie | Evidencia vigente |
+|---|---|
+| Staging — App Hosting | Rollout build-2026-12-01-002, SUCCEEDED, con 100 % del tráfico en ese build. La fuente es exactamente 2905a4f259640988f5186f8b55c27695b60e5458. |
+| Staging — Functions | Las cinco Functions objetivo (aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant, consultarExigibilidadLegalTenant, consultarExigibilidadLegalTenantSaas, transicionarExigibilidadLegalTenantSaas) están ACTIVE, con hash 40a108a628ecbadf2ceb57eceaa711ba1481e43d y la cuenta runtime dedicada saas-legal-runtime. |
+| Staging — Firestore Rules | Release 7e6494d8-5bda-4336-a22f-19b4b0f1a3eb, actualizado 2026-12-01T02:23:33Z. Se obtuvo el ruleset remoto y se comparó con firestore.rules del PR después de normalizar finales de línea: coincidencia exacta; SHA-256 de ambos textos 755df12505dba0f3a300574d0fde78c5d29d88327686fd54bab9100927562716. |
+| Staging — smoke | El smoke existente pasó 4/4 escenarios sintéticos de consultas/reclamos, subsanación, facultades y aislamiento. No prueba la aceptación contractual, no activa el control de Diana y no crea una aceptación real. |
+| Producción — App Hosting | Rollout actual build-2026-11-30-001, SUCCEEDED, 100 % del tráfico observado en ese build y fuente aa7bedf68ab4512d1cd81e6c6891e3936e1ed23d, que coincide con main. La política tiene codebaseBranch=main; un rollout reciente desde main confirma que el automático está funcionando. |
+| Producción — Functions | De las cinco Functions objetivo, solo aceptarDocumentosLegalesTenant y consultarEstadoLegalTenant están activas. Ambas tienen hash f8fe2c7a72eaf763790eab2d5944f668f04801c7 y usan la cuenta Compute predeterminada; la identidad conserva roles/editor. Las tres Functions nuevas de exigibilidad no están desplegadas. |
+| Producción — Firestore Rules | Release 23b49a84-6282-4df1-9c97-60513697c5d7, actualizado 2026-11-25T23:35:48Z; no corresponde al candidato del PR. |
+
+El preflight no modificó producción. La actualización previa de staging corresponde al corte ya evidenciado, no a esta consulta. Aunque staging tiene App Hosting, Functions y Rules compatibles, falta el smoke específico del flujo de aceptación. En producción el frontend sigue main automáticamente, mientras Functions y Rules todavía no tienen el candidato; no fusionar hasta preparar y ejecutar el corte coordinado.
+
+Los documentos v0.16 continúan en borrador, el bundle está en PREPARACION, el Trial aprobado de Diana venció el 2026-11-09 y no se verificaron la ficha/anexo ni la autoridad de contacto. No se habilitó exigibilidad ni se aceptó en nombre de Diana.
