@@ -150,12 +150,13 @@ continuar luego de la aceptación.
 - [Ley 2573 de 2026 — Función Pública](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=277136) y [Sentencia C-413/25 — Corte Constitucional](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm).
 - [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306), [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116) y [Sentencia C-192/26](https://www.corteconstitucional.gov.co/relatoria/2026/c-192-26.htm).
 - [Circular Externa SIC 001 de 2025](https://sedeelectronica.sic.gov.co/sites/default/files/normativa/Circular%20Externa%20No.%20001.pdf) y [Circular Externa SIC 002 de 2025](https://sedeelectronica.sic.gov.co/transparencia/normativa/circular-externa-no-002-del-07-de-octubre-de-2025). La circular 002 se cita en su alcance propio y no como regla automática para todo SaaS.
-- [Firebase Rules REST API](https://firebase.google.com/docs/reference/rules/rest) para el método de consulta del release remoto; el intento fue denegado por 403 y no produjo lectura.
+- [Firebase Rules REST API](https://firebase.google.com/docs/reference/rules/rest) para la consulta del release remoto. El primer intento recibió 403 por falta de proyecto de cuota; véase la revalidación de solo lectura del 2026-12-01 al final de este expediente.
 
 ## Siguiente camino seguro
 
-1. Resolver explícitamente ADR-SAAS-115 antes de implementar activación solo por
-   tenant.
+1. ADR-SAAS-115, alternativa A, fue aceptado el 2026-11-30. Su implementación
+   tenant-scoped está en el PR #708; la aprobación no activa el control ni hace
+   vigentes los documentos.
 2. Confirmar por vía contractual autorizada qué estado comercial debe seguir al
    Trial expirado, sin reescribir el Trial histórico.
 3. Completar y verificar la ficha de Diana y los hechos del anexo. El dato debe
@@ -173,3 +174,26 @@ continuar luego de la aceptación.
 No se aceptaron documentos; no se crearon fichas ni registros de autorización;
 no se cambió oferta, Trial, suscripción, IAM, Rules, Storage ni Functions; no se
 desplegó ni modificó producción o staging; no se usaron datos de otros tenants.
+
+## Revalidación de Rules remotas — 2026-12-01 02:12 UTC
+
+La consulta anterior a Rules queda superada: se repitió el `GET` del release y
+del ruleset con `X-Goog-User-Project` asignado al proyecto consultado. No se
+habilitó ninguna API ni se hicieron escrituras.
+
+| Proyecto | Release activo | Ruleset | Comparación verificable |
+|---|---|---|---|
+| `micafe-pos` | `cloud.firestore`, actualizado `2026-11-25T23:35:48Z` | `23b49a84-6282-4df1-9c97-60513697c5d7` | No es idéntico a `origin/main`. El diff está limitado a declaraciones adicionales de denegación explícita en `main` para anotaciones/entradas públicas y sus cuotas, autoridades/destinos de exportación y anexos legales. Las Rules activas de producción conservan el `match /{document=**}` con lectura/escritura denegadas; el diff no revela un permiso de acceso que falte en producción. El enforcement de este PR no está desplegado. |
+| `micafe-pos-staging` | `cloud.firestore`, actualizado `2026-11-29T12:46:12Z` | `77f6e653-c59d-4064-9db2-7378ebd9cb13` | El contenido remoto coincide con `bb3b468:firestore.rules` tras normalizar finales de línea; no coincide con el candidato del PR #708 ni con `origin/main`. |
+
+El PR #708 (`codex/e2-2-diana-legal-activation`, HEAD
+`0ca1ac03508f469768b1bf6f4be9f442a8fff5d1`) implementa el control tenant-scoped
+aceptado en ADR-SAAS-115 y mantiene cerrada por defecto la recepción pública.
+Su check requerido terminó `SUCCESS` en la ejecución `46553842263`. El candidato
+no se desplegó a staging ni a producción; los resultados anteriores de staging
+no acreditan su Rules ni su smoke autenticado.
+
+Esta revalidación no cambia el dictamen documental o comercial del preflight:
+los cuatro textos v0.16 siguen en borrador, el Trial aprobado terminó el
+2026-11-09, y faltan el anexo/ficha y autoridad de contacto verificados. No se
+activó la exigibilidad ni se registró aceptación de Diana.
