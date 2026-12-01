@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HttpsError } from "firebase-functions/v2/https";
-import { transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
+import { readinessComercial } from "../../lib/suscripciones/contrato";
+import { fechasComercialesVigentes, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
 
 type RecordData = Record<string, any>;
 
@@ -64,6 +65,18 @@ function command(destino: string, expectedRevision = 0) {
     expectedRevision,
   };
 }
+
+test("el fin comercial es exclusivo y coincide con readinessComercial", () => {
+  const now = new Date("2026-11-30T17:00:00.000Z");
+  const trial = { empresaId: "tenant", planId: "plan", planVersion: 1, estado: "trialing" as const,
+    trialInicio: "2026-11-01", trialFin: "2026-11-30", revision: 1, schemaVersion: 1 as const };
+  assert.equal(fechasComercialesVigentes({ estado: "trialing", trialFin: "2026-11-30", contratoFin: "2026-11-30", now }), false);
+  assert.equal(readinessComercial(trial, "2026-11-30"), false);
+  assert.equal(fechasComercialesVigentes({ estado: "trialing", trialFin: "2026-12-01", contratoFin: "2026-12-01", now }), true);
+  assert.equal(fechasComercialesVigentes({ estado: "active", periodoFin: "2026-11-30", contratoFin: "2026-12-01", now }), false);
+  assert.equal(readinessComercial({ ...trial, estado: "active", periodoInicio: "2026-11-01", periodoFin: "2026-11-30" }, "2026-11-30"), false);
+  assert.equal(fechasComercialesVigentes({ estado: "active", contratoFin: "2026-12-01", now }), true);
+});
 
 function authorizedFixture() {
   return memoryFirestore({

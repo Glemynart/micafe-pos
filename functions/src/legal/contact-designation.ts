@@ -1,3 +1,5 @@
+import { invalidarControlLegalPorCambioFuente, LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
+
 export const EXPORT_CONTACT_DESIGNATION_COLLECTION = "saas_export_contact_designations";
 
 const idPattern = /^[A-Za-z0-9_-]{1,120}$/;
@@ -84,7 +86,8 @@ export function createFirestoreContactDesignationRepository({ db, serverTimestam
           const tenant = await tx.get(tenantRef(input.empresaId));
           if (!tenant.exists) return null;
           const root = rootRef(input.empresaId);
-          const snap = await tx.get(root);
+          const controlRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(input.empresaId);
+          const [snap, controlSnap] = await Promise.all([tx.get(root), tx.get(controlRef)]);
           const current = snap.exists ? snap.data() : null;
           if (current && (current.projectId !== input.projectId || current.empresaId !== input.empresaId
             || !Number.isSafeInteger(current.revision) || current.revision < 0)) return null;
@@ -99,6 +102,10 @@ export function createFirestoreContactDesignationRepository({ db, serverTimestam
               verificadoPorUid: input.operatorUid,
             },
           };
+          invalidarControlLegalPorCambioFuente({
+            tx, controlRef, controlSnap, timestamp, actorUid: input.operatorUid,
+            fuente: "DESIGNACION_CONTACTO", revisionFuente: revision,
+          });
           tx.set(root, { ...record, actualizadoEn: timestamp });
           tx.create(eventRef(input.empresaId, revision), {
             schemaVersion: 1, tipo: "DESIGNACION_PROPUESTA", projectId: input.projectId,

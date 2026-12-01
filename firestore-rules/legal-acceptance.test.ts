@@ -1,5 +1,6 @@
 import { after, before, test } from "node:test";
 import { randomUUID } from "node:crypto";
+import { BUNDLE_LEGAL_ACTUAL } from "../lib/legal/legal-bundle";
 import { fixtures } from "./fixtures";
 import { cleanupRulesTestEnvironment, clearRulesData, contextFor, expectAllowed, expectDenied, rulesTestEnvironment, seedDocument } from "./test-helpers";
 
@@ -29,7 +30,21 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
   const neighbor = (await contextFor(fixtures.tenantB.admin)).firestore();
   const releasePath = "saas_legal_release_controls/empresa-a";
   const receiptId = "a".repeat(64);
-  const docs = [{ id: "terminos", version: "1.0", sha256: "b".repeat(64) }];
+  const docs = BUNDLE_LEGAL_ACTUAL.documentosContractualesRequeridos.map((id) => {
+    const doc = BUNDLE_LEGAL_ACTUAL.documentos.find((item) => item.id === id)!;
+    return { id: doc.id, version: doc.version, sha256: doc.sha256 };
+  });
+  const sourceRevisions = { revisionAnexoTenant: 3, revisionAutoridadContacto: 4, revisionDesignacionContacto: 5 };
+  await seedDocument("configuraciones/empresa-a", { empresaId: "empresa-a", vertical: "GENERAL" });
+  await seedDocument("saas_legal_tenant_annexes/empresa-a", { empresaId: "empresa-a", estado: "VERIFICADO", revision: sourceRevisions.revisionAnexoTenant });
+  await seedDocument("saas_export_contact_authorities/empresa-a", {
+    empresaId: "empresa-a", estado: "ACTIVO", revision: sourceRevisions.revisionAutoridadContacto,
+    contacto: { id: "contact-synthetic", designacionVersion: sourceRevisions.revisionDesignacionContacto, designacionRef: "designation:synthetic" },
+  });
+  await seedDocument("saas_export_contact_designations/empresa-a", {
+    empresaId: "empresa-a", estado: "ACTIVO", revision: sourceRevisions.revisionDesignacionContacto,
+    contacto: { id: "contact-synthetic", referenciaDesignacion: "designation:synthetic" },
+  });
   const receiptPath = `empresas/empresa-a/aceptacionesLegales/${receiptId}`;
   const relationId = "contrato-sintetico";
   const snapshotContrato = {
@@ -49,7 +64,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     empresaId: "empresa-a",
     estado: "EXIGIBLE",
     revision: 4,
-    bundleId: "dps-sintetico-v1",
+    bundleId: BUNDLE_LEGAL_ACTUAL.id,
     referenciaContrato: "relacion:contrato-sintetico",
     revisionContrato: 1,
     relacionVigenteId: relationId,
@@ -58,6 +73,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
     sha256CondicionesComerciales: "c".repeat(64),
     sha256AnexoTenant: "d".repeat(64),
+    ...sourceRevisions,
     documentos: docs,
     aceptacion: null,
   });
@@ -74,7 +90,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     uid: fixtures.tenantA.admin.uid,
     relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO",
     facultadRepresentacionDeclarada: true,
-    bundleId: "dps-sintetico-v1",
+    bundleId: BUNDLE_LEGAL_ACTUAL.id,
     referenciaContrato: "relacion:contrato-sintetico",
     sha256CondicionesComerciales: "c".repeat(64),
     sha256AnexoTenant: "d".repeat(64),
@@ -85,7 +101,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     empresaId: "empresa-a",
     estado: "EXIGIBLE",
     revision: 4,
-    bundleId: "dps-sintetico-v1",
+    bundleId: BUNDLE_LEGAL_ACTUAL.id,
     referenciaContrato: "relacion:contrato-sintetico",
     revisionContrato: 1,
     relacionVigenteId: relationId,
@@ -94,11 +110,12 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
     sha256CondicionesComerciales: "c".repeat(64),
     sha256AnexoTenant: "d".repeat(64),
+    ...sourceRevisions,
     documentos: docs,
     aceptacion: {
       aceptacionId: receiptId,
       uid: fixtures.tenantA.admin.uid,
-      bundleId: "dps-sintetico-v1",
+      bundleId: BUNDLE_LEGAL_ACTUAL.id,
       referenciaContrato: "relacion:contrato-sintetico",
       sha256CondicionesComerciales: "c".repeat(64),
       sha256AnexoTenant: "d".repeat(64),
@@ -112,6 +129,59 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
   await expectAllowed(admin.doc("clientes/legal-release-create").set({ empresaId: "empresa-a", nombre: "Permitido" }));
   await expectDenied(admin.doc(releasePath).get());
   await expectDenied(admin.doc(releasePath).set({ estado: "PAUSADA" }));
+
+  const staleBundleId = `${BUNDLE_LEGAL_ACTUAL.id}-stale`;
+  const staleDocs = docs.map((doc) => ({ ...doc, sha256: "e".repeat(64) }));
+  await seedDocument(receiptPath, {
+    schemaVersion: 2, empresaId: "empresa-a", aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
+    relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO", facultadRepresentacionDeclarada: true,
+    bundleId: staleBundleId, referenciaContrato: "relacion:contrato-sintetico",
+    sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64), documentos: staleDocs,
+  });
+  await seedDocument(releasePath, {
+    schemaVersion: 1, empresaId: "empresa-a", estado: "EXIGIBLE", revision: 4,
+    bundleId: staleBundleId, referenciaContrato: "relacion:contrato-sintetico",
+    revisionContrato: 1, relacionVigenteId: relationId, estadoContrato: "trialing", snapshotContrato,
+    vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
+    sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64),
+    ...sourceRevisions, documentos: staleDocs,
+    aceptacion: {
+      aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid, bundleId: staleBundleId,
+      referenciaContrato: "relacion:contrato-sintetico", sha256CondicionesComerciales: "c".repeat(64),
+      sha256AnexoTenant: "d".repeat(64), documentos: staleDocs, revisionExigibilidad: 4,
+    },
+  });
+  await expectDenied(admin.doc("clientes/legal-release-fixture").get());
+
+  const validReceipt = {
+    schemaVersion: 2, empresaId: "empresa-a", aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
+    relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO", facultadRepresentacionDeclarada: true,
+    bundleId: BUNDLE_LEGAL_ACTUAL.id, referenciaContrato: "relacion:contrato-sintetico",
+    sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64), documentos: docs,
+  };
+  const validAcceptance = {
+    aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid, bundleId: BUNDLE_LEGAL_ACTUAL.id,
+    referenciaContrato: "relacion:contrato-sintetico", sha256CondicionesComerciales: "c".repeat(64),
+    sha256AnexoTenant: "d".repeat(64), documentos: docs, revisionExigibilidad: 4,
+  };
+  const validControl = {
+    schemaVersion: 1, empresaId: "empresa-a", estado: "EXIGIBLE", revision: 4,
+    bundleId: BUNDLE_LEGAL_ACTUAL.id, referenciaContrato: "relacion:contrato-sintetico",
+    revisionContrato: 1, relacionVigenteId: relationId, estadoContrato: "trialing", snapshotContrato,
+    vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
+    sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64),
+    ...sourceRevisions, documentos: docs, aceptacion: validAcceptance,
+  };
+  await seedDocument(receiptPath, validReceipt);
+  await seedDocument(releasePath, validControl);
+
+  // Los escritores Admin SDK invalidan control y proyección en la misma
+  // transacción que cambia una fuente. Rules rechaza la revisión antigua sin
+  // gastar tres accesos de documento adicionales por operación cliente.
+  await seedDocument(releasePath, { ...validControl, revision: 5, aceptacion: null });
+  await expectDenied(admin.doc("clientes/legal-release-fixture").get());
+  await seedDocument(releasePath, validControl);
+  await expectAllowed(admin.doc("clientes/legal-release-fixture").get());
 
   await seedDocument(`suscripciones/empresa-a/relaciones/${relationId}`, {
     empresaId: "empresa-a", relacionId: relationId, revision: 2, estado: "trialing",

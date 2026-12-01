@@ -107,6 +107,17 @@ service cloud.firestore {
           && legalCurrentRelationMatches(control, get(pointerPath).data.relacionVigenteId)
         : legalRootContractMatches(control);
     }
+    function legalCurrentBundleMatches(control) {
+      return control.bundleId == 'dusema-pos-2026-11-v0.16'
+        && control.documentos is list
+        && control.documentos.size() == 2
+        && control.documentos[0].id == 'terminos'
+        && control.documentos[0].version == '0.16'
+        && control.documentos[0].sha256 == 'da346b1fe467ea1abda2128c4eaf7ac422cf6f439a1b5e9a4b03d17288cf77d8'
+        && control.documentos[1].id == 'anexo-tratamiento'
+        && control.documentos[1].version == '0.16'
+        && control.documentos[1].sha256 == 'f73fa5d84d86f624658763bfb52f298dfb58e60e2c696beee96d7d35eab8c146';
+    }
     function legalReleaseControlAllowsTenant(path) {
       let control = get(path).data;
       return control.schemaVersion == 1
@@ -119,8 +130,12 @@ service cloud.firestore {
             && control.revisionContrato is int
             && control.estadoContrato in ['trialing', 'active']
             && control.snapshotContrato is map
+            && control.revisionAnexoTenant is int
+            && control.revisionAutoridadContacto is int
+            && control.revisionDesignacionContacto is int
             && control.vigenciaComercialFin is timestamp
             && request.time < control.vigenciaComercialFin
+            && legalCurrentBundleMatches(control)
             && legalCurrentContractMatches(control)
             && legalReceiptMatches(control)));
     }

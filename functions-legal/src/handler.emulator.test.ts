@@ -90,6 +90,7 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
       referenciaContrato,
       sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
       sha256AnexoTenant: annexResult.sha256,
+      ...annexResult.fuentes,
       documentos,
       revisionContrato: 1,
       relacionVigenteId: relacionId,

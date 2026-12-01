@@ -71,7 +71,7 @@ function parseInput(value: unknown, allowedTenantId: string) {
   };
 }
 
-function fechasComercialesVigentes(input: {
+export function fechasComercialesVigentes(input: {
   estado?: unknown;
   trialFin?: unknown;
   periodoFin?: unknown;
@@ -80,10 +80,10 @@ function fechasComercialesVigentes(input: {
 }): boolean {
   const today = input.now.toISOString().slice(0, 10);
   const estado = input.estado;
-  if (estado === "trialing") return esFechaComercial(input.trialFin) && input.trialFin >= today;
+  if (estado === "trialing") return esFechaComercial(input.trialFin) && input.trialFin > today;
   if (estado === "active") {
     const fin = typeof input.periodoFin === "string" ? input.periodoFin : input.contratoFin;
-    return esFechaComercial(fin) && fin >= today;
+    return esFechaComercial(fin) && fin > today;
   }
   return false;
 }
@@ -189,6 +189,9 @@ export async function transicionarExigibilidadLegal(
         referenciaContrato: contract.referencia,
         sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
         sha256AnexoTenant: annex.sha256,
+        revisionAnexoTenant: annex.fuentes.revisionAnexoTenant,
+        revisionAutoridadContacto: annex.fuentes.revisionAutoridadContacto,
+        revisionDesignacionContacto: annex.fuentes.revisionDesignacionContacto,
         documentos,
         revisionContrato: contract.revision,
         relacionVigenteId: contract.relacionVigenteId,
@@ -205,6 +208,9 @@ export async function transicionarExigibilidadLegal(
       && current?.referenciaContrato === release.referenciaContrato
       && current?.sha256CondicionesComerciales === release.sha256CondicionesComerciales
       && current?.sha256AnexoTenant === release.sha256AnexoTenant
+      && current?.revisionAnexoTenant === release.revisionAnexoTenant
+      && current?.revisionAutoridadContacto === release.revisionAutoridadContacto
+      && current?.revisionDesignacionContacto === release.revisionDesignacionContacto
       && JSON.stringify(current?.documentos) === JSON.stringify(release.documentos);
     const nextControl: Record<string, any> = {
       schemaVersion: 1,
@@ -216,6 +222,9 @@ export async function transicionarExigibilidadLegal(
         referenciaContrato: current.referenciaContrato ?? null,
         sha256CondicionesComerciales: current.sha256CondicionesComerciales ?? null,
         sha256AnexoTenant: current.sha256AnexoTenant ?? null,
+        revisionAnexoTenant: current.revisionAnexoTenant ?? null,
+        revisionAutoridadContacto: current.revisionAutoridadContacto ?? null,
+        revisionDesignacionContacto: current.revisionDesignacionContacto ?? null,
         documentos: current.documentos ?? null,
         revisionContrato: current.revisionContrato ?? null,
         relacionVigenteId: current.relacionVigenteId ?? null,

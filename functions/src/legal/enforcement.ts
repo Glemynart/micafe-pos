@@ -5,8 +5,9 @@ import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import { hashCondicionesComerciales, proyectarCondiciones, type ContratoVigente } from "./contract-conditions";
 import { leerSnapshotAnexoTenantActual } from "./current-annex";
 import type { TenantAnnexResult } from "./tenant-annex";
+import { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 
-export const LEGAL_RELEASE_CONTROL_COLLECTION = "saas_legal_release_controls";
+export { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 export type EstadoExigibilidadLegal = "NO_APLICA" | "PREPARACION" | "PAUSADA" | "EXIGIBLE" | "BLOQUEADA";
 
 type DocumentoControl = { id: string; version: string; sha256: string };
@@ -19,6 +20,9 @@ type ControlLegal = {
   referenciaContrato?: string;
   sha256CondicionesComerciales?: string;
   sha256AnexoTenant?: string;
+  revisionAnexoTenant?: number;
+  revisionAutoridadContacto?: number;
+  revisionDesignacionContacto?: number;
   documentos?: DocumentoControl[];
   revisionContrato?: number;
   relacionVigenteId?: string | null;
@@ -153,6 +157,7 @@ function currentReleaseMatches(
   documents: DocumentoControl[],
   contract: Awaited<ReturnType<typeof leerContratoActual>>,
   annexHash: string,
+  annexSources: Extract<TenantAnnexResult, { disponible: true }>["fuentes"],
 ): boolean {
   if (!contract) return false;
   const commercialEnd = fechaFinComercial(contract);
@@ -160,6 +165,9 @@ function currentReleaseMatches(
     && control.referenciaContrato === contract.referencia
     && control.sha256CondicionesComerciales === contract.hashCondiciones
     && control.sha256AnexoTenant === annexHash
+    && control.revisionAnexoTenant === annexSources.revisionAnexoTenant
+    && control.revisionAutoridadContacto === annexSources.revisionAutoridadContacto
+    && control.revisionDesignacionContacto === annexSources.revisionDesignacionContacto
     && JSON.stringify(control.documentos) === JSON.stringify(documents)
     && control.revisionContrato === contract.revision
     && control.relacionVigenteId === contract.relacionVigenteId
@@ -214,7 +222,7 @@ export async function resolverExigibilidadLegalTenant(
     db, tx: options.tx, empresaId, capacidadesContrato: contract.snapshot.capacidades, projectId: options.projectId,
   });
   if (!annex.disponible || !currentReleaseMatches(
-    control, bundle, publishedDocuments, contract, annex.sha256,
+    control, bundle, publishedDocuments, contract, annex.sha256, annex.fuentes,
   )) {
     return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, aceptacionRequerida: true, aceptacionValida: false };
   }
