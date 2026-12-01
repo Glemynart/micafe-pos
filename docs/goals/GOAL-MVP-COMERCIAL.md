@@ -150,10 +150,12 @@
   Una comprobación GET de solo lectura del 2026-12-01 encontró
   `https://pos.dusema.com/privacidad/solicitudes` con HTTP 200. La página pública
   está visible en producción; no se confirmó el SHA servido ni se envió un
-  formulario. La descripción de #707 excluía staging y producción, por lo que
-  esta respuesta indica que el rollout automático de App Hosting publicó al
-  menos la interfaz después del merge. No se confirmó que el backend esté
-  operativo ni se crearon casos o trataron datos reales.
+  formulario. Un inventario Firebase CLI read-only del proyecto `micafe-pos`
+  devolvió 117 Functions y no incluyó `gestionarEntradaPublicaPrivacidad`;
+  entre las Functions legales listadas aparecen aceptación y consulta de
+  estado, pero no el endpoint público. Por ello, el rollout automático de App
+  Hosting publicó la interfaz sin que el endpoint de recepción pública esté
+  desplegado. No se probaron POST ni se crearon casos o trataron datos reales.
   Antes de admitir solicitudes reales siguen pendientes la verificación del
   proxy de origen confiable, el secreto HMAC y la decisión de retención y
   supervisión de la cola.
