@@ -154,65 +154,39 @@
 - **Checkpoint post-merge PR #707 y preflight contractual de Diana —
   2026-11-30:** #707 quedó integrado por squash en
   `main@aa7bedf68ab4512d1cd81e6c6891e3936e1ed23d`; su check requerido y la CI
-  post-merge `46505457425` terminaron `SUCCESS`. App Hosting de producción sirve
-  ese commit en `micafe-pos-build-2026-11-30-001` al 100 %. No se ejecutó un
-  despliegue manual en esta tarea. Staging sigue en
-  `micafe-pos-build-2026-11-29-003` con v0.14; los cuatro assets v0.16 devuelven
-  404. Las Functions de recepción pública de #707 no están desplegadas en
-  staging ni en producción; las Functions legales productivas observadas
-  mantienen la cuenta Compute predeterminada con `roles/editor`. No se tocó
-  IAM, Functions, Rules ni Storage. La consulta de Firebase Rules devolvió
-  `403 SERVICE_DISABLED` para el proyecto consumidor de las credenciales
-  locales, que no tenían proyecto de cuota asignado; no se verificó si esto
-  corresponde al estado de la API en los proyectos Dusema. No se habilitó API ni
-  se cambió la configuración. La lectura limitada de
+  post-merge `46505457425` terminaron `SUCCESS`. La lectura limitada de
   `distribuidora-las-jimenez` encontró membresía admin activa, cero recibos
-  legales, ficha de anexo y autoridad de contacto ausentes. La oferta v2
-  aprobada conserva `1.600.000 COP` y `trialDias=15`, pero el Trial terminó el
-  2026-11-09 aunque la suscripción siga marcada `trialing`; no se alteró el
-  estado comercial y `readinessComercial` resulta falso después de esa fecha.
-  Los cuatro documentos v0.16 siguen `BORRADOR`/`PREPARACION` y no son aptos para
-  publicación o aceptación. ADR-SAAS-115 alternativa A fue aceptado el 2026-11-30 para implementar control
-  de exigibilidad y proyección server-only por tenant, inicialmente solo para
-  Diana. No modifica comerciales ni convierte borradores en vigentes; código,
-  Emulator, Rules, Functions, staging, producción y aceptación personal siguen
-  sus gates respectivos. En ese checkpoint, el Trial había vencido el 2026-11-09 y no se extendía
-  por este ADR.
+  legales, ficha de anexo y autoridad de contacto ausentes. En ese momento el
+  Trial de 15 días había terminado el 2026-11-09; ADR-SAAS-115 no lo extendió.
   Detalle: [preflight contractual de Diana](../legal/evidence/PREFLIGHT-ACTIVACION-DIANA-2026-11-30.md)
   y [ADR-SAAS-115](../../ADR-SAAS-115-activacion-legal-por-tenant.md).
-- **ADR-SAAS-117 aceptado — 2026-12-02:** el responsable confirmó el pago manual
-  de Distribuidora Las Jiménez con fecha efectiva `2026-11-07`. Se conserva la
-  oferta anual existente de `1.600.000 COP`; la vigencia correspondiente es
-  `[2026-11-07, 2027-11-07)`, dejando aproximadamente 11 meses al 2026-12-02.
-  El ADR autoriza implementación y Emulator con datos sintéticos, no staging,
-  escrituras ni despliegues productivos. La lectura read-only del 2026-12-01
-  observó Empresa `trial`, raíz `trialing` revisión 1, sin relación ni recibo; el
-  scheduler no pudo ejecutar sus consultas de `relaciones` por falta del índice
-  collection-group de `estado`. La corrección debe conciliar primero el pago y
-  luego habilitar/reanudar vencimientos para evitar suspender a Diana. La
-  ejecución real requiere preflight actualizado y autorización operativa aparte.
-  Detalle: [ADR-SAAS-117](../../ADR-SAAS-117-conciliacion-pago-anual-diana.md).
-
-- **Reconciliación operativa posterior — 2026-12-02:** con confirmación expresa
-  del responsable, Backoffice registró el pago reportado de `1.600.000 COP` con
-  fecha efectiva `2026-11-07`, dejó a Distribuidora Las Jiménez activa hasta
-  `2027-11-07` y emitió el recibo interno sin soporte externo adjunto. Esta
-  operación independiente no amplió la autorización de implementación de
-  ADR-SAAS-117 ni cambia el bundle legal.
+- **ADR-SAAS-117 y conciliación anual — 2026-12-02:** el responsable confirmó
+  el pago manual reportado de `1.600.000 COP` con fecha efectiva `2026-11-07`.
+  Backoffice lo reconcilió, dejó a Distribuidora Las Jiménez activa para el
+  período `[2026-11-07, 2027-11-07)` y emitió un recibo interno sin soporte
+  externo adjunto. El plan, precio y bundle legal no cambiaron. La aceptación
+  futura no se retrotrae a la fecha de pago. Detalle:
+  [ADR-SAAS-117](../../ADR-SAAS-117-conciliacion-pago-anual-diana.md).
 - **Checkpoint post-merge PR #713 — 2026-12-02:** #713 quedó fusionado por
   squash en `main@5e8d2db90b5744ecd4724d8be167b4e19c183c3d`; el check requerido
   `Tipos y pruebas` terminó `SUCCESS` en el run `46936441094`. App Hosting de
-  producción completó automáticamente `rollout-2026-12-02-004` /
-  `build-2026-12-02-005` (`SUCCEEDED`, origen exacto `main@5e8d2db...`). La ruta
-  `/terminos` sirve v0.17 con la marca `Borrador · no exigible`. El rollout no
-  publicó ni activó aceptación contractual y no desplegó Rules o Functions.
-- **PR #708 / ADR-SAAS-115:** el candidato `b701ed8` incorpora `main@5e8d2db` y
-  alinea el pin de Firestore Rules con el bundle v0.17. `npm run test:rules`
-  pasó 55/55 en Emulator y `git diff --check` pasó. GitHub no reporta CI para
-  este HEAD; la ejecución exitosa anterior `46929894240` corresponde a
-  `d087b8d` y no lo valida. El smoke de staging disponible corresponde a un
-  candidato previo y no valida estas Rules. El PR permanece abierto y no está
-  aprobado para merge o despliegue.
+  producción completó `rollout-2026-12-02-004` / `build-2026-12-02-005` desde
+  ese SHA. `/terminos` sirve v0.17 como `Borrador · no exigible`.
+- **ADR-SAAS-116 / anexo por tenant — 2026-12-01:** alternativa A aceptada para
+  implementación local y Emulator con datos sintéticos. El admin del tenant
+  declara identidad e instrucciones; un verificador independiente registra
+  referencias opacas y promueve la fuente verificada. No autoriza staging,
+  publicación legal, aceptación real ni producción.
+- **PR #708 / ADR-SAAS-115 — 2026-12-02:** #708 quedó fusionado por squash en
+  `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. El CI del PR `46950055464`
+  terminó `SUCCESS`; la CI post-merge `46986787918` quedó en ejecución al
+  registrar este checkpoint. En staging, App Hosting sirve el SHA exacto del
+  PR en `build-2026-12-02-001`; las Rules y codebases legales fueron desplegados
+  y el smoke autenticado sintético pasó 5/5 con limpieza comprobada. La
+  promoción automática de producción para `18f9888` quedó en cola/building como
+  `rollout-2026-12-02-005` / `build-2026-12-02-006`; no se declarará lista hasta
+  verificar su estado terminal y origen. No se activó exigibilidad ni se
+  registró aceptación.
 - **Estado legal vigente:** los cuatro documentos siguen `BORRADOR`, el bundle
   sigue `PREPARACION` y no hay recibo de aceptación de Diana. La ficha/anexo
   tenant y la autoridad de contacto verificada siguen pendientes; la evidencia
@@ -226,7 +200,6 @@
   Diana, exportación real, publicación/aceptación de documentos ni despliegues.
   El canal real requiere decisión y gates contractuales, de privacidad y
   operativos aparte. Detalle: [ADR-SAAS-118](../../ADR-SAAS-118-canal-real-verificacion-contacto.md).
-
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.

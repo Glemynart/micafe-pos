@@ -247,6 +247,32 @@ test("ADR-SAAS-107/108/112: autoridad, destino de contacto y ficha específica s
   }
 });
 
+test("ADR-SAAS-116: declaración, versiones y comandos del anexo son privados para cualquier cliente", async () => {
+  await clearRulesData();
+  const suffix = randomUUID();
+  const declaration = `saas_legal_tenant_annex_declarations/${suffix}`;
+  const version = `${declaration}/versions/v000001`;
+  const command = `saas_legal_tenant_annex_commands/${suffix}`;
+  await seedDocument(declaration, { empresaId: suffix, revision: 1, estado: "PENDIENTE_VERIFICACION" });
+  await seedDocument(version, { empresaId: suffix, revision: 1, schemaVersion: 1 });
+  await seedDocument(command, { empresaId: suffix, fingerprint: "synthetic" });
+  const clients = [
+    (await contextFor(fixtures.tenantA.admin)).firestore(),
+    (await contextFor(fixtures.tenantA.vendedor)).firestore(),
+    (await contextFor(fixtures.tenantB.admin)).firestore(),
+    (await contextFor(fixtures.anonimo)).firestore(),
+  ];
+  for (const client of clients) {
+    for (const path of [declaration, version, command]) {
+      await expectDenied(client.doc(path).get());
+      await expectDenied(client.doc(path).set({ empresaId: suffix, altered: true }));
+      await expectDenied(client.doc(path).delete());
+    }
+    await expectDenied(client.collection("saas_legal_tenant_annex_declarations").get());
+    await expectDenied(client.collection("saas_legal_tenant_annex_commands").get());
+  }
+});
+
 test("ADR-SAAS-102: el expediente y el indicador quedan bajo autoridad de servidor", async () => {
   await clearRulesData();
   const suffix = randomUUID();

@@ -574,6 +574,16 @@ service cloud.firestore {
     match /saas_legal_tenant_annexes/{empresaId}/{document=**} {
       allow read, write: if false;
     }
+    // Declaraciones del negocio y comandos de captura/verificación: solo Functions.
+    match /saas_legal_tenant_annex_declarations/{empresaId} {
+      allow read, write: if false;
+    }
+    match /saas_legal_tenant_annex_declarations/{empresaId}/{document=**} {
+      allow read, write: if false;
+    }
+    match /saas_legal_tenant_annex_commands/{commandId} {
+      allow read, write: if false;
+    }
     match /saas_comandos/{id} {
       allow read, write: if false;
     }

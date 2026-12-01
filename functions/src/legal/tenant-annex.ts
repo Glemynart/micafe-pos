@@ -1,22 +1,23 @@
 import { createHash } from "node:crypto";
+import {
+  CATEGORIAS_DATOS_ANEXO_TENANT,
+  FINALIDADES_ANEXO_TENANT,
+  INSTRUCCIONES_SALIDA_ANEXO_TENANT,
+  TITULARES_ANEXO_TENANT,
+} from "../../../lib/legal/tenant-annex-options";
 
 export const TENANT_ANNEX_COLLECTION = "saas_legal_tenant_annexes";
 export const EXPORT_CONTACT_AUTHORITY_COLLECTION = "saas_export_contact_authorities";
+export { CATEGORIAS_DATOS_ANEXO_TENANT, FINALIDADES_ANEXO_TENANT, INSTRUCCIONES_SALIDA_ANEXO_TENANT, TITULARES_ANEXO_TENANT };
 
 const idPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const referencePattern = /^[A-Za-z0-9._:-]{1,160}$/;
 const digestPattern = /^[a-f0-9]{64}$/;
 const channels = new Set(["EMAIL_VERIFICADO", "WHATSAPP_VERIFICADO"]);
-const holders = new Set(["CLIENTES", "PROVEEDORES", "ADMINISTRADORES", "VENDEDORES"]);
-const dataCategories = new Set([
-  "IDENTIFICACION_Y_CONTACTO", "TRANSACCIONES_COMERCIALES", "CREDITO_Y_COBROS",
-  "CATALOGO_E_INVENTARIO", "REGISTROS_DE_ACCESO",
-]);
-const purposes = new Set([
-  "OPERAR_EL_POS", "GESTIONAR_CLIENTES_Y_PEDIDOS", "ADMINISTRAR_INVENTARIO_Y_COMPRAS",
-  "GESTIONAR_CUENTAS_POR_COBRAR", "PROTEGER_Y_DAR_SOPORTE_AL_SERVICIO",
-]);
-const exitInstructions = new Set(["DEVOLVER_Y_SUPRIMIR_SEGUN_RETENCIONES", "DEVOLVER_Y_SOLICITAR_SUPRESION"]);
+const holders = new Set<string>(TITULARES_ANEXO_TENANT);
+const dataCategories = new Set<string>(CATEGORIAS_DATOS_ANEXO_TENANT);
+const purposes = new Set<string>(FINALIDADES_ANEXO_TENANT);
+const exitInstructions = new Set<string>(INSTRUCCIONES_SALIDA_ANEXO_TENANT);
 
 export type ContactAuthoritySnapshot = {
   schemaVersion: 1;

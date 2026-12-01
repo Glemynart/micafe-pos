@@ -29,7 +29,24 @@ test("saas-legal descubre únicamente sus endpoints y secreto declarados", async
     await new Promise((done) => setTimeout(done, 100));
   }
   assert.ok(payload);
-  assert.deepEqual(Object.keys(payload.endpoints).sort(), ["aceptarDocumentosLegalesTenant", "administrarContactoExportacionSaas", "consultarEstadoLegalTenant", "consultarExigibilidadLegalTenant", "consultarExigibilidadLegalTenantSaas", "gestionarEntradaPublicaPrivacidad", "tramitarConsultaPrivacidadSaas", "tramitarEntradaPublicaPrivacidadSaas", "tramitarReclamoPrivacidadSaas", "transicionarExigibilidadLegalTenantSaas", "verificarContactoExportacionTenant"]);
+  assert.deepEqual(Object.keys(payload.endpoints).sort(), [
+    "aceptarDocumentosLegalesTenant",
+    "administrarContactoExportacionSaas",
+    "consultarDeclaracionAnexoTenant",
+    "consultarEstadoLegalTenant",
+    "consultarExigibilidadLegalTenant",
+    "consultarExigibilidadLegalTenantSaas",
+    "declararAnexoTenantSaas",
+    "gestionarEntradaPublicaPrivacidad",
+    "listarDeclaracionesAnexoTenantSaas",
+    "revocarVerificacionAnexoTenantSaas",
+    "tramitarConsultaPrivacidadSaas",
+    "tramitarEntradaPublicaPrivacidadSaas",
+    "tramitarReclamoPrivacidadSaas",
+    "transicionarExigibilidadLegalTenantSaas",
+    "verificarAnexoTenantSaas",
+    "verificarContactoExportacionTenant",
+  ]);
   for (const endpoint of Object.values(payload.endpoints) as Array<{ serviceAccountEmail?: string }>) {
     assert.equal(endpoint.serviceAccountEmail, "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com");
   }
@@ -39,5 +56,8 @@ test("saas-legal descubre únicamente sus endpoints y secreto declarados", async
   assert.deepEqual(payload.endpoints.verificarContactoExportacionTenant.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.consultarExigibilidadLegalTenantSaas.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.transicionarExigibilidadLegalTenantSaas.region, ["us-central1"]);
+  for (const endpoint of ["consultarDeclaracionAnexoTenant", "declararAnexoTenantSaas", "listarDeclaracionesAnexoTenantSaas", "verificarAnexoTenantSaas", "revocarVerificacionAnexoTenantSaas"]) {
+    assert.deepEqual(payload.endpoints[endpoint].region, ["us-central1"]);
+  }
   assert.deepEqual(payload.params ?? [], [{ name: "PUBLIC_PRIVACY_INTAKE_HMAC_SECRET", type: "secret" }]);
 });
