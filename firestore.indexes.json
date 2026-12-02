@@ -451,6 +451,14 @@
       ]
     },
     {
+      "collectionGroup": "suscripciones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "empresaId", "order": "ASCENDING" },
+        { "fieldPath": "creadaEn", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "privacidad_entradas_publicas",
       "queryScope": "COLLECTION",
       "fields": [
@@ -465,6 +473,16 @@
       "fieldPath": "expiresAt",
       "ttl": true,
       "indexes": []
+    },
+    {
+      "collectionGroup": "relaciones",
+      "fieldPath": "estado",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION_GROUP"
+        }
+      ]
     }
   ]
 }

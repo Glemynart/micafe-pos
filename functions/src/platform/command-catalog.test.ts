@@ -48,6 +48,10 @@ test("ConfirmarPagoAnualRelacionContractual exige la facultad comercial", () => 
   );
 });
 
+test("ConciliarPagoAnualDiana exige la facultad comercial", () => {
+  assert.equal(obtenerComandoComercial("ConciliarPagoAnualDiana").facultad, "COMERCIAL_GOBERNAR");
+});
+
 test("la concesión y revocación de reportes Diana exigen la facultad comercial", () => {
   assert.equal(obtenerComandoComercial("ConcederCapacidadReportesDiana").facultad, "COMERCIAL_GOBERNAR");
   assert.equal(obtenerComandoComercial("RevocarCapacidadReportesDiana").facultad, "COMERCIAL_GOBERNAR");

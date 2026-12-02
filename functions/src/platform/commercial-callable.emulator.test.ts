@@ -4,7 +4,9 @@ import { after, test } from "node:test";
 import { getApps, initializeApp, deleteApp } from "firebase-admin/app";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
 import { HttpsError, type CallableRequest } from "firebase-functions/v2/https";
-import { consultarOfertaComercialTenantSaas } from "./commercial-callable";
+import { resolverModulosInicialesDelPlan } from "../configuracion/capacidades-plan";
+import { consultarOfertaComercialTenantSaas, ejecutarComandoComercialSaas } from "./commercial-callable";
+import { listarRecursosPlataforma } from "./queries";
 
 const TEST_PROJECT_ID = "demo-e2-2-commercial-callable";
 const APPROVED_TENANT_ID = "distribuidora-las-jimenez";
@@ -47,6 +49,7 @@ type CallableUnderTest = {
 };
 
 const callable = consultarOfertaComercialTenantSaas as unknown as CallableUnderTest;
+const commandCallable = ejecutarComandoComercialSaas as unknown as CallableUnderTest;
 
 function request(data: unknown, auth?: CallableRequest<unknown>["auth"]): CallableRequest<unknown> {
   return { data, auth: auth ?? null } as CallableRequest<unknown>;
@@ -318,4 +321,231 @@ test("consultar oferta callable no revela códigos de aprobación desconocidos",
       && error.code === "failed-precondition"
       && error.message === "OFERTA_COMERCIAL_APROBACION_NOT_FOUND",
   );
+});
+
+test("conciliación anual Diana usa la fecha efectiva aprobada, conserva el Trial y es idempotente", {
+  skip: !hasEmulator,
+}, async () => {
+  requireEmulator(db);
+  const uid = `diana-paid-operator-${randomUUID()}`;
+  const auth = operatorAuth(uid, ["COMERCIAL_GOBERNAR"]);
+  await seedOperator(db, uid, ["COMERCIAL_GOBERNAR"]);
+
+  const companyRef = db.collection("empresas").doc(APPROVED_TENANT_ID);
+  const subscriptionRef = db.collection("suscripciones").doc(APPROVED_TENANT_ID);
+  const offerControlRef = db.collection("ofertas_comerciales_tenant").doc(APPROVED_TENANT_ID);
+  const offerRef = offerControlRef.collection("ofertas").doc(APPROVED_OFFER_ID);
+  const planRef = db.collection("planes").doc("mvp_comercial").collection("versiones").doc("2");
+
+  await Promise.all([
+    db.recursiveDelete(subscriptionRef),
+    db.recursiveDelete(offerControlRef),
+    companyRef.delete(),
+  ]);
+  const oldPayments = await db.collection("pagos_saas").where("empresaId", "==", APPROVED_TENANT_ID).get();
+  await Promise.all(oldPayments.docs.map((doc) => doc.ref.delete()));
+
+  const capacidades = ["sell", "inventory", "purchases", "clientes", "finanzas", "reservas", "waste", "shifts", "cuentas_cobro"];
+  const snapshotContrato = {
+    schemaVersion: 2,
+    planId: "mvp_comercial",
+    planVersion: 2,
+    codigoPlan: "MVP_COMERCIAL",
+    periodicidad: "ANUAL",
+    precio: { importe: 1_600_000, moneda: "COP" },
+    capacidades,
+    limites: {},
+    sedeConceptual: { cantidad: 1 },
+    fiscalidad: null,
+    vigencia: { inicio: "2026-10-25", fin: "2026-11-09" },
+    trialDias: 15,
+    ofertaComercialId: APPROVED_OFFER_ID,
+    referenciaAceptacionCliente: "G-SAAS-02-DIANA-TRIAL-15-DIAS-ACEPTADO-2026-10-23",
+  };
+  const commandId = `cmd_diana_${randomUUID().replaceAll("-", "")}`;
+  const envelope = {
+    commandId,
+    idempotencyKey: `idem_diana_${randomUUID().replaceAll("-", "")}`,
+    correlationId: `corr_diana_${randomUUID().replaceAll("-", "")}`,
+    causationId: `cause_diana_${randomUUID().replaceAll("-", "")}`,
+    expectedRevision: 1,
+    motivoCodigo: "PAGO_ANUAL_DJ_2026_11_07",
+    empresaId: APPROVED_TENANT_ID,
+  };
+  await Promise.all([
+    companyRef.set({ empresaId: APPROVED_TENANT_ID, estado: "trial", revision: 1 }),
+    subscriptionRef.set({
+      empresaId: APPROVED_TENANT_ID,
+      planId: "mvp_comercial",
+      planVersion: 2,
+      estado: "trialing",
+      trialInicio: "2026-10-25",
+      trialFin: "2026-11-09",
+      snapshotContrato,
+      revision: 1,
+      schemaVersion: 1,
+      creadaEn: new Date("2026-10-25T00:00:00.000Z"),
+    }),
+    offerRef.set({
+      schemaVersion: 2,
+      ofertaId: APPROVED_OFFER_ID,
+      empresaIdObjetivo: APPROVED_TENANT_ID,
+      planIdBase: "mvp_comercial",
+      planVersionBase: 2,
+      periodicidad: "ANUAL",
+      precioAcordado: { importe: 1_600_000, moneda: "COP" },
+      estado: "CONSUMIDA",
+      iniciaEn: "2026-10-16",
+      expiraEn: null,
+      motivoCodigo: "PRECIO_ESPECIAL_ANUAL",
+      referenciaAprobacion: APPROVAL_REFERENCE,
+      trialDias: 15,
+      referenciaAceptacionCliente: "G-SAAS-02-DIANA-TRIAL-15-DIAS-ACEPTADO-2026-10-23",
+      trialInicio: "2026-10-25",
+      trialFin: "2026-11-09",
+      consumidaPor: { empresaId: APPROVED_TENANT_ID, provisionamientoId: "synthetic-provisioning" },
+      revision: 3,
+    }),
+    planRef.set({
+      planId: "mvp_comercial",
+      planVersion: 2,
+      codigo: "MVP_COMERCIAL",
+      estado: "PUBLICADA",
+      periodicidad: "ANUAL",
+      precio: { importe: 1_800_000, moneda: "COP" },
+      capacidades,
+      limites: {},
+      grandfathered: false,
+      revision: 2,
+      schemaVersion: 1,
+    }),
+  ]);
+
+  const intento = (overrides: Record<string, unknown> = {}) => ({
+    ...envelope,
+    commandId: `cmd_diana_preflight_${randomUUID().replaceAll("-", "")}`,
+    idempotencyKey: `idem_diana_preflight_${randomUUID().replaceAll("-", "")}`,
+    correlationId: `corr_diana_preflight_${randomUUID().replaceAll("-", "")}`,
+    causationId: `cause_diana_preflight_${randomUUID().replaceAll("-", "")}`,
+    ...overrides,
+  });
+  const conciliar = (entrada: Record<string, unknown>) => commandCallable.run(request({
+    tipo: "ConciliarPagoAnualDiana",
+    entrada,
+  }, auth));
+  const fallaCerrado = async (entrada: Record<string, unknown>, codigo: string) => {
+    await assert.rejects(
+      conciliar(entrada),
+      (error: unknown) => error instanceof HttpsError
+        && error.code === "failed-precondition"
+        && error.message === codigo,
+    );
+  };
+
+  await fallaCerrado(intento({ empresaId: "otro-tenant" }), "CONCILIACION_DIANA_TENANT_INVALIDA");
+  await fallaCerrado(intento({ expectedRevision: 2 }), "SUSCRIPCION_REVISION_CONFLICT");
+  assert.equal((await companyRef.get()).get("estado"), "trial");
+  assert.equal((await db.collection("pagos_saas").where("empresaId", "==", APPROVED_TENANT_ID).get()).size, 0);
+
+  await subscriptionRef.update({ snapshotContrato: { ...snapshotContrato, precio: { importe: 1_800_000, moneda: "COP" } } });
+  await fallaCerrado(intento(), "SNAPSHOT_OFERTA_DIANA_NO_COINCIDE");
+  await subscriptionRef.update({ snapshotContrato });
+
+  await planRef.update({ capacidades: ["sell"] });
+  await fallaCerrado(intento(), "PLAN_SNAPSHOT_DIANA_NO_COINCIDE");
+  await planRef.update({ capacidades });
+
+  const relacionPreviaRef = subscriptionRef.collection("relaciones").doc(`synthetic-existing-${randomUUID()}`);
+  await relacionPreviaRef.set({ empresaId: APPROVED_TENANT_ID, estado: "suspended" });
+  await fallaCerrado(intento(), "RELACION_CONTRACTUAL_EXISTS");
+  assert.equal((await companyRef.get()).get("estado"), "trial");
+  await relacionPreviaRef.delete();
+
+  const pagoPrevioRef = db.collection("pagos_saas").doc(`synthetic-existing-${randomUUID()}`);
+  await pagoPrevioRef.set({ empresaId: APPROVED_TENANT_ID, importe: 1_600_000 });
+  await fallaCerrado(intento(), "PAGO_SAAS_EXISTENTE");
+  assert.equal((await companyRef.get()).get("estado"), "trial");
+  assert.equal((await subscriptionRef.collection("relaciones").get()).size, 0);
+  await pagoPrevioRef.delete();
+
+  const result = await commandCallable.run(request({ tipo: "ConciliarPagoAnualDiana", entrada: envelope }, auth)) as {
+    relacionId: string;
+    reciboId: string;
+    fechaPagoEfectiva: string;
+    periodoInicio: string;
+    periodoFin: string;
+    importe: number;
+    idempotente: boolean;
+  };
+  assert.equal(result.idempotente, false);
+  assert.equal(result.fechaPagoEfectiva, "2026-11-07");
+  assert.equal(result.periodoInicio, "2026-11-07");
+  assert.equal(result.periodoFin, "2027-11-07");
+  assert.equal(result.importe, 1_600_000);
+
+  const [company, rootSubscription, relation, receipt, control] = await Promise.all([
+    companyRef.get(),
+    subscriptionRef.get(),
+    subscriptionRef.collection("relaciones").doc(result.relacionId).get(),
+    db.collection("pagos_saas").doc(result.reciboId).get(),
+    subscriptionRef.collection("relaciones").doc("_vigente").get(),
+  ]);
+  assert.equal(company.get("estado"), "activa");
+  assert.equal(company.get("revision"), 2);
+  assert.equal(rootSubscription.get("estado"), "suspended");
+  assert.equal(rootSubscription.get("revision"), 2);
+  assert.equal(rootSubscription.get("trialInicio"), "2026-10-25");
+  assert.equal(rootSubscription.get("trialFin"), "2026-11-09");
+  assert.deepEqual(rootSubscription.get("snapshotContrato"), snapshotContrato);
+  assert.equal(relation.get("estado"), "active");
+  assert.equal(relation.get("periodoInicio"), "2026-11-07");
+  assert.equal(relation.get("periodoFin"), "2027-11-07");
+  assert.equal(relation.get("snapshotContrato").vigencia.fin, "2026-11-09");
+  assert.equal(receipt.get("fechaPagoEfectiva"), "2026-11-07");
+  assert.equal(receipt.get("confirmadoPor"), uid);
+  assert.equal(receipt.get("importe"), 1_600_000);
+  assert.equal(receipt.get("fuenteFechaPagoEfectiva"), "DECLARACION_DEL_RESPONSABLE_SIN_SOPORTE_ADJUNTO");
+  assert.equal(control.get("relacionVigenteId"), result.relacionId);
+  const proyeccion = await listarRecursosPlataforma(db, "suscripciones", { empresaId: APPROVED_TENANT_ID });
+  assert.equal(proyeccion.items[0]?.estado, "active");
+  assert.equal(proyeccion.items[0]?.periodoInicio, "2026-11-07");
+  assert.equal(proyeccion.items[0]?.periodoFin, "2027-11-07");
+  const modulos = await resolverModulosInicialesDelPlan(db, APPROVED_TENANT_ID);
+  assert.ok(modulos.includes("sell"));
+  assert.ok(modulos.includes("inventory"));
+  assert.ok(modulos.includes("cuentas_cobro"));
+
+  const replay = await commandCallable.run(request({ tipo: "ConciliarPagoAnualDiana", entrada: envelope }, auth)) as { idempotente: boolean };
+  assert.equal(replay.idempotente, true);
+  assert.equal((await db.collection("pagos_saas").where("empresaId", "==", APPROVED_TENANT_ID).get()).size, 1);
+  assert.equal((await db.collection("eventos_dominio").where("commandId", "==", commandId).get()).size, 1);
+});
+
+test("conciliación anual Diana rechaza un operador sin COMERCIAL_GOBERNAR", {
+  skip: !hasEmulator,
+}, async () => {
+  requireEmulator(db);
+  const uid = `diana-paid-reader-${randomUUID()}`;
+  await seedOperator(db, uid, ["PLATAFORMA_CONSULTAR"]);
+  await assert.rejects(
+    commandCallable.run(request({
+      tipo: "ConciliarPagoAnualDiana",
+      entrada: {
+        commandId: `cmd_denied_${randomUUID().replaceAll("-", "")}`,
+        idempotencyKey: `idem_denied_${randomUUID().replaceAll("-", "")}`,
+        correlationId: `corr_denied_${randomUUID().replaceAll("-", "")}`,
+        causationId: `cause_denied_${randomUUID().replaceAll("-", "")}`,
+        expectedRevision: 1,
+        motivoCodigo: "PAGO_ANUAL_DJ_2026_11_07",
+        empresaId: APPROVED_TENANT_ID,
+      },
+    }, operatorAuth(uid, ["PLATAFORMA_CONSULTAR"]))),
+    (error: unknown) => error instanceof HttpsError
+      && error.code === "permission-denied"
+      && error.message === "PLATFORM_ACCESS_DENIED",
+  );
+  const evidence = await db.collection("saas_auditoria").where("actor.uid", "==", uid).get();
+  assert.equal(evidence.size, 1);
+  assert.equal(evidence.docs[0].data().tipo, "FACULTAD_AUSENTE");
+  assert.equal((await db.collection("pagos_saas").where("empresaId", "==", APPROVED_TENANT_ID).get()).size, 1);
 });

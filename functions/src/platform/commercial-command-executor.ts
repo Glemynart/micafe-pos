@@ -24,6 +24,7 @@ import {
 } from "../suscripciones/service";
 import {
   confirmarPagoAnualRelacionContractual,
+  conciliarPagoAnualDiana,
   crearRelacionContractualTrial,
 } from "../suscripciones/relaciones-service";
 import {
@@ -224,6 +225,14 @@ export async function ejecutarComandoComercial(
     agregado = { tipo: "SUSCRIPCION", id: entrada.empresaId };
     plan = planificarConfirmacionAuditoria(db, actorUid, facultad, tipo, entrada, agregado, empresaObjetivoId, evento, (r: any) => ({ esperada: Number.isInteger(entrada.expectedRevision) ? entrada.expectedRevision : null, resultante: Number.isInteger(r.revision) ? r.revision : null }), (r: any) => ({ relacionId: r.relacionId, reciboId: r.reciboId }));
     resultado = await confirmarPagoAnualRelacionContractual(db, dominio as never, { ...ctxBase, obligacionId: plan.obligacionId, registrarResultadoEnTransaccion: plan.registrarEnTransaccion });
+  } else if (tipo === "ConciliarPagoAnualDiana") {
+    facultad = "COMERCIAL_GOBERNAR";
+    evento = "SUSCRIPCION_RELACION_PAGO_ANUAL_CONCILIADO";
+    agregado = { tipo: "SUSCRIPCION", id: entrada.empresaId };
+    plan = planificarConfirmacionAuditoria(db, actorUid, facultad, tipo, entrada, agregado, empresaObjetivoId, evento,
+      (r: any) => ({ esperada: Number.isInteger(entrada.expectedRevision) ? entrada.expectedRevision : null, resultante: Number.isInteger(r.revision) ? r.revision : null }),
+      (r: any) => ({ relacionId: r.relacionId, reciboId: r.reciboId, fechaPagoEfectiva: r.fechaPagoEfectiva, periodoFin: r.periodoFin }));
+    resultado = await conciliarPagoAnualDiana(db, dominio as never, { ...ctxBase, obligacionId: plan.obligacionId, registrarResultadoEnTransaccion: plan.registrarEnTransaccion });
   } else if (tipo === "ConcederCapacidadReportesDiana") {
     facultad = "COMERCIAL_GOBERNAR";
     evento = "SUSCRIPCION_CAPACIDAD_REPORTES_CONCEDIDA";
