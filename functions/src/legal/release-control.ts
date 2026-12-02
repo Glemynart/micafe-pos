@@ -6,7 +6,7 @@ import { autorizarPlataforma, type TokenPlataforma } from "../platform/authoriza
 import { crearObligacionAuditoria, emitirObligacionAuditoria } from "../platform/audit";
 import { validarEnvelope } from "../platform/validation";
 import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant, type EstadoExigibilidadLegal } from "./enforcement-functions";
-import { BUNDLE_LEGAL_ACTUAL } from "./catalog";
+import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import { aceptaBundle, documentosContratados, hashCondicionesComerciales, leerContratoVigenteEnTransaccion, leerSnapshotAnexoTenant, proyectarCondiciones } from "./handler";
 
 const FACULTAD = "LEGAL_RELEASE_GOBERNAR" as const;
@@ -38,6 +38,7 @@ type Dependencies = {
   allowedTenantId?: string;
   projectId?: string;
   now?: () => Date;
+  bundle?: BundleLegal;
 };
 
 export async function consultarExigibilidadLegalTenantSaas(
@@ -143,7 +144,8 @@ export async function transicionarExigibilidadLegal(
     let bundleId: string | null = typeof current?.bundleId === "string" ? current.bundleId : null;
     let release: Record<string, unknown> | null = null;
     if (input.destino === "EXIGIBLE") {
-      if (!aceptaBundle(BUNDLE_LEGAL_ACTUAL)) failed("LEGAL_BUNDLE_NOT_PUBLISHED");
+      const bundle = dependencies.bundle ?? BUNDLE_LEGAL_ACTUAL;
+      if (!aceptaBundle(bundle)) failed("LEGAL_BUNDLE_NOT_PUBLISHED");
       const company = companySnap.data();
       if (company?.estado !== "activa" && company?.estado !== "trial") failed("LEGAL_TENANT_NOT_ACTIVE");
       const contract = await leerContratoVigenteEnTransaccion(db, tx, input.empresaId);
@@ -182,9 +184,9 @@ export async function transicionarExigibilidadLegal(
       });
       if (!annex.disponible) failed("LEGAL_TENANT_ANNEX_NOT_READY");
       const condiciones = proyectarCondiciones(contract);
-      const documentos = documentosContratados(BUNDLE_LEGAL_ACTUAL);
+      const documentos = documentosContratados(bundle);
       if (typeof commercialEnd !== "string") failed("LEGAL_COMMERCIAL_TERM_NOT_CURRENT");
-      bundleId = BUNDLE_LEGAL_ACTUAL.id;
+      bundleId = bundle.id;
       release = {
         bundleId,
         referenciaContrato: contract.referencia,

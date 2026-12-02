@@ -5,7 +5,7 @@ import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../../functions/src/legal/handler";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
-import { hashCondicionesComerciales, proyectarCondiciones } from "../../functions/src/legal/contract-conditions";
+import { transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
 import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "../../functions/src/legal/enforcement";
 import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
@@ -79,32 +79,25 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
       relacionId, empresaId, schemaVersion: 1, revision: 1, estado: "active",
       periodoInicio: periodoAnual.inicio, periodoFin: periodoAnual.fin, snapshotContrato,
     });
-    const condiciones = proyectarCondiciones({
-      referencia: referenciaContrato, snapshot: snapshotContrato, vigenciaComercial: periodoAnual,
+    const operadorUid = `operador-${runId}`;
+    const saas = { operador: true, versionAutorizacion: 1, facultades: ["LEGAL_RELEASE_GOBERNAR"] };
+    await db.collection("saas_operadores").doc(operadorUid).set({
+      schemaVersion: 1, uid: operadorUid, estado: "ACTIVO",
+      facultades: saas.facultades, versionAutorizacion: saas.versionAutorizacion,
     });
-    const documentos = bundle.documentosContractualesRequeridos.map((id) => {
-      const document = bundle.documentos.find((candidate) => candidate.id === id && candidate.estado === "PUBLICADO");
-      if (!document) throw new Error(`Documento contractual sintético no publicado: ${id}`);
-      return { id: document.id, version: document.version, sha256: document.sha256 };
+    const opcionesRelease = { allowedTenantId: empresaId, bundle, projectId: "demo-legal-acceptance" };
+    const comandoRelease = (destino: "PREPARACION" | "EXIGIBLE", expectedRevision: number) => ({
+      empresaId, destino, expectedRevision,
+      commandId: `cmd-${expectedRevision}-${runId}`,
+      idempotencyKey: `idem-${expectedRevision}-${runId}`,
+      correlationId: `corr-${expectedRevision}-${runId}`,
+      causationId: null,
+      motivoCodigo: "PRUEBA_RELEASE_SINTETICO",
     });
-    await releaseRef.set({
-      schemaVersion: 1,
-      empresaId,
-      estado: "EXIGIBLE",
-      revision: 1,
-      bundleId: bundle.id,
-      referenciaContrato,
-      sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
-      sha256AnexoTenant: annexResult.sha256,
-      ...annexResult.fuentes,
-      documentos,
-      revisionContrato: 1,
-      relacionVigenteId: relacionId,
-      estadoContrato: "active",
-      snapshotContrato,
-      vigenciaComercialFin: new Date(`${periodoAnual.fin}T00:00:00.000Z`),
-      aceptacion: null,
-    });
+    const preparada = await transicionarExigibilidadLegal(db, operadorUid, { saas }, comandoRelease("PREPARACION", 0), opcionesRelease);
+    const activada = await transicionarExigibilidadLegal(db, operadorUid, { saas }, comandoRelease("EXIGIBLE", preparada.revision), opcionesRelease);
+    assert.equal(activada.estado, "EXIGIBLE");
+    assert.equal(activada.bundleId, bundle.id);
     const opcionesExigibilidad = { bundle, projectId: "demo-legal-acceptance" };
     const pendiente = await resolverExigibilidadLegalTenant(db, empresaId, opcionesExigibilidad);
     assert.equal(pendiente.estado, "EXIGIBLE");
