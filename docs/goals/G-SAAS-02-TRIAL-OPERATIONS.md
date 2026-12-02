@@ -462,6 +462,24 @@ Acciones permitidas por procedimiento:
 
 El panel y el soporte consultan la relación contractual vigente y su snapshot inmutable. El scheduler canónico suspende la relación al vencer el Trial o el periodo pagado. El pago manual usa `ConfirmarPagoAnualRelacionContractual`, calcula el periodo server-side, crea un recibo ligado a `relacionId` y conserva intacta la suscripción raíz histórica.
 
+La excepción de conciliación histórica de Diana se rige por
+[ADR-SAAS-117](../../ADR-SAAS-117-conciliacion-pago-anual-diana.md). El comando
+`ConciliarPagoAnualDiana` queda acotado a su tenant, valida la oferta v2
+consumida y el Trial original, fija la fecha efectiva reportada
+`2026-11-07` y conserva por separado la hora de conciliación server-side. La
+relación anual termina el `2027-11-07`; la raíz conserva las fechas y el
+snapshot del Trial como historial. El recibo identifica expresamente que la
+fecha se basa en la declaración del responsable sin soporte externo adjunto.
+El comando solo puede ejecutarse cuando el preflight coincide exactamente; una
+divergencia debe bloquear la operación y actualizar el ADR antes de intentarla.
+
+El índice collection-group de `relaciones.estado` es necesario para que el
+scheduler consulte vencimientos. En el caso de Diana, el orden operativo seguro
+es: desplegar el comando, conciliar y verificar la relación anual y el acceso,
+y solo después habilitar el índice/scheduler que procesa los trials vencidos.
+No aplicar una corrección de índice antes de resolver el estado vencido de
+Diana, porque el job podría suspender el tenant antes de registrar su pago.
+
 El operador no edita directamente `empresas`, `suscripciones`, `membresias`, `configuraciones`, cuentas financieras, ledger o auditoría.
 
 ## 4. Clasificación de incidentes

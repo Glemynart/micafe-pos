@@ -125,6 +125,19 @@
   verificación del proxy de origen confiable, el secreto HMAC del entorno y la
   decisión de retención/supervisión de la nueva cola.
 
+- **ADR-SAAS-117 aceptado — 2026-12-02:** el responsable confirmó el pago manual
+  de Distribuidora Las Jiménez con fecha efectiva `2026-11-07`. Se conserva la
+  oferta anual existente de `1.600.000 COP`; la vigencia correspondiente es
+  `[2026-11-07, 2027-11-07)`, dejando aproximadamente 11 meses al 2026-12-02.
+  El ADR autoriza implementación y Emulator con datos sintéticos, no staging,
+  escrituras ni despliegues productivos. La lectura read-only del 2026-12-01
+  observó Empresa `trial`, raíz `trialing` revisión 1, sin relación ni recibo; el
+  scheduler no pudo ejecutar sus consultas de `relaciones` por falta del índice
+  collection-group de `estado`. La corrección debe conciliar primero el pago y
+  luego habilitar/reanudar vencimientos para evitar suspender a Diana. La
+  ejecución real requiere preflight actualizado y autorización operativa aparte.
+  Detalle: [ADR-SAAS-117](../../ADR-SAAS-117-conciliacion-pago-anual-diana.md).
+
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.

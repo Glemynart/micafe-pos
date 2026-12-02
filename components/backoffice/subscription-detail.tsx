@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type TipoModal = "RenovarSuscripcion" | "CambiarPlanSuscripcion" | "ProgramarCancelacionSuscripcion" | "ConfirmarPagoAnualSuscripcion";
+type TipoModal = "RenovarSuscripcion" | "CambiarPlanSuscripcion" | "ProgramarCancelacionSuscripcion" | "ConfirmarPagoAnualSuscripcion" | "ConciliarPagoAnualDiana";
 
 /**
  * Ficha de Suscripción — proyección exclusivamente comercial. Reutiliza
@@ -30,6 +30,17 @@ export function SubscriptionDetail({ empresaId }: { empresaId: string }) {
   const [modal, setModal] = useState<TipoModal | null>(null);
   const { tiene } = usePlatform();
   const suscripcion = query.items[0] ?? null;
+  const puedeConciliarPagoDiana = empresaId === "distribuidora-las-jimenez"
+    && suscripcion?.estado === "trialing"
+    && suscripcion.trialInicio === "2026-10-25"
+    && suscripcion.trialFin === "2026-11-09"
+    && suscripcion.planId === "mvp_comercial"
+    && suscripcion.planVersion === 2
+    && suscripcion.revision === 1
+    && suscripcion.snapshotContrato?.schemaVersion === 2
+    && suscripcion.snapshotContrato.ofertaComercialId === "oferta-distribuidora-jimenez-2026"
+    && suscripcion.snapshotContrato.precio.importe === 1_600_000
+    && suscripcion.snapshotContrato.precio.moneda === "COP";
 
   async function transicionar(destino: "active" | "suspended") {
     if (!suscripcion) return;
@@ -73,9 +84,16 @@ export function SubscriptionDetail({ empresaId }: { empresaId: string }) {
     event.preventDefault();
     if (!modal || !suscripcion) return;
     const form = new FormData(event.currentTarget);
+    if (modal === "ConciliarPagoAnualDiana"
+      && form.get("confirmacion") !== "CONFIRMAR PAGO 2026-11-07") {
+      toast.error("Escribe la confirmación exacta para continuar");
+      return;
+    }
     setAccion(true);
     try {
-      const extra = modal === "RenovarSuscripcion"
+      const extra = modal === "ConciliarPagoAnualDiana"
+        ? {}
+        : modal === "RenovarSuscripcion"
         ? { periodoInicio: String(form.get("periodoInicio")), periodoFin: String(form.get("periodoFin")) }
         : modal === "CambiarPlanSuscripcion"
           ? { planId: String(form.get("planId")), planVersion: Number(form.get("planVersion")) }
@@ -88,7 +106,7 @@ export function SubscriptionDetail({ empresaId }: { empresaId: string }) {
         expectedRevision: suscripcion.revision,
         ...extra,
       });
-      toast.success("Referencia contractual actualizada");
+      toast.success(modal === "ConciliarPagoAnualDiana" ? "Pago anual conciliado y acceso actualizado" : "Referencia contractual actualizada");
       setModal(null);
       await query.reload();
     } catch (cause) { toast.error(mensajeError(cause)); } finally { setAccion(false); }
@@ -126,6 +144,11 @@ export function SubscriptionDetail({ empresaId }: { empresaId: string }) {
             <CardContent className="space-y-3">
               {tiene("COMERCIAL_GOBERNAR") ? (
                 <>
+                  {puedeConciliarPagoDiana && (
+                    <Button className="w-full justify-start" variant="default" disabled={accion} onClick={() => setModal("ConciliarPagoAnualDiana")}>
+                      Conciliar pago anual del 7 nov 2026
+                    </Button>
+                  )}
                   <Button className="w-full justify-start" variant="outline" disabled={accion || !puedeAlternar} onClick={() => void transicionar(destinoAlternador)}>
                     {accion ? <LoaderCircle className="mr-2 size-4 animate-spin" /> : <RefreshCw className="mr-2 size-4" />}
                     {destinoAlternador === "active" ? "Reactivar" : "Suspender"}
@@ -164,10 +187,16 @@ export function SubscriptionDetail({ empresaId }: { empresaId: string }) {
       <Dialog open={modal !== null} onOpenChange={(open) => { if (!open) setModal(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{modal === "RenovarSuscripcion" ? "Renovar período" : modal === "CambiarPlanSuscripcion" ? "Cambiar referencia de plan" : modal === "ProgramarCancelacionSuscripcion" ? "Programar cancelación" : "Confirmar pago anual"}</DialogTitle>
-            <DialogDescription>La operación conserva revisión, idempotencia y la separación entre Suscripción y lifecycle empresarial.</DialogDescription>
+            <DialogTitle>{modal === "ConciliarPagoAnualDiana" ? "Conciliar pago anual de Diana" : modal === "RenovarSuscripcion" ? "Renovar período" : modal === "CambiarPlanSuscripcion" ? "Cambiar referencia de plan" : modal === "ProgramarCancelacionSuscripcion" ? "Programar cancelación" : "Confirmar pago anual"}</DialogTitle>
+            <DialogDescription>{modal === "ConciliarPagoAnualDiana"
+              ? "Se registrará la fecha efectiva confirmada por el responsable: 7 de noviembre de 2026. Período anual hasta el 7 de noviembre de 2027, por $1.600.000 COP. El sistema dejará constancia de que no se adjuntó un soporte externo."
+              : "La operación conserva revisión, idempotencia y la separación entre Suscripción y lifecycle empresarial."}</DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={submitModal}>
+            {modal === "ConciliarPagoAnualDiana" && <>
+              <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">Esta acción activa el tenant y crea un recibo interno de conciliación. No cambia el precio aprobado ni reinicia el Trial.</p>
+              <Field name="confirmacion" label={'Escribe “CONFIRMAR PAGO 2026-11-07”'} placeholder="CONFIRMAR PAGO 2026-11-07" required />
+            </>}
             {modal === "RenovarSuscripcion" && <><Field name="periodoInicio" label="Inicio del período" type="date" required /><Field name="periodoFin" label="Fin del período" type="date" required /></>}
             {modal === "CambiarPlanSuscripcion" && <><Field name="planId" label="Plan publicado" required /><Field name="planVersion" label="Versión" type="number" min="1" required /></>}
             {modal === "ProgramarCancelacionSuscripcion" && <Field name="cancelacionProgramadaPara" label="Fecha de cancelación" type="date" required />}
