@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useAuthContext } from "@/contexts/auth-context";
+import { useSaaS } from "@/contexts/saas-context";
 import {
   CATEGORIAS_DATOS_ANEXO_TENANT,
   FINALIDADES_ANEXO_TENANT,
@@ -41,16 +42,22 @@ function fechaLocal(value?: string | null) {
 
 export function TenantAnnexDeclaration() {
   const { usuario } = useAuthContext();
+  const { empresaId } = useSaaS();
+  if (usuario?.rol !== "admin" || !empresaId) return null;
+  return <FormularioAnexo key={`${empresaId}:${usuario.uid}`} empresaId={empresaId} />;
+}
+
+function FormularioAnexo({ empresaId }: { empresaId: string }) {
   const [estado, setEstado] = useState<EstadoDeclaracionAnexoTenant | null>(null);
   const [nombreComercial, setNombreComercial] = useState("");
-  const [tipoPersona, setTipoPersona] = useState<"NATURAL" | "JURIDICA">("NATURAL");
+  const [tipoPersona, setTipoPersona] = useState<DeclaracionAnexoTenant["perfil"]["tipoPersona"] | "">("");
   const [referenciaDesignacion, setReferenciaDesignacion] = useState("");
   const [designadoEn, setDesignadoEn] = useState("");
   const [referenciaInstrucciones, setReferenciaInstrucciones] = useState("");
   const [titulares, setTitulares] = useState<string[]>([]);
   const [categoriasDatos, setCategoriasDatos] = useState<string[]>([]);
   const [finalidades, setFinalidades] = useState<string[]>([]);
-  const [instruccionSalida, setInstruccionSalida] = useState<string>(INSTRUCCIONES_SALIDA_ANEXO_TENANT[0]);
+  const [instruccionSalida, setInstruccionSalida] = useState("");
   const [confirmoInstrucciones, setConfirmoInstrucciones] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -60,8 +67,10 @@ export function TenantAnnexDeclaration() {
   const cargar = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setConfirmoInstrucciones(false);
     try {
       const current = await consultarDeclaracionAnexoTenant();
+      if (current.empresaId !== empresaId) throw new Error("La sesión cambió.");
       setEstado(current);
       const declaration: DeclaracionAnexoTenant | null | undefined = current.declaracion;
       if (declaration) {
@@ -74,20 +83,20 @@ export function TenantAnnexDeclaration() {
         setCategoriasDatos(declaration.instrucciones.categoriasDatos);
         setFinalidades(declaration.instrucciones.finalidades);
         setInstruccionSalida(declaration.instrucciones.instruccionSalida);
-        setConfirmoInstrucciones(true);
       }
     } catch {
+      setEstado(null);
       setError("No se pudo consultar la ficha. Intenta actualizar la página.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [empresaId]);
 
-  useEffect(() => { if (usuario?.rol === "admin") void cargar(); }, [cargar, usuario?.rol]);
+  useEffect(() => { void cargar(); }, [cargar]);
 
   const guardar = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!estado || !confirmoInstrucciones || !designadoEn) return;
+    if (!estado || !confirmoInstrucciones || !designadoEn || !tipoPersona || !instruccionSalida) return;
     setSaving(true);
     setError(null);
     setNotice(null);
@@ -114,8 +123,6 @@ export function TenantAnnexDeclaration() {
       setSaving(false);
     }
   };
-
-  if (usuario?.rol !== "admin") return null;
 
   const checkedGroup = (title: string, values: readonly string[], current: string[], setValue: (next: string[]) => void) => (
     <fieldset className="space-y-2 rounded-xl border p-4">
@@ -147,7 +154,8 @@ export function TenantAnnexDeclaration() {
             <input required maxLength={160} value={nombreComercial} onChange={e => setNombreComercial(e.target.value)} className="min-h-11 w-full rounded-lg border bg-background px-3 font-normal" />
           </label>
           <label className="space-y-1 text-sm font-medium">Tipo de persona
-            <select value={tipoPersona} onChange={e => setTipoPersona(e.target.value as "NATURAL" | "JURIDICA")} className="min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
+            <select required value={tipoPersona} onChange={e => setTipoPersona(e.target.value as DeclaracionAnexoTenant["perfil"]["tipoPersona"] | "")} className="min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
+              <option value="" disabled>Selecciona el tipo de persona</option>
               <option value="NATURAL">Persona natural</option><option value="JURIDICA">Persona jurídica</option>
             </select>
           </label>
@@ -169,13 +177,14 @@ export function TenantAnnexDeclaration() {
         </div>
         {checkedGroup("Finalidades e instrucciones", FINALIDADES_ANEXO_TENANT, finalidades, setFinalidades)}
         <label className="block space-y-1 text-sm font-medium">Instrucción al terminar el servicio
-          <select value={instruccionSalida} onChange={e => setInstruccionSalida(e.target.value)} className="min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
+          <select required value={instruccionSalida} onChange={e => setInstruccionSalida(e.target.value)} className="min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
+            <option value="" disabled>Selecciona la instrucción del negocio</option>
             {INSTRUCCIONES_SALIDA_ANEXO_TENANT.map(value => <option key={value} value={value}>{LABELS[value]}</option>)}
           </select>
         </label>
         <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={confirmoInstrucciones} onChange={e => setConfirmoInstrucciones(e.target.checked)} className="mt-1 size-4" /><span>Confirmo que estas son las instrucciones del negocio para tratar los datos en Dusema POS.</span></label>
         <div className="flex flex-wrap gap-3">
-          <button type="submit" disabled={saving || !confirmoInstrucciones || loading} className="min-h-11 rounded-lg bg-slate-900 px-5 font-semibold text-white disabled:opacity-50">{saving ? "Guardando…" : "Guardar declaración"}</button>
+          <button type="submit" disabled={!estado || saving || !confirmoInstrucciones || loading} className="min-h-11 rounded-lg bg-slate-900 px-5 font-semibold text-white disabled:opacity-50">{saving ? "Guardando…" : "Guardar declaración"}</button>
           <button type="button" onClick={() => void cargar()} disabled={saving} className="min-h-11 rounded-lg border px-5 font-semibold">Actualizar estado</button>
         </div>
       </form>}
