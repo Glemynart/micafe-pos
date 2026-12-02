@@ -15,6 +15,7 @@ export function TenantLegalAcceptanceGate({ children }: { children: ReactNode })
   const { usuario, logout } = useAuthContext()
   const { empresaId } = useSaaS()
   const pathname = usePathname()
+  const rutaExceptuada = RUTAS_EXCEPTUADAS.some((path) => pathname === path || pathname?.startsWith(`${path}/`))
   const [estado, setEstado] = useState<EstadoExigibilidadLegalTenant | null>(null)
   const [errorConsulta, setErrorConsulta] = useState(false)
   const [intento, setIntento] = useState(0)
@@ -33,17 +34,17 @@ export function TenantLegalAcceptanceGate({ children }: { children: ReactNode })
   }, [empresaId, usuario])
 
   useEffect(() => {
+    if (rutaExceptuada) return
     const signal = { cancelled: false }
     void consultar(signal)
     return () => { signal.cancelled = true }
-  }, [consultar, intento])
+  }, [consultar, intento, rutaExceptuada])
 
-  const rutaExceptuada = RUTAS_EXCEPTUADAS.some((path) => pathname === path || pathname?.startsWith(`${path}/`))
   if (!usuario || !empresaId || rutaExceptuada) return <>{children}</>
 
   // Backend y Rules son la autoridad. Un error al consultar estado no agrega
   // una denegación global: evita una pantalla de bloqueo si la callable aún no existe.
-  if (errorConsulta || !estado || estado.estado === 'NO_APLICA' || estado.estado === 'PREPARACION' || estado.estado === 'PAUSADA') {
+  if (errorConsulta || !estado || estado.empresaId !== empresaId || estado.estado === 'NO_APLICA' || estado.estado === 'PREPARACION' || estado.estado === 'PAUSADA') {
     return <>{children}</>
   }
 
