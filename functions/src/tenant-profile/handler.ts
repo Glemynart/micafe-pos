@@ -98,7 +98,7 @@ export async function ejecutarRegistrarPerfilComercialBodegaV1(request: Request,
   if (!request.auth) fail("unauthenticated", "Autenticación requerida.");
   const perfil = leerPerfil(request.data);
   const db = dependencies.db ?? getFirestore();
-  const tenant = await (dependencies.exigirTenant ?? exigirTenantActivo)(request, db);
+  const tenant = await (dependencies.exigirTenant ?? exigirTenantActivo)(request, db, { excepcionLegal: "PERFIL_COMERCIAL" });
   if (tenant.rol !== "admin") fail("permission-denied", "Acceso denegado.");
 
   const configuracion = await (dependencies.leerConfiguracion ?? leerConfiguracionEmpresa)(db, tenant.id);

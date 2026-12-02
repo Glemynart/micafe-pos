@@ -20,6 +20,7 @@ export type HttpResponse = {
 
 export type PublicPrivacyHttpConfig = {
   db: Firestore | (() => Firestore);
+  enabled: () => boolean;
   security: (request: HttpRequest) => IntakeSecurity;
 };
 
@@ -71,6 +72,10 @@ export function createPublicPrivacyHttpHandler(config: PublicPrivacyHttpConfig) 
     response.setHeader("Pragma", "no-cache");
     response.setHeader("Referrer-Policy", "no-referrer");
     response.setHeader("X-Content-Type-Options", "nosniff");
+    if (!config.enabled()) {
+      response.status(503).json({ error: "PRIVACIDAD_ENTRADA_NO_DISPONIBLE" });
+      return;
+    }
     if (request.method !== "POST") {
       response.setHeader("Allow", "POST, OPTIONS");
       response.status(405).json({ error: "PRIVACIDAD_ENTRADA_NO_DISPONIBLE" });

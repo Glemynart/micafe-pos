@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
 import { httpsCallable } from 'firebase/functions'
 import { Building2, LoaderCircle, ShieldAlert } from 'lucide-react'
 import { useAuthContext } from '@/contexts/auth-context'
@@ -61,6 +62,7 @@ function serializarPerfil(identidad: NonNullable<ReturnType<typeof useConfigurac
 }
 
 export function CommercialProfileGate({ children }: { children: ReactNode }) {
+  const pathname = usePathname()
   const { usuario } = useAuthContext()
   const { empresaId, membresia, loading: saasLoading, errorVerificacionTenant, refresh } = useSaaS()
   const { empresaId: empresaConfigId, vertical, estado, revision, error: errorConfiguracion, proyecciones, refrescar } = useConfiguracionEmpresa()
@@ -117,6 +119,7 @@ export function CommercialProfileGate({ children }: { children: ReactNode }) {
     if (!borradorModificado.current) setForm(formularioPersistido)
   }, [empresaConfigId, empresaId, formTenantId, revision, proyecciones])
 
+  if (pathname === '/admin/documentos-legales' || pathname === '/admin/soporte-saas') return <>{children}</>
   if (usuario?.rol !== 'admin' || !empresaId || vertical !== 'BODEGA_MVP1') return <>{children}</>
 
   if (saasLoading || estado === 'CARGANDO') {

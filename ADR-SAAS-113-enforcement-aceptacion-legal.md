@@ -2,7 +2,8 @@
 
 ## Estado
 
-**Propuesto; pendiente de aprobación.**
+**Propuesto para un rollout general; el corte limitado a Diana queda gobernado
+por ADR-SAAS-115, aceptado el 2026-11-30.**
 
 Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-099; no la reemplaza.
 Este ADR no autoriza activar `EXIGIBLE`, cambiar Rules/IAM remotos ni bloquear

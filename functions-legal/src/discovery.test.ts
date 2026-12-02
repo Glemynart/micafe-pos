@@ -29,12 +29,14 @@ test("saas-legal descubre únicamente sus endpoints y secreto declarados", async
     await new Promise((done) => setTimeout(done, 100));
   }
   assert.ok(payload);
-  assert.deepEqual(Object.keys(payload.endpoints).sort(), ["aceptarDocumentosLegalesTenant", "administrarContactoExportacionSaas", "consultarEstadoLegalTenant", "gestionarEntradaPublicaPrivacidad", "tramitarConsultaPrivacidadSaas", "tramitarEntradaPublicaPrivacidadSaas", "tramitarReclamoPrivacidadSaas"]);
+  assert.deepEqual(Object.keys(payload.endpoints).sort(), ["aceptarDocumentosLegalesTenant", "administrarContactoExportacionSaas", "consultarEstadoLegalTenant", "consultarExigibilidadLegalTenant", "consultarExigibilidadLegalTenantSaas", "gestionarEntradaPublicaPrivacidad", "tramitarConsultaPrivacidadSaas", "tramitarEntradaPublicaPrivacidadSaas", "tramitarReclamoPrivacidadSaas", "transicionarExigibilidadLegalTenantSaas"]);
   for (const endpoint of Object.values(payload.endpoints) as Array<{ serviceAccountEmail?: string }>) {
     assert.equal(endpoint.serviceAccountEmail, "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com");
   }
   assert.deepEqual(payload.endpoints.consultarEstadoLegalTenant.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.aceptarDocumentosLegalesTenant.region, ["us-central1"]);
   assert.deepEqual(payload.endpoints.administrarContactoExportacionSaas.region, ["us-central1"]);
+  assert.deepEqual(payload.endpoints.consultarExigibilidadLegalTenantSaas.region, ["us-central1"]);
+  assert.deepEqual(payload.endpoints.transicionarExigibilidadLegalTenantSaas.region, ["us-central1"]);
   assert.deepEqual(payload.params ?? [], [{ name: "PUBLIC_PRIVACY_INTAKE_HMAC_SECRET", type: "secret" }]);
 });

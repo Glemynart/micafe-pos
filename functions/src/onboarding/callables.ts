@@ -12,13 +12,13 @@ import {
 const REGION = "us-central1";
 
 export const obtenerEstadoOnboarding = onCall({ region: REGION }, async (request) => {
-  const empresa = await exigirTenantActivo(request);
+  const empresa = await exigirTenantActivo(request, undefined, { excepcionLegal: "ONBOARDING" });
   const db = getFirestore();
   return obtenerEstadoOnboardingTenant(db, empresa.id, empresa.paisFiscal ?? "CO");
 });
 
 export const completarPasoFiscalOnboardingCallable = onCall({ region: REGION }, async (request) => {
-  const empresa = await exigirAdminTenant(request);
+  const empresa = await exigirAdminTenant(request, undefined, { excepcionLegal: "ONBOARDING" });
   const data = request.data as EntradaPasoFiscalOnboarding | undefined;
   if (!data) throw new HttpsError("invalid-argument", "Datos de paso fiscal requeridos.");
 
@@ -31,7 +31,7 @@ export const completarPasoFiscalOnboardingCallable = onCall({ region: REGION }, 
 });
 
 export const completarPasoNumeracionOnboardingCallable = onCall({ region: REGION }, async (request) => {
-  const empresa = await exigirAdminTenant(request);
+  const empresa = await exigirAdminTenant(request, undefined, { excepcionLegal: "ONBOARDING" });
   const data = request.data as EntradaPasoNumeracionOnboarding | undefined;
   if (!data) throw new HttpsError("invalid-argument", "Datos de paso numeración requeridos.");
 

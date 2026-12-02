@@ -18,6 +18,7 @@ export const FACULTADES_PLATAFORMA = [
   "PRIVACIDAD_RECLAMOS_TRAMITAR",
   "PRIVACIDAD_CONSULTAS_TRAMITAR",
   "PRIVACIDAD_ENTRADAS_PUBLICAS_TRAMITAR",
+  "LEGAL_RELEASE_GOBERNAR",
   "DUSEMA_TENANT_CONSULTAR",
 ] as const;
 
@@ -163,6 +164,21 @@ export const administrarContactoExportacion = (data: Record<string, string | boo
     verified?: boolean;
     revoked?: boolean;
   }>("administrarContactoExportacionSaas", data);
+
+export type EstadoExigibilidadLegalTenantSaas = {
+  empresaId: string;
+  estado: "NO_APLICA" | "PREPARACION" | "PAUSADA" | "EXIGIBLE" | "BLOQUEADA";
+  revision: number | null;
+  bundleId: string | null;
+  aceptacionRequerida: boolean;
+  aceptacionValida: boolean;
+};
+
+export const consultarExigibilidadLegalTenantSaas = () =>
+  invocar<EstadoExigibilidadLegalTenantSaas>("consultarExigibilidadLegalTenantSaas");
+
+export const transicionarExigibilidadLegalTenantSaas = (data: Record<string, unknown>) =>
+  invocar<Record<string, unknown>>("transicionarExigibilidadLegalTenantSaas", data);
 
 export const listarRecursos = (
   recurso: RecursoPlataforma,

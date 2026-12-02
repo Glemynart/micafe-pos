@@ -5,6 +5,7 @@ import {
   validarDesignacionContactoActiva,
   validarDesignacionContactoPendiente,
 } from "./contact-designation";
+import { invalidarControlLegalPorCambioFuente, LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 
 const idPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const refPattern = /^[A-Za-z0-9._:-]{1,160}$/;
@@ -49,7 +50,7 @@ export type ContactAuthorityRepository = {
   createPending(input: Omit<PendingContactChallenge, "expectedVersion">, authorize?: (tx: any) => Promise<void>): Promise<number | null>;
   markDelivered(projectId: string, empresaId: string, challengeId: string, deliveryRef: string, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
   markFailed(projectId: string, empresaId: string, challengeId: string, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
-  consume(input: { projectId: string; empresaId: string; challengeId: string; tokenSha256: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<ContactAuthoritySnapshot | null>;
+  consume(input: { projectId: string; empresaId: string; operatorUid: string; challengeId: string; tokenSha256: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<ContactAuthoritySnapshot | null>;
   revoke(input: { projectId: string; empresaId: string; actorUid: string; eventId: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
   readActive(projectId: string, empresaId: string, transaction?: any): Promise<ContactAuthoritySnapshot | null>;
 };
@@ -158,6 +159,7 @@ export function createContactAuthorityWorkflow({
     const authority = await repository.consume({
       projectId: input.projectId,
       empresaId: input.empresaId,
+      operatorUid: input.operatorUid,
       challengeId: input.challengeId,
       tokenSha256: hashToken(input.token),
       now: new Date(current).toISOString(),
@@ -193,6 +195,7 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
   const empresaRef = (empresaId: string) => db.collection("empresas").doc(empresaId);
   const tenantRef = (empresaId: string) => db.collection(EXPORT_CONTACT_AUTHORITY_COLLECTION).doc(empresaId);
   const designationRef = (empresaId: string) => db.collection(EXPORT_CONTACT_DESIGNATION_COLLECTION).doc(empresaId);
+  const releaseControlRef = (empresaId: string) => db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
   const eventRef = (empresaId: string, id: string) => tenantRef(empresaId).collection("events").doc(id);
   const challengeRef = (empresaId: string, id: string) => tenantRef(empresaId).collection("challenges").doc(id);
   const versionId = (version: number) => `v${String(version).padStart(6, "0")}`;
@@ -276,8 +279,9 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           const root = tenantRef(input.empresaId);
           const challenge = challengeRef(input.empresaId, input.challengeId);
           const designation = designationRef(input.empresaId);
-          const [empresaSnap, rootSnap, challengeSnap, designationSnap] = await Promise.all([
-            tx.get(empresaRef(input.empresaId)), tx.get(root), tx.get(challenge), tx.get(designation),
+          const controlRef = releaseControlRef(input.empresaId);
+          const [empresaSnap, rootSnap, challengeSnap, designationSnap, controlSnap] = await Promise.all([
+            tx.get(empresaRef(input.empresaId)), tx.get(root), tx.get(challenge), tx.get(designation), tx.get(controlRef),
           ]);
           const current = rootSnap.exists ? rootSnap.data() : null;
           const pending = challengeSnap.exists ? challengeSnap.data() : null;
@@ -318,6 +322,10 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           };
           const versionRef = root.collection("versions").doc(versionId(version));
           const event = eventRef(input.empresaId, `verified-${input.challengeId}`);
+          invalidarControlLegalPorCambioFuente({
+            tx, controlRef, controlSnap, timestamp: activatedAt, actorUid: input.operatorUid,
+            fuente: "AUTORIDAD_CONTACTO", revisionFuente: version,
+          });
           tx.create(versionRef, { ...authority, creadoEn: activatedAt });
           tx.set(root, { ...authority, actualizadoEn: activatedAt, revocadaEn: null, revocadoPorUid: null });
           tx.update(designation, { estado: "ACTIVO", actualizadoEn: activatedAt, canalVerificadoEn: input.now });
@@ -336,8 +344,10 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           await authorize?.(tx);
           const root = tenantRef(input.empresaId);
           const designation = designationRef(input.empresaId);
-          const snap = await tx.get(root);
-          const designationSnap = await tx.get(designation);
+          const controlRef = releaseControlRef(input.empresaId);
+          const [snap, designationSnap, controlSnap] = await Promise.all([
+            tx.get(root), tx.get(designation), tx.get(controlRef),
+          ]);
           const current = snap.data();
           const currentDesignation = designationSnap.data();
           if (!designationSnap.exists || currentDesignation.projectId !== input.projectId || currentDesignation.empresaId !== input.empresaId
@@ -345,6 +355,11 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
             || !Number.isSafeInteger(currentDesignation.revision) || !currentDesignation.contacto?.id) return false;
           const event = eventRef(input.empresaId, `revoked-${input.eventId}`);
           const revokedAt = serverTimestamp();
+          const nextDesignationRevision = currentDesignation.revision + 1;
+          invalidarControlLegalPorCambioFuente({
+            tx, controlRef, controlSnap, timestamp: revokedAt, actorUid: input.actorUid,
+            fuente: "DESIGNACION_CONTACTO", revisionFuente: nextDesignationRevision,
+          });
           if (snap.exists && current.projectId === input.projectId && current.empresaId === input.empresaId && current.estado === "ACTIVO") {
             tx.update(root, { estado: "REVOCADO", revocadaEn: revokedAt, revocadoPorUid: input.actorUid });
             tx.create(event, {
@@ -353,7 +368,7 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
             });
           }
           tx.update(designation, {
-            estado: "REVOCADO", actualizadoEn: revokedAt,
+            revision: nextDesignationRevision, estado: "REVOCADO", actualizadoEn: revokedAt,
             contacto: { ...currentDesignation.contacto, destino: null },
           });
           tx.create(designation.collection("events").doc(`revoked-${String(currentDesignation.revision).padStart(6, "0")}`), {

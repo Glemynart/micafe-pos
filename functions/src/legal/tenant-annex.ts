@@ -73,7 +73,12 @@ export type TenantAnnexSnapshot = {
 };
 
 export type TenantAnnexResult =
-  | { disponible: true; snapshot: TenantAnnexSnapshot; sha256: string }
+  | {
+      disponible: true;
+      snapshot: TenantAnnexSnapshot;
+      sha256: string;
+      fuentes: { revisionAnexoTenant: number; revisionAutoridadContacto: number; revisionDesignacionContacto: number };
+    }
   | { disponible: false; faltantes: string[] };
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -244,7 +249,16 @@ export function crearSnapshotAnexoTenant(input: {
     conservacion: { version: retention.version as number, sha256: retention.sha256 as string, respaldoRef: retention.respaldoRef as string, verificadoEn: retention.verificadoEn as string },
     seguridad: { version: security.version as number, sha256: security.sha256 as string, controlesRef: security.controlesRef as string, verificadoEn: security.verificadoEn as string },
   };
-  return { disponible: true, snapshot, sha256: sha256TenantAnnex(snapshot) };
+  return {
+    disponible: true,
+    snapshot,
+    sha256: sha256TenantAnnex(snapshot),
+    fuentes: {
+      revisionAnexoTenant: raw.revision as number,
+      revisionAutoridadContacto: authority.revision,
+      revisionDesignacionContacto: authority.contacto.designacionVersion,
+    },
+  };
 }
 
 export function validarSnapshotAnexoPersistido(value: unknown, expectedEmpresaId: string, expectedSha256: string): value is TenantAnnexSnapshot {

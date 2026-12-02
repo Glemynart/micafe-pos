@@ -43,13 +43,114 @@ service cloud.firestore {
     function estadoEmpresa() {
       return get(/databases/$(database)/documents/empresas/$(request.auth.token.empresaId)).data.estado;
     }
+    function legalControlPath() {
+      return /databases/$(database)/documents/saas_legal_release_controls/$(request.auth.token.empresaId);
+    }
+    function legalReceiptMatches(control) {
+      let acceptance = control.aceptacion;
+      return acceptance is map
+        && acceptance.keys().hasAll([
+          'aceptacionId', 'uid', 'bundleId', 'referenciaContrato',
+          'sha256CondicionesComerciales', 'sha256AnexoTenant', 'documentos', 'revisionExigibilidad'
+        ])
+        && acceptance.aceptacionId is string
+        && acceptance.aceptacionId.matches('^[a-f0-9]{64}$')
+        && acceptance.revisionExigibilidad == control.revision
+        && legalReceiptDocumentMatches(control, acceptance);
+    }
+    function legalReceiptDocumentMatches(control, acceptance) {
+      let receiptPath = /databases/$(database)/documents/empresas/$(control.empresaId)/aceptacionesLegales/$(acceptance.aceptacionId);
+      let receipt = get(receiptPath);
+      return exists(receiptPath)
+        && receipt != null
+        && receipt.data.schemaVersion == 2
+        && receipt.data.empresaId == control.empresaId
+        && receipt.data.aceptacionId == acceptance.aceptacionId
+        && receipt.data.uid == acceptance.uid
+        && receipt.data.relacion == 'ADMIN_TENANT_REPRESENTANTE_DECLARADO'
+        && receipt.data.facultadRepresentacionDeclarada == true
+        && receipt.data.bundleId == control.bundleId
+        && receipt.data.bundleId == acceptance.bundleId
+        && receipt.data.referenciaContrato == control.referenciaContrato
+        && receipt.data.referenciaContrato == acceptance.referenciaContrato
+        && receipt.data.sha256CondicionesComerciales == control.sha256CondicionesComerciales
+        && receipt.data.sha256CondicionesComerciales == acceptance.sha256CondicionesComerciales
+        && receipt.data.sha256AnexoTenant == control.sha256AnexoTenant
+        && receipt.data.sha256AnexoTenant == acceptance.sha256AnexoTenant
+        && receipt.data.documentos == control.documentos
+        && receipt.data.documentos == acceptance.documentos;
+    }
+    function legalRootContractMatches(control) {
+      let path = /databases/$(database)/documents/suscripciones/$(control.empresaId);
+      let subscription = get(path).data;
+      return exists(path)
+        && control.relacionVigenteId == null
+        && subscription.revision == control.revisionContrato
+        && subscription.estado == control.estadoContrato
+        && subscription.snapshotContrato == control.snapshotContrato;
+    }
+    function legalCurrentRelationMatches(control, relationId) {
+      let path = /databases/$(database)/documents/suscripciones/$(control.empresaId)/relaciones/$(relationId);
+      let relation = get(path).data;
+      return relationId is string
+        && exists(path)
+        && relation.relacionId == relationId
+        && relation.empresaId == control.empresaId
+        && relation.revision == control.revisionContrato
+        && relation.estado == control.estadoContrato
+        && relation.snapshotContrato == control.snapshotContrato;
+    }
+    function legalCurrentContractMatches(control) {
+      let pointerPath = /databases/$(database)/documents/suscripciones/$(control.empresaId)/relaciones/_vigente;
+      return exists(pointerPath)
+        ? control.relacionVigenteId == get(pointerPath).data.relacionVigenteId
+          && legalCurrentRelationMatches(control, get(pointerPath).data.relacionVigenteId)
+        : legalRootContractMatches(control);
+    }
+    function legalCurrentBundleMatches(control) {
+      return control.bundleId == 'dusema-pos-2026-12-v0.17'
+        && control.documentos is list
+        && control.documentos.size() == 2
+        && control.documentos[0].id == 'terminos'
+        && control.documentos[0].version == '0.17'
+        && control.documentos[0].sha256 == '49b3e5d9ce9ed91450bae6991e28d2d7166d3c73f36e39e0a86df60568a94091'
+        && control.documentos[1].id == 'anexo-tratamiento'
+        && control.documentos[1].version == '0.17'
+        && control.documentos[1].sha256 == 'd385622a24f7cf3abc89e7af6b19da6f41ce253517bb5ecdd764b4d94317792e';
+    }
+    function legalReleaseControlAllowsTenant(path) {
+      let control = get(path).data;
+      return control.schemaVersion == 1
+        && control.empresaId == request.auth.token.empresaId
+        && control.revision is int
+        && control.revision > 0
+        && (control.estado == 'PREPARACION'
+          || control.estado == 'PAUSADA'
+          || (control.estado == 'EXIGIBLE'
+            && control.revisionContrato is int
+            && control.estadoContrato in ['trialing', 'active']
+            && control.snapshotContrato is map
+            && control.revisionAnexoTenant is int
+            && control.revisionAutoridadContacto is int
+            && control.revisionDesignacionContacto is int
+            && control.vigenciaComercialFin is timestamp
+            && request.time < control.vigenciaComercialFin
+            && legalCurrentBundleMatches(control)
+            && legalCurrentContractMatches(control)
+            && legalReceiptMatches(control)));
+    }
+    function tenantLegalOperable() {
+      let path = legalControlPath();
+      return tieneEmpresaId()
+        && (!exists(path) || legalReleaseControlAllowsTenant(path));
+    }
     function empresaEscribible() {
-      return tieneEmpresaId() && estadoEmpresa() in ['trial', 'activa'];
+      return tieneEmpresaId() && estadoEmpresa() in ['trial', 'activa'] && tenantLegalOperable();
     }
     function empresaLecturaAdmin() {
       return tieneEmpresaId() && (
-        estadoEmpresa() in ['trial', 'activa'] ||
-        (estadoEmpresa() == 'suspendida' && esAdmin())
+        (estadoEmpresa() in ['trial', 'activa'] || (estadoEmpresa() == 'suspendida' && esAdmin()))
+        && tenantLegalOperable()
       );
     }
 
@@ -432,6 +533,13 @@ service cloud.firestore {
       allow read, write: if false;
     }
     match /saas_operadores/{uid} {
+      allow read, write: if false;
+    }
+    match /saas_legal_release_controls/{empresaId} {
+      // ADR-SAAS-115: la proyección server-only nunca se expone al cliente.
+      allow read, write: if false;
+    }
+    match /saas_legal_release_controls/{empresaId}/{document=**} {
       allow read, write: if false;
     }
     match /saas_auditoria/{id} {

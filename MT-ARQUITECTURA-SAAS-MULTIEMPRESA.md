@@ -527,6 +527,18 @@ requieren una decisión de producto sobre monetización, límites y operación S
 | ADR-SAAS-096 | Aceptado; supersede parcialmente ADR-SAAS-091/094 | Stock Nevera se registra directamente por catálogo con tenant, costo y movimiento idempotente; no transfiere ni modifica Bodega. El subledger y la venta retail quedan definidos por ADR-SAAS-097. |
 | ADR-SAAS-095 | Aceptado | Concesión contractual append-only e idempotente de `reports` solo para Distribuidora Las Jiménez; preserva Plan y snapshot. Escritura y despliegue requieren gate operativo. |
 | ADR-SAAS-097 | Aceptado — 2026-10-27 | Ventas retail Nevera con capas FIFO, cargos directos al costo, abonos internos al costo vendido y reconstrucción fail-closed de apertura. Implementación por PR; apertura remota, Rules y despliegue requieren gates separados. |
+| ADR-SAAS-115 | Aceptado — 2026-11-30 | Catálogo legal publicado separado de la exigibilidad por tenant; control y proyección server-only, recibo inmutable y enforcement consistente. El primer alcance es solo Diana; publicación, activación y despliegue conservan gates legales, comerciales y de seguridad. |
+
+### 15.1 Exigibilidad contractual por tenant
+
+ADR-SAAS-115 mantiene versionado el catálogo de documentos separado del control
+operativo de aceptación. El control de release y la proyección de la aceptación
+vigente son server-only y quedan vinculados al tenant, contrato, bundle y revisión;
+el recibo append-only de ADR-SAAS-099 conserva la evidencia canónica. Functions,
+Rules y rutas protegidas deben resolver la misma autoridad. Solo se activa un tenant
+explícitamente incluido; tenants no incluidos conservan su comportamiento previo.
+El primer alcance es Distribuidora Las Jiménez. El ADR no altera precio, plan,
+Trial ni permite que un operador acepte por el cliente.
 
 ---
 

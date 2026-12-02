@@ -28,8 +28,8 @@
 
 1. **Contacto real:** verificar acceso, monitoreo y recepción del buzón manual, así como el modo seguro de verificar identidad y trasladar un caso al expediente restringido. La prueba no se hizo porque no se autorizó conectar Gmail; no afirmar que existe una recepción integrada.
 2. **Ficha de Diana:** completar y verificar la identidad del negocio y representante, persona/área de privacidad, instrucciones, categorías, finalidades, subencargados, ubicaciones, medidas y salida del tratamiento. Una ficha incompleta no es un anexo aceptable.
-3. **Aceptación y cumplimiento server-side:** #708 (aceptación versionada por tenant, HEAD `d087b8d`) y #709 (ficha/anexo particular, HEAD `caea3c5`) siguen abiertos. Sus checks `Tipos y pruebas` estaban en verde al revisarlos el 2026-12-02, pero no están integrados; por tanto la aceptación no está disponible en producción. No habilitarla con textos borrador.
-4. **Proveedores/contratos:** vincular cuenta, entidad y versión de los términos Google realmente aceptados; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
+3. **Aceptación y cumplimiento server-side:** #708 (aceptación versionada por tenant) sigue abierto en HEAD `b701ed8`, que incorpora `main@5e8d2db` y sincroniza las Rules con el bundle v0.17. `npm run test:rules` pasó 55/55 en Emulator y `git diff --check` pasó; GitHub aún no reporta una ejecución de CI para este HEAD. El check verde anterior corresponde a `d087b8d` y no valida el candidato actual. El smoke de staging de `14f9fdd` tampoco valida estas Rules. #709 conserva la ficha/anexo por tenant en un PR separado y depende del cierre de #708. La aceptación sigue desactivada en producción; no habilitarla con textos borrador.
+4. **Proveedores/contratos:** el prestador declaró cuenta Gmail personal y aceptación online de términos Google, sin contrato aparte. Falta vincular independientemente la cuenta contratante, entidad/versión aplicable y cobertura por producto; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
 5. **Exportación y supresión:** la evidencia actual es de Emulator/sintéticos. No se certificó la integridad de exportación real, archivos, respaldos, restauración ni ejecución de supresión en producción. No prometer esos resultados como servicio vigente.
 6. **Seguridad operativa:** la revisión read-only previa observó Functions de producción con identidad Compute predeterminada y `roles/editor`, y hallazgos de Storage que requieren tratamiento independiente. No se modificó IAM/Storage en este PR.
 7. **Canal de consumo electrónico:** si Dusema contrata a consumidores por medios electrónicos, confirmar e implementar en ese mismo medio la información, condiciones descargables, resumen, confirmación y PQR con radicado/seguimiento que correspondan. El borrador no reemplaza esos controles.
@@ -45,6 +45,13 @@
 - [Ley 527 de 1999](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276), arts. 7–12 y 14–16.
 - [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306), modificada por [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116).
 - [Boletín Jurídico 124 de la Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/) sobre el alcance interpretativo de la Ley 2573 para establecimientos comerciales.
+
+## Revalidación posterior al merge de #713 — 2026-12-02
+
+- PR #713 quedó integrado por squash en `main@5e8d2db90b5744ecd4724d8be167b4e19c183c3d`; el check requerido `Tipos y pruebas` terminó `SUCCESS` (run `46936441094`).
+- App Hosting de producción registró `rollout-2026-12-02-004` en `SUCCEEDED` y `build-2026-12-02-005` en `READY`, ambos desde `main@5e8d2db90b5744ecd4724d8be167b4e19c183c3d`. La página pública `/terminos` muestra v0.17 con `Borrador · no exigible`.
+- La promoción automática solo confirma el frontend/documentos de #713. No se desplegaron las Rules o Functions de #708 ni se creó un control tenant, y no se habilitó la aceptación de Diana.
+- La evidencia reproducible está en [ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02](evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
 
 ## Dictamen
 

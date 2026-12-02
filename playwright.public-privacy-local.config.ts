@@ -26,6 +26,7 @@ export default defineConfig({
       NEXT_PUBLIC_FIREBASE_PROJECT_ID: "demo-legal-acceptance",
       NEXT_PUBLIC_FIREBASE_FUNCTIONS_REGION: "us-central1",
       NEXT_PUBLIC_USE_EMULATORS: "0",
+      DUSEMA_PUBLIC_PRIVACY_INTAKE_ENABLED: "1",
     },
   },
 });

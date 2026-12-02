@@ -23,6 +23,7 @@ export const navegacionPlataforma: ItemNavegacion[] = [
   { href: "/backoffice/consultas-privacidad", label: "Consultas de privacidad", icon: ShieldCheck, facultad: "PRIVACIDAD_CONSULTAS_TRAMITAR" },
   { href: "/backoffice/entradas-privacidad", label: "Recepción pública de privacidad", icon: FileText, facultad: "PRIVACIDAD_ENTRADAS_PUBLICAS_TRAMITAR" },
   { href: "/backoffice/contactos-exportacion", label: "Contacto de exportación", icon: ShieldCheck, facultad: "EXPORTACION_CONTACTO_GOBERNAR" },
+  { href: "/backoffice/exigibilidad-legal", label: "Release legal por negocio", icon: ShieldCheck, facultad: "LEGAL_RELEASE_GOBERNAR" },
   { href: "/backoffice/configuracion", label: "Configuración", icon: Settings },
 ];
 

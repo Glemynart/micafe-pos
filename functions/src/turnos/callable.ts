@@ -4,6 +4,7 @@ import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { validarEnvelopeAbrirTurno } from "./envelope";
 import { ErrorContratoAperturaTurno, type ResultadoAbrirTurno } from "./contracts";
 import { ejecutarAperturaTurnoOperativo } from "./executor";
+import { exigirTenantActivo } from "../tenant-configuration/authority";
 
 const REGION = "us-central1";
 
@@ -25,6 +26,8 @@ export async function manejarAbrirTurnoOperativo(
   if (typeof empresaId !== "string" || !empresaId.trim()) {
     throw new HttpsError("permission-denied", "Acceso denegado.", { code: "TENANT_ACCESS_DENIED" });
   }
+  const tenant = await exigirTenantActivo(request, db);
+  if (tenant.id !== empresaId) throw new HttpsError("permission-denied", "Acceso denegado.", { code: "TENANT_ACCESS_DENIED" });
   try {
     const envelope = validarEnvelopeAbrirTurno(request.data);
     return await ejecutarAperturaTurnoOperativo(db, { empresaId, actorUid: request.auth.uid }, envelope);

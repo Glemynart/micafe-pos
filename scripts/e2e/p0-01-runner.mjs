@@ -46,6 +46,9 @@ Object.assign(env, {
   E2E_P0_01_EVIDENCE_DIR: evidenceDir,
   E2E_P0_01_OPERATIONAL_PIN_PEPPER: pepper,
   OPERATIONAL_PIN_PEPPER: pepper,
+  // P0-01 carga varias codebases, incluida Legal. El descubrimiento de cada
+  // codebase necesita más del timeout predeterminado de 10 s en CI/emulador.
+  FUNCTIONS_DISCOVERY_TIMEOUT: process.env.FUNCTIONS_DISCOVERY_TIMEOUT ?? "60",
   NEXT_PUBLIC_USE_EMULATORS: "1",
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: projectId,
   // El navegador necesita una configuraciÃ³n Web no vacÃ­a para inicializar
@@ -94,6 +97,16 @@ if (compilacionAutenticacionOperativa.stdout) process.stdout.write(compilacionAu
 if (compilacionAutenticacionOperativa.stderr) process.stderr.write(compilacionAutenticacionOperativa.stderr);
 if (compilacionAutenticacionOperativa.status !== 0) throw new Error("La compilación de Operational auth falló; P0-01 E2E no usa artefactos desactualizados.");
 
+const compilacionLegal = spawnSync(process.execPath, [
+  resolve("functions-legal", "node_modules", "typescript", "bin", "tsc"),
+  "-p",
+  "functions-legal/tsconfig.json",
+], { cwd: process.cwd(), env, encoding: "utf8" });
+writeFileSync(resolve(evidenceDir, "legal-build.log"), `${compilacionLegal.stdout ?? ""}${compilacionLegal.stderr ?? ""}`);
+if (compilacionLegal.stdout) process.stdout.write(compilacionLegal.stdout);
+if (compilacionLegal.stderr) process.stderr.write(compilacionLegal.stderr);
+if (compilacionLegal.status !== 0) throw new Error("La compilación de Legal falló; P0-01 E2E no usa artefactos desactualizados.");
+
 const estados = await obtenerEstadoPuertos(endpoints);
 const puertosEnUso = estados.filter((estado) => estado.enUso);
 const usarExistentes = puertosEnUso.length === estados.length;
@@ -114,6 +127,7 @@ writeFileSync(emulatorConfigPath, `${JSON.stringify({
     { source: "functions", codebase: "saas-auth" },
     { source: "functions-tenant-configuration", codebase: "saas-tenant-configuration" },
     { source: "functions-operational-auth", codebase: "saas-operational-auth" },
+    { source: "functions-legal", codebase: "saas-legal" },
   ],
   firestore: { rules: "firestore.rules", indexes: "firestore.indexes.json" },
   emulators: {

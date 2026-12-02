@@ -26,13 +26,17 @@ test("Emulator: private designation source binds one-use channel proof without c
   const repository = createFirestoreContactAuthorityRepository({ db, serverTimestamp: () => new Date() });
   const designations = createFirestoreContactDesignationRepository({ db, serverTimestamp: () => new Date() });
   const designationRoot = db.collection(EXPORT_CONTACT_DESIGNATION_COLLECTION).doc(empresaId);
+  const releaseControl = db.collection("saas_legal_release_controls").doc(empresaId);
   const empresa = db.collection("empresas").doc(empresaId);
   await empresa.set({ estado: "activa", nombre: "Tenant sintético" });
+  await releaseControl.set({ schemaVersion: 1, empresaId, estado: "EXIGIBLE", revision: 9, aceptacion: { revisionExigibilidad: 9 } });
   assert.equal(await designations.propose({
     projectId, empresaId, operatorUid: "operator-synthetic", contactId: "contact-synthetic",
     channel: "EMAIL_VERIFICADO", destination: "synthetic-contact@example.invalid",
     designationRef: "designation:synthetic", designationAt: "2026-11-27T14:55:00.000Z", confirmedInstruction: true,
   }), 1);
+  assert.equal((await releaseControl.get()).data()?.revision, 10);
+  assert.equal((await releaseControl.get()).data()?.aceptacion, null);
   const designationSummary = await designations.readSummary(projectId, empresaId);
   assert.equal(designationSummary?.maskedDestination, "s•••@example.invalid");
   assert.doesNotMatch(JSON.stringify(designationSummary), /synthetic-contact@example\.invalid/);
@@ -67,6 +71,8 @@ test("Emulator: private designation source binds one-use channel proof without c
 
     const verified = await workflow.verify({ projectId, empresaId, operatorUid: "operator-synthetic", challengeId: challenge.challengeId, token: deliveredToken });
     assert.deepEqual(verified, { verified: true, contactId: "contact-synthetic", version: 1 });
+    assert.equal((await releaseControl.get()).data()?.revision, 11);
+    assert.equal((await releaseControl.get()).data()?.aceptacion, null);
     const authority = await repository.readActive(projectId, empresaId);
     assert.equal(authority?.contacto.version, 1);
     assert.equal((await root.collection("versions").doc("v000001").get()).exists, true);
@@ -102,6 +108,8 @@ test("Emulator: private designation source binds one-use channel proof without c
 
     await assert.rejects(workflow.verify({ projectId, empresaId, operatorUid: "operator-synthetic", challengeId: challenge.challengeId, token: deliveredToken }), /CONTACT_AUTHORITY_CHALLENGE_INVALID/);
     await workflow.revoke({ projectId, empresaId, operatorUid: "operator-synthetic" });
+    assert.equal((await releaseControl.get()).data()?.revision, 12);
+    assert.equal((await releaseControl.get()).data()?.aceptacion, null);
     assert.equal(await repository.readActive(projectId, empresaId), null);
     assert.equal((await designationRoot.get()).data()?.contacto.destino, null);
     assert.equal((await root.collection("versions").doc("v000001").get()).exists, true);
@@ -114,6 +122,7 @@ test("Emulator: private designation source binds one-use channel proof without c
     for (const doc of [...challenges.docs, ...versions.docs, ...events.docs, ...designationEvents.docs]) batch.delete(doc.ref);
     batch.delete(root);
     batch.delete(designationRoot);
+    batch.delete(releaseControl);
     batch.delete(empresa);
     await batch.commit();
     await deleteApp(app);

@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server'
 import { getAdminDb } from '@/lib/firebase-admin'
+import { exigirAceptacionLegalVigente } from '@/functions/src/legal/enforcement'
 
 interface BloqueAgenda { reservaId: string; estado: 'hold' | 'confirmado'; holdExpira: string | null; creadoEn: string }
 function esBloqueOcupado(bloque: BloqueAgenda, ahora: Date) { return bloque.estado === 'confirmado' || (!!bloque.holdExpira && new Date(bloque.holdExpira) > ahora) }
 
-export async function consultarDisponibilidad(req: Request, db: FirebaseFirestore.Firestore = getAdminDb()) {
+export async function consultarDisponibilidad(
+  req: Request,
+  db: FirebaseFirestore.Firestore = getAdminDb(),
+  options: { exigirLegal?: typeof exigirAceptacionLegalVigente } = {},
+) {
   try {
     const { searchParams } = new URL(req.url)
     const mesaId = searchParams.get('mesaId')
@@ -20,6 +25,7 @@ export async function consultarDisponibilidad(req: Request, db: FirebaseFirestor
       const empresaSnap = await tx.get(db.collection('empresas').doc(mesa.empresaId))
       const estadoEmpresa = empresaSnap.exists ? empresaSnap.data()?.estado : undefined
       if (estadoEmpresa !== 'trial' && estadoEmpresa !== 'activa') throw new Error('EMPRESA_NO_OPERATIVA')
+      await (options.exigirLegal ?? exigirAceptacionLegalVigente)(db, mesa.empresaId, { tx })
       const agendaSnap = await tx.get(agendaRef)
       const ahora = new Date()
       if (agendaSnap.exists) {
@@ -32,7 +38,7 @@ export async function consultarDisponibilidad(req: Request, db: FirebaseFirestor
     })
     return NextResponse.json({ bloquesOcupados: result })
   } catch (error: any) {
-    if (['MESA_NO_ENCONTRADA', 'MESA_INCONSISTENTE', 'AGENDA_INCONSISTENTE', 'EMPRESA_NO_OPERATIVA'].includes(error?.message)) return NextResponse.json({ error: 'Agenda no disponible' }, { status: 409 })
+    if (['MESA_NO_ENCONTRADA', 'MESA_INCONSISTENTE', 'AGENDA_INCONSISTENTE', 'EMPRESA_NO_OPERATIVA', 'LEGAL_ACCEPTANCE_REQUIRED'].includes(error?.message)) return NextResponse.json({ error: 'Agenda no disponible' }, { status: 409 })
     console.error('Error en /api/reservas/disponibilidad:', error)
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 })
   }

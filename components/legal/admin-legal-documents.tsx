@@ -220,7 +220,10 @@ export function AdminLegalDocuments() {
           <button disabled={!terminos || !anexo || !facultad || !instrucciones || saving} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-5 font-semibold text-white disabled:opacity-50">{saving && <Loader2 className="size-4 animate-spin" />}Aceptar y guardar recibo</button>
         </form>}
 
-        {recibo && estado.aceptado && <button type="button" onClick={() => descargarRecibo(estado, recibo)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm font-semibold"><Download className="size-4" />Descargar recibo de aceptación</button>}
+        {recibo && estado.aceptado && <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => descargarRecibo(estado, recibo)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm font-semibold"><Download className="size-4" />Descargar recibo de aceptación</button>
+          <Link href="/admin" className="inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-semibold">Volver al panel</Link>
+        </div>}
         <section className="rounded-xl border bg-card p-5" aria-label="Historial de aceptaciones">
           <h2 className="font-semibold">Historial de aceptaciones</h2>
           {!Array.isArray(estado.historial) ? <p className="mt-2 text-sm text-amber-900">El historial aún no está disponible. Inténtalo más tarde.</p> : estado.historial.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Aún no hay aceptaciones registradas.</p> : <ul className="mt-3 space-y-3">{estado.historial.map((item) => <li key={item.aceptacionId} className="rounded-lg border p-3 text-sm"><p className="font-medium">{new Date(item.aceptadoEn).toLocaleString("es-CO")} · {item.bundleId}</p><p>Administrador: {item.uid} · Contrato: {item.referenciaContrato}</p><ul className="mt-2 space-y-1">{item.documentos.map((doc) => { const path = rutaDocumentoAceptado(doc); return <li key={`${doc.id}:${doc.version}`}>{path ? <a className="underline" href={path} download>{LABELS[doc.id] ?? doc.id} v{doc.version}</a> : <span>{LABELS[doc.id] ?? doc.id} v{doc.version} · Archivo histórico no disponible; solicita una copia a soporte.</span>}</li>; })}</ul></li>)}</ul>}

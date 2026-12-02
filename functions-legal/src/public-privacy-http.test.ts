@@ -21,6 +21,7 @@ function request(overrides: Partial<HttpRequest> = {}): HttpRequest {
 test("public privacy HTTP boundary rejects method, oversized body, content type, and missing trusted origin without leaking details", async () => {
   const handler = createPublicPrivacyHttpHandler({
     db: {} as never,
+    enabled: () => true,
     security: () => ({ hmacSecret: "synthetic-secret-with-at-least-32-bytes", trustedOrigin: null }),
   });
   const wrongMethod = mockResponse();
@@ -46,6 +47,23 @@ test("public privacy HTTP boundary rejects method, oversized body, content type,
   assert.deepEqual(noOrigin.body, { error: "PRIVACIDAD_ENTRADA_NO_DISPONIBLE" });
   assert.equal(noOrigin.headers.get("cache-control"), "no-store, max-age=0");
   assert.equal(noOrigin.headers.get("referrer-policy"), "no-referrer");
+});
+
+test("public privacy HTTP intake is fail-closed unless explicitly enabled", async () => {
+  let securityCalls = 0;
+  const handler = createPublicPrivacyHttpHandler({
+    db: {} as never,
+    enabled: () => false,
+    security: () => { securityCalls += 1; throw new Error("must not inspect request while disabled"); },
+  });
+  const disabled = mockResponse();
+
+  await handler(request(), disabled.response);
+
+  assert.equal(disabled.status, 503);
+  assert.deepEqual(disabled.body, { error: "PRIVACIDAD_ENTRADA_NO_DISPONIBLE" });
+  assert.equal(disabled.headers.get("cache-control"), "no-store, max-age=0");
+  assert.equal(securityCalls, 0);
 });
 
 test("trusted proxy hops select the client immediately before the trusted suffix, ignoring spoofed X-Forwarded-For prefixes", () => {
