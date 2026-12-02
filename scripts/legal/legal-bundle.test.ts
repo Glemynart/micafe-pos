@@ -29,7 +29,11 @@ test("el bundle legal coincide con las fuentes y assets públicos versionados", 
       assert.doesNotMatch(asset.split("\n").slice(0, 8).join("\n"), /borrador|no (?:está vigente|es exigible)/i);
     }
     if (document.tipo === "CONTRACTUAL") {
-      assert.equal(rutaDocumentoAceptado(document), document.rutaPublica);
+      assert.equal(
+        rutaDocumentoAceptado(document),
+        document.estado === "PUBLICADO" ? document.rutaPublica : null,
+        `${document.id}: un borrador no puede aparecer como documento aceptado`,
+      );
       assert.equal(rutaDocumentoAceptado({ ...document, sha256: "0".repeat(64) }), null);
     }
   }
