@@ -8,17 +8,21 @@ Sebastián Agudelo Muñoz, prestador declarado de Dusema POS, identificado segú
 los datos suministrados con NIT 1000292576-3, con domicilio declarado en Apartadó,
 Antioquia y dirección principal declarada en el RUT: Calle 92 #95A-119, es el
 contacto operativo de privacidad designado por el prestador. El correo
-segucor0526@gmail.com, el teléfono +57 310 333 7837 y la
-dirección se incorporan según lo informado. La dirección no se presenta como
-canal de notificación judicial o de solicitudes, y la recepción efectiva de los
-demás canales debe comprobarse antes de anunciarlos como habilitados.
+segucor0526@gmail.com es el canal designado por el prestador para solicitudes
+dirigidas a Dusema; Sebastián Agudelo Muñoz las revisa y coordina manualmente.
+El correo no está integrado al POS, no emite constancia automática y su recepción
+externa aún no se ha probado. El teléfono +57 310 333 7837 es un medio adicional
+de contacto. La dirección corresponde
+al domicilio principal declarado en el RUT y no es un punto de atención
+presencial.
 
 Dusema POS utiliza infraestructura Google Firebase/Google Cloud. Según el
 servicio, el tratamiento puede ocurrir en Brasil, Estados Unidos y mediante
 infraestructura global de entrega/caché; la política describe las ubicaciones
 observadas y sus límites. No se ofrece residencia exclusiva de datos en
-Colombia. El canal de contacto y la cobertura contractual de cada proveedor
-siguen sujetos a comprobación; este aviso continúa en borrador.
+Colombia. La cobertura contractual de cada proveedor y la configuración de los
+canales integrados en la plataforma siguen sujetas a la revisión indicada en la
+política; el correo señalado arriba es un canal manual de contacto del prestador.
 
 Para los datos que Dusema trata con finalidades propias —como los de identificación
 y contacto del contratante, cuentas autorizadas, soporte y relación comercial—
@@ -35,9 +39,13 @@ representante no autoriza tratamientos de datos de terceros.
 
 Puedes conocer, acceder gratuitamente, actualizar y rectificar tus datos,
 solicitar información y prueba de autorización, presentar una queja ante la SIC,
-y pedir supresión o revocatoria cuando proceda. Los canales de solicitud están
-pendientes de prueba; los datos de contacto propuestos constan arriba. Antes de
-recolectar datos, debe estar disponible la política completa
+y pedir supresión o revocatoria cuando proceda. Las solicitudes dirigidas a
+Dusema pueden dirigirse al correo indicado arriba y se tramitarían manualmente;
+la recepción externa de ese buzón aún no se probó y no se genera un radicado
+automático. No envíes contraseñas, PIN, tokens, volcados de bases ni documentos
+de identidad completos por correo; si se requiere verificar identidad, se pedirá
+información proporcional y se indicará un medio adecuado. Antes de recolectar datos, debe
+estar disponible la política completa
 mediante un enlace público y descargable, junto con su versión y fecha. El enlace
 definitivo, el aviso correspondiente al formulario y su versión deben comprobarse
 antes de publicar o solicitar una manifestación. La información completa sobre

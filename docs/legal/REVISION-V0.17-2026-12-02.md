@@ -1,0 +1,51 @@
+# Revisión interna del borrador legal v0.17 — 2026-12-02
+
+**Resultado:** documentos corregidos para revisión técnica; **NO APROBADOS PARA PUBLICACIÓN NI PARA ACTIVAR ACEPTACIÓN CONTRACTUAL**.
+
+**Alcance:** términos del servicio, política de tratamiento, aviso de privacidad/autorización y anexo de tratamiento por cuenta del negocio. Esta es una revisión interna de contenido y consistencia con el código y la evidencia disponible; no es concepto de abogado colombiano ni certificación de cumplimiento.
+
+## Hallazgos corregidos
+
+1. **Reclamos incompletos.** El borrador anterior decía que el titular debía subsanar dentro de cinco días desde la recepción. El artículo 15 de la Ley 1581 fija esos cinco días para que el responsable o encargado requiera completar; tras el requerimiento, si pasan dos meses sin que llegue la información, se entiende desistido el reclamo. La v0.17 corregida ahora refleja esa secuencia.
+2. **Plazo de respuesta del reclamo.** Se retiró la frase obsoleta que pedía validar la regla ya aceptada en ADR-SAAS-110. El borrador describe los quince días desde el día siguiente a la recepción verificable del reclamo completo como una regla operativa interna, no como interpretación vinculante de la SIC o un juez, y deja claro que el historial no se recalcula.
+3. **Evidencia del flujo.** El trámite de consultas y reclamos pasó un smoke sintético 4/4 en staging el 2026-11-29, contra el SHA `bb3b468edf3bab723b106780024b2ba801f56f37`, con Functions y Rules cotejadas. Esto no acredita despliegue productivo ni recepción del correo manual. La evidencia reproducible está en [SMOKE-AUTENTICADO-STAGING-2026-11-29](evidence/SMOKE-AUTENTICADO-STAGING-2026-11-29.md).
+4. **Canal de contacto.** El prestador designó `segucor0526@gmail.com` y a Sebastián Agudelo Muñoz para revisar y coordinar solicitudes manualmente. No se conectó Gmail ni se probó envío/recepción; el buzón no crea radicado automático. Se corrigieron las afirmaciones que lo presentaban como canal verificado. El teléfono es adicional y la dirección del RUT no se ofrece como punto de atención presencial.
+5. **Proveedores e integraciones.** Se separaron los flujos condicionales de Wompi, Make, la ruta heredada `/landing`, fuentes web y enlace DIAN. No se declaran activos por estar en código, ni subencargados autorizados sin instrumento y flujo acreditados. El desglose y sus límites están en [PROVEEDORES-EVIDENCIA-2026-11](PROVEEDORES-EVIDENCIA-2026-11.md), con adenda de esta fecha.
+6. **Crédito de clientes del negocio.** Los términos describen el ledger como herramienta para que el negocio registre ventas a crédito, abonos y saldos. No afirman que Dusema sea acreedor de esos compradores. Se aclaró que no hay consulta/reporte a operadores en ese flujo y que guardar un saldo no prueba ni excluye por sí solo los roles y deberes de la Ley 1266; cualquier transmisión a un tercero requiere volver a clasificar el flujo.
+7. **PQR de consumo.** Se distingue el trámite de privacidad de las PQR de consumo. El texto no afirma que el correo de privacidad sea un canal de PQR de consumo ni que exista hoy un módulo con radicado y seguimiento; esa exigencia debe evaluarse antes de ofrecer contratación electrónica a consumidores cuando aplique.
+
+## Posición jurídica interna
+
+- La Ley 1581 y el Decreto 1074 exigen asignar roles según las decisiones y operaciones reales. El negocio es, en principio, responsable de las finalidades que determina para clientes, proveedores y personal. Dusema puede ser encargado al operar esos datos bajo instrucciones y responsable independiente respecto de contratación, seguridad, cuentas y contactos propios. Ninguna etiqueta contractual elimina deberes legales propios.
+- La aceptación del SaaS no constituye autorización general para datos de clientes, vendedores o proveedores del negocio. Cuando la autorización personal sea exigible, debe ser previa, informada, consultable y específica a las finalidades y al titular legitimado.
+- La Ley 1266, modificada por las leyes 2157 y 2573, requiere una clasificación por flujo. El POS registra saldos, pero no consulta ni reporta a centrales/operadores en la funcionalidad revisada. No se concluye de ello que todo tratamiento de datos de crédito quede fuera de la Ley 1266. Si el negocio reporta, consulta o comparte datos de obligaciones, cambian el análisis y las obligaciones.
+- A la fecha de esta revisión, ya transcurrió el período general de seis meses desde la promulgación de la Ley 2573. Su referencia a establecimientos comerciales con competencia para ofrecer crédito no permite concluir, con la evidencia disponible, que todas las ventas semanales a tiendas de Diana estén incluidas o excluidas. Se conserva una advertencia condicional, sin automatizar decisiones legales. La [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm) condiciona el trámite en los supuestos cubiertos: la copia documental no puede depender de una denuncia penal y la suspensión de cobro dura hasta el pronunciamiento judicial definido por la Corte.
+- La Ley 2300 impone límites a quienes efectivamente adelantan gestiones de cobranza frente a consumidores, incluso por terceros o cesión. El código revisado permite registrar cartera y abonos, pero no se identificó envío de comunicaciones de cobro por Dusema. Si el producto comienza a contactar deudores por cuenta del negocio, debe revisarse de nuevo.
+- Las reglas de retracto, información precontractual, resumen, confirmación y PQR de las leyes 1480 y 2439 dependen de que exista una relación de consumo y del canal de contratación. No se infiere que una operación B2B esté excluida por llamarse empresarial ni que el contrato vigente de Diana cambie por publicar una versión futura.
+- La aceptación electrónica debe identificar al iniciador, mostrar los documentos/versiones exactos y conservar una evidencia confiable y consultable; la cuenta del representante y la autorización para representar al negocio se deben verificar por separado. Los borradores no prueban la aceptación de Diana.
+
+## Bloqueos para publicar o exigir los documentos
+
+1. **Contacto real:** verificar acceso, monitoreo y recepción del buzón manual, así como el modo seguro de verificar identidad y trasladar un caso al expediente restringido. La prueba no se hizo porque no se autorizó conectar Gmail; no afirmar que existe una recepción integrada.
+2. **Ficha de Diana:** completar y verificar la identidad del negocio y representante, persona/área de privacidad, instrucciones, categorías, finalidades, subencargados, ubicaciones, medidas y salida del tratamiento. Una ficha incompleta no es un anexo aceptable.
+3. **Aceptación y cumplimiento server-side:** #708 (aceptación versionada por tenant, HEAD `d087b8d`) y #709 (ficha/anexo particular, HEAD `caea3c5`) siguen abiertos. Sus checks `Tipos y pruebas` estaban en verde al revisarlos el 2026-12-02, pero no están integrados; por tanto la aceptación no está disponible en producción. No habilitarla con textos borrador.
+4. **Proveedores/contratos:** vincular cuenta, entidad y versión de los términos Google realmente aceptados; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
+5. **Exportación y supresión:** la evidencia actual es de Emulator/sintéticos. No se certificó la integridad de exportación real, archivos, respaldos, restauración ni ejecución de supresión en producción. No prometer esos resultados como servicio vigente.
+6. **Seguridad operativa:** la revisión read-only previa observó Functions de producción con identidad Compute predeterminada y `roles/editor`, y hallazgos de Storage que requieren tratamiento independiente. No se modificó IAM/Storage en este PR.
+7. **Canal de consumo electrónico:** si Dusema contrata a consumidores por medios electrónicos, confirmar e implementar en ese mismo medio la información, condiciones descargables, resumen, confirmación y PQR con radicado/seguimiento que correspondan. El borrador no reemplaza esos controles.
+8. **Fecha y versión:** fijar vigencia solo después de publicar la versión exacta, probar los enlaces y cerrar los gates. No retrotraer el consentimiento al pago del 2026-11-07 ni cambiar el precio anual previamente conciliado.
+
+## Fuentes oficiales revisadas
+
+- [Ley 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981), especialmente arts. 4, 9, 12, 14, 15, 17 y 18.
+- [Decreto 1074 de 2015](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=76608), reglas de responsable, encargado, contrato de transmisión y persona/área de atención.
+- [Ley 1266 de 2008](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=34488), y [Ley 2157 de 2021](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=173246).
+- [Ley 2573 de 2026](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=277136) y [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm).
+- [Ley 2300 de 2023](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990).
+- [Ley 527 de 1999](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276), arts. 7–12 y 14–16.
+- [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306), modificada por [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116).
+- [Boletín Jurídico 124 de la Superintendencia Financiera](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/) sobre el alcance interpretativo de la Ley 2573 para establecimientos comerciales.
+
+## Dictamen
+
+La revisión corrige errores e inconsistencias materiales y deja los cuatro documentos más fieles a los hechos y al estado del producto. **No los apruebo para publicación o aceptación contractual** porque el contacto no se probó, la ficha del tenant y los proveedores no están cerrados, la aceptación depende de #708/#709, y la salida/supresión y seguridad productiva no están certificadas. Los documentos permanecen `BORRADOR`; el bundle permanece `PREPARACION`. Esto no impide integrar una corrección técnica/documental aprobada, pero sí impide declarar la relación legal lista para aceptar.

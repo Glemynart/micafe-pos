@@ -216,6 +216,38 @@ token de mensajería cuando el usuario acepta notificaciones y el backend puede
 enviar mensajes push. La habilitación depende de permisos del dispositivo y de la
 configuración; no se atribuyen finalidades publicitarias por defecto.
 
+## Adenda de inspección de código — 2026-12-02
+
+Esta comprobación es estática y no demuestra qué variables están configuradas
+en producción ni qué tráfico ocurrió.
+
+- El checkout Wompi permanece en la ruta heredada `/reservar`. La callable de
+  reservas devuelve servicio no disponible salvo que
+  `RESERVAS_PUBLICAS_ENABLED=true`; también requiere llaves/secretos. No se
+  consultó la configuración runtime.
+- `lib/eventos-service.ts` envía el webhook del evento solo si existe
+  `NEXT_PUBLIC_MAKE_WEBHOOK_URL`. El cliente puede conocer esa URL por el prefijo
+  `NEXT_PUBLIC_`; el payload contiene campos del evento y `empresaId`. No se
+  verificó destino, contrato, región o uso.
+- `app/landing/page.tsx` carga el componente `CafeMap` de Café Atrato y una
+  hoja externa de Pacifico de Google Fonts. `app/layout.tsx` también usa
+  `next/font/google`, que incorpora fuentes durante la compilación. No se
+  comprobó si `/landing` está accesible en cada entorno. Esta ruta heredada no
+  demuestra por sí sola que datos de los tenants del POS se envíen a Maps.
+- `lib/tickets/ticket-builder.ts` construye un enlace QR de consulta DIAN con el
+  CUFE. La apertura de ese enlace la inicia quien consulta; no se observó una
+  llamada server-side a DIAN por ese generador.
+- El soporte FCM puede usar un token de dispositivo para avisos operativos; el
+  permiso push no se interpreta como consentimiento de publicidad.
+- `saa-s-web`/Vercel es un proyecto separado y no se encontró evidencia de que
+  reciba datos de tenants del POS. Su propio uso, el plan Hobby y artefactos
+  históricos se mantienen como una revisión separada; no se declara a Vercel
+  subencargado autorizado para POS.
+- El prestador informó que el correo de privacidad es Gmail personal y lo
+  designó para recepción manual. No hay integración desde el POS; no se conectó
+  el buzón ni se probó entrega. El correo no debe usarse para exportar archivos
+  de tenant o recibir credenciales/documentos completos.
+
 **Acción correctiva documental:** antes de publicar versión definitiva, conciliar
 esta tabla con variables y despliegues reales, distinguir rutas heredadas de
 funciones de Dusema POS y completar los instrumentos/roles de cada proveedor.
