@@ -17,6 +17,32 @@
 
 ## Alcance
 
+### Operación anual de Diana y corrección del Backoffice — 2026-12-02
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- Tras confirmación expresa del responsable, Backoffice concilió el pago manual
+  anual de Distribuidora Las Jiménez por `1.600.000 COP`, con fecha efectiva
+  `2026-11-07` y período `2026-11-07` a `2027-11-07`. El sistema activó la
+  relación comercial y creó el recibo interno sin soporte externo adjunto; el
+  plan y su precio no cambiaron. El detalle productivo mostró `active`, Trial
+  no aplicable y el período anual. Al `2026-12-02` restaban aproximadamente
+  once meses de esa vigencia anual.
+- El reporte HTTP 500 del detalle de suscripción se debió al índice compuesto
+  faltante de `suscripciones (empresaId ASC, creadaEn DESC)`. Se creó de forma
+  aditiva con Firestore Admin API y quedó `READY`; PR #711 añadió su definición
+  al manifiesto y quedó integrado en `main @
+  4f8d7961d84224a9790076d1c7daf401dfd55037`. El CI requerido del PR terminó
+  `SUCCESS`.
+- El HTTP 400 al cambiar facultades se corrigió desplegando únicamente
+  `cambiarFacultadesOperadorSaas` con la enumeración actual. Después, la ficha
+  mostró el evento de conciliación como reconocido al actualizar
+  `consultarAuditoriaPlataformaSaas`. Ninguna facultad guardada de operador se
+  cambió. Los despliegues fueron focalizados; no se desplegó el manifiesto
+  completo ni el override diferido `relaciones.estado`, y no se tocaron Rules.
+- La lectura autenticada posterior confirmó el estado anual y el historial sin
+  diagnóstico de evidencia inválida. Esto valida la proyección de Backoffice;
+  no sustituye una comprobación de acceso con la cuenta del tenant.
+
 ### Preparación legal y salida de datos — 2026-11-23
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
