@@ -37,13 +37,24 @@ verificar condiciones, cuenta, dominio y retención. El alcance del piloto
 termina en la verificación del contacto. La aprobación y la ejecución de
 exportaciones permanecen bajo sus controles independientes.
 
+El flujo sintético actual confirma el desafío desde Backoffice con la sesión
+del operador. Para el canal real se conserva la autorización del operador
+para iniciar la entrega. El representante designado consume el desafío desde
+su sesión autenticada de administrador del mismo tenant. El operador ve el
+estado y la referencia de entrega. El representante recibe el código por el
+canal designado y lo ingresa directamente en el POS. La verificación acredita
+control del canal y se vincula a la designación vigente. La aceptación
+contractual requiere posteriormente su propia confirmación.
+
 ## Criterios
 
 - El administrador designa el contacto por instrucción verificable. Un operador
   con la facultad dedicada registra la referencia de esa instrucción.
 - El desafío se vincula a proyecto, tenant, canal y versión de la designación.
   Se entrega únicamente al destino designado. Se verifica una sola vez dentro
-  de su vigencia. Un reemplazo o revocación invalida la versión previa.
+  de su vigencia, con límites de intentos y reenvíos. Un reemplazo o revocación
+  invalida la versión previa. El registro del consumo identifica al
+  representante que probó el canal y al operador que inició la entrega.
 - El mensaje contiene únicamente la información necesaria para verificar el
   canal. La configuración desactiva el seguimiento innecesario. Secretos,
   tokens y direcciones quedan fuera de logs y auditoría visible.
