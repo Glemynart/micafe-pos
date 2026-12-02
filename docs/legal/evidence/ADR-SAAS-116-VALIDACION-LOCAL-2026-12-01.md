@@ -1,8 +1,8 @@
 # ADR-SAAS-116 — validación local y Emulator
 
-Fecha: 2026-12-01  
-Goal: `G-SAAS-02 → M2 → E2.2`  
-Rama: `codex/e2-2-tenant-annex-capture`  
+Fecha: 2026-12-01
+Goal: `G-SAAS-02 → M2 → E2.2`
+Rama: `codex/e2-2-tenant-annex-capture`
 Base comprobada al iniciar el corte: `origin/main@aa7bedf68ab4512d1cd81e6c6891e3936e1ed23d`.
 
 ## Revalidación tras integrar #708 — 2026-12-02
