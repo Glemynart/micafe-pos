@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { FieldValue, type Firestore } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { esFechaComercial, esIdComercial, fechaComercialUtc, rangoComercialValido, type PlanVersion, type RelacionContractual, type SnapshotContrato, type Suscripcion } from "../../../lib/suscripciones/contrato";
+import { esFechaComercial, esIdComercial, esSnapshotContratoCompatible, fechaComercialUtc, rangoComercialValido, type PlanVersion, type RelacionContractual, type SnapshotContrato, type SnapshotContratoV2, type Suscripcion } from "../../../lib/suscripciones/contrato";
 import type { ContextoComercial } from "./service";
+import { esExcepcionTrial15Autorizada, esOfertaTrial15Autorizada } from "../platform/approved-tenant-offers";
+import { ofertaComercialRef, validarOfertaComercialPersistida } from "./ofertas-tenant";
 
 type Envelope = {
   commandId: string;
@@ -380,6 +382,236 @@ export async function confirmarPagoAnualRelacionContractual(
     tx.update(empresaRef, empresaUpdate);
     const resultado = { empresaId: entrada.empresaId, relacionId: entrada.relacionId, revision, empresaRevision, reciboId, periodoInicio: inicio, periodoFin: fin, importe: snapshot.precio.importe, moneda: snapshot.precio.moneda };
     registrar(tx, db, entrada, entrada.empresaId, fingerprint, resultado, ctx, relacion.revision, "SuscripcionRelacionContractualPagoAnualConfirmado");
+    return { ...resultado, idempotente: false };
+  });
+}
+
+const CONCILIACION_PAGO_DIANA = {
+  empresaId: "distribuidora-las-jimenez",
+  planId: "mvp_comercial",
+  planVersion: 2,
+  ofertaId: "oferta-distribuidora-jimenez-2026",
+  fechaPagoEfectiva: "2026-11-07",
+  trialInicio: "2026-10-25",
+  trialFin: "2026-11-09",
+  importe: 1_600_000,
+  moneda: "COP",
+  referenciaAceptacionCliente: "G-SAAS-02-DIANA-TRIAL-15-DIAS-ACEPTADO-2026-10-23",
+} as const;
+
+type EntradaConciliacionPagoDiana = Envelope & { empresaId: string };
+
+function exigirSnapshotDiana(value: unknown): SnapshotContratoV2 {
+  if (!esSnapshotContratoCompatible(value) || value.schemaVersion !== 2) {
+    fail("failed-precondition", "SNAPSHOT_OFERTA_DIANA_NO_COINCIDE");
+  }
+  return value as SnapshotContratoV2;
+}
+
+/**
+ * ADR-SAAS-117: reconcilia una sola vez el pago anual reportado por el
+ * responsable. Conserva la raíz de Trial como historial y crea la relación
+ * pagada como autoridad. La fecha/importe no se aceptan desde el payload.
+ */
+export async function conciliarPagoAnualDiana(
+  db: Firestore,
+  entrada: EntradaConciliacionPagoDiana,
+  ctx: ContextoComercial,
+) {
+  validar(entrada);
+  if (!esIdComercial(entrada.empresaId) || entrada.empresaId !== CONCILIACION_PAGO_DIANA.empresaId) {
+    fail("failed-precondition", "CONCILIACION_DIANA_TENANT_INVALIDA");
+  }
+  if (entrada.expectedRevision !== 1) fail("failed-precondition", "SUSCRIPCION_REVISION_CONFLICT");
+
+  const periodoFin = sumarAnio(CONCILIACION_PAGO_DIANA.fechaPagoEfectiva);
+  const fingerprint = hash({
+    commandId: entrada.commandId,
+    idempotencyKey: entrada.idempotencyKey,
+    correlationId: entrada.correlationId,
+    causationId: entrada.causationId,
+    expectedRevision: entrada.expectedRevision,
+    motivo: entrada.motivo,
+    ...CONCILIACION_PAGO_DIANA,
+    periodoFin,
+  });
+  const relacionId = id("rel", `${CONCILIACION_PAGO_DIANA.empresaId}:${CONCILIACION_PAGO_DIANA.ofertaId}:pago-anual`);
+  const reciboId = id("dianapago", `${CONCILIACION_PAGO_DIANA.empresaId}:${CONCILIACION_PAGO_DIANA.fechaPagoEfectiva}`);
+
+  return db.runTransaction(async (tx) => {
+    const existente = await previo(tx, db, entrada, CONCILIACION_PAGO_DIANA.empresaId, fingerprint);
+    if (existente) return { ...existente, idempotente: true };
+
+    const empresaRef = db.collection("empresas").doc(CONCILIACION_PAGO_DIANA.empresaId);
+    const suscripcionRef = db.collection("suscripciones").doc(CONCILIACION_PAGO_DIANA.empresaId);
+    const relacionesRef = suscripcionRef.collection("relaciones");
+    const relacionRef = relacionesRef.doc(relacionId);
+    const controlRef = relacionesRef.doc("_vigente");
+    const reciboRef = db.collection("pagos_saas").doc(reciboId);
+    const ofertaRef = ofertaComercialRef(db, CONCILIACION_PAGO_DIANA.empresaId, CONCILIACION_PAGO_DIANA.ofertaId);
+    const planRef = db.collection("planes").doc(CONCILIACION_PAGO_DIANA.planId)
+      .collection("versiones").doc(String(CONCILIACION_PAGO_DIANA.planVersion));
+    const [empresaSnap, suscripcionSnap, ofertaSnap, planSnap, controlSnap, relacionesSnap, pagosSnap] = await Promise.all([
+      tx.get(empresaRef),
+      tx.get(suscripcionRef),
+      tx.get(ofertaRef),
+      tx.get(planRef),
+      tx.get(controlRef),
+      tx.get(relacionesRef.limit(1)),
+      tx.get(db.collection("pagos_saas").where("empresaId", "==", CONCILIACION_PAGO_DIANA.empresaId).limit(1)),
+    ]);
+    if (!empresaSnap.exists) fail("not-found", "EMPRESA_NOT_FOUND");
+    if (!suscripcionSnap.exists) fail("not-found", "SUSCRIPCION_NOT_FOUND");
+    if (!ofertaSnap.exists) fail("failed-precondition", "OFERTA_COMERCIAL_NOT_FOUND");
+    if (!planSnap.exists || (planSnap.data() as PlanVersion).estado !== "PUBLICADA") {
+      fail("failed-precondition", "PLAN_NOT_ADMISSIBLE");
+    }
+    if (controlSnap.exists || !relacionesSnap.empty) fail("failed-precondition", "RELACION_CONTRACTUAL_EXISTS");
+    if (pagosSnap.size > 0) fail("failed-precondition", "PAGO_SAAS_EXISTENTE");
+
+    const empresa = empresaSnap.data() as { estado?: string; revision?: number };
+    const suscripcion = suscripcionSnap.data() as Suscripcion;
+    const oferta = ofertaSnap.data();
+    const plan = planSnap.data() as PlanVersion;
+    if (empresa.estado !== "trial" || empresa.revision !== 1) fail("failed-precondition", "EMPRESA_ESTADO_O_REVISION_CONFLICT");
+    if (suscripcion.estado !== "trialing"
+      || suscripcion.revision !== entrada.expectedRevision
+      || suscripcion.trialInicio !== CONCILIACION_PAGO_DIANA.trialInicio
+      || suscripcion.trialFin !== CONCILIACION_PAGO_DIANA.trialFin) {
+      fail("failed-precondition", "SUSCRIPCION_TRIAL_NO_COINCIDE");
+    }
+    const snapshotV2 = exigirSnapshotDiana(suscripcion.snapshotContrato);
+    if (snapshotV2.planId !== CONCILIACION_PAGO_DIANA.planId
+      || snapshotV2.planVersion !== CONCILIACION_PAGO_DIANA.planVersion
+      || snapshotV2.precio.importe !== CONCILIACION_PAGO_DIANA.importe
+      || snapshotV2.precio.moneda !== CONCILIACION_PAGO_DIANA.moneda
+      || snapshotV2.vigencia.inicio !== CONCILIACION_PAGO_DIANA.trialInicio
+      || snapshotV2.vigencia.fin !== CONCILIACION_PAGO_DIANA.trialFin
+      || snapshotV2.ofertaComercialId !== CONCILIACION_PAGO_DIANA.ofertaId
+      || snapshotV2.referenciaAceptacionCliente !== CONCILIACION_PAGO_DIANA.referenciaAceptacionCliente
+      || !esExcepcionTrial15Autorizada({
+        schemaVersion: snapshotV2.schemaVersion,
+        ofertaId: snapshotV2.ofertaComercialId,
+        empresaIdObjetivo: CONCILIACION_PAGO_DIANA.empresaId,
+        trialDias: snapshotV2.trialDias,
+        referenciaAceptacionCliente: snapshotV2.referenciaAceptacionCliente,
+      })) {
+      fail("failed-precondition", "SNAPSHOT_OFERTA_DIANA_NO_COINCIDE");
+    }
+    validarOfertaComercialPersistida(oferta);
+    const consumidaPor = oferta.consumidaPor as { empresaId?: unknown; provisionamientoId?: unknown } | undefined;
+    if (oferta.schemaVersion !== 2
+      || oferta.empresaIdObjetivo !== CONCILIACION_PAGO_DIANA.empresaId
+      || oferta.ofertaId !== CONCILIACION_PAGO_DIANA.ofertaId
+      || oferta.planIdBase !== CONCILIACION_PAGO_DIANA.planId
+      || oferta.planVersionBase !== CONCILIACION_PAGO_DIANA.planVersion
+      || oferta.periodicidad !== "ANUAL"
+      || oferta.precioAcordado?.importe !== CONCILIACION_PAGO_DIANA.importe
+      || oferta.precioAcordado?.moneda !== CONCILIACION_PAGO_DIANA.moneda
+      || oferta.estado !== "CONSUMIDA"
+      || oferta.trialInicio !== CONCILIACION_PAGO_DIANA.trialInicio
+      || oferta.trialFin !== CONCILIACION_PAGO_DIANA.trialFin
+      || consumidaPor?.empresaId !== CONCILIACION_PAGO_DIANA.empresaId
+      || typeof consumidaPor.provisionamientoId !== "string"
+      || !esOfertaTrial15Autorizada(oferta)) {
+      fail("failed-precondition", "OFERTA_CONSUMIDA_DIANA_NO_COINCIDE");
+    }
+    if (plan.planId !== snapshotV2.planId
+      || plan.planVersion !== snapshotV2.planVersion
+      || plan.codigo !== snapshotV2.codigoPlan
+      || plan.periodicidad !== "ANUAL"
+      || JSON.stringify(plan.capacidades) !== JSON.stringify(snapshotV2.capacidades)
+      || JSON.stringify(plan.limites ?? {}) !== JSON.stringify(snapshotV2.limites)) {
+      fail("failed-precondition", "PLAN_SNAPSHOT_DIANA_NO_COINCIDE");
+    }
+    if (fechaComercialUtc() < CONCILIACION_PAGO_DIANA.fechaPagoEfectiva
+      || !rangoComercialValido(CONCILIACION_PAGO_DIANA.fechaPagoEfectiva, periodoFin)) {
+      fail("failed-precondition", "FECHA_PAGO_EFECTIVA_INVALIDA");
+    }
+
+    const revisionRelacion = 1;
+    const revisionRaiz = suscripcion.revision + 1;
+    const revisionEmpresa = (empresa.revision as number) + 1;
+    const referenciaInterna = "CONCILIACION-RESPONSABLE-2026-11-07";
+    const relacion: RelacionContractual = {
+      schemaVersion: 1,
+      relacionId,
+      empresaId: CONCILIACION_PAGO_DIANA.empresaId,
+      estado: "active",
+      planId: CONCILIACION_PAGO_DIANA.planId,
+      planVersion: CONCILIACION_PAGO_DIANA.planVersion,
+      snapshotContrato: snapshotV2,
+      origen: "transicion_contractual",
+      relacionAnteriorId: null,
+      periodoInicio: CONCILIACION_PAGO_DIANA.fechaPagoEfectiva,
+      periodoFin,
+      ultimoPagoAnualId: reciboId,
+      revision: revisionRelacion,
+      creadaEn: FieldValue.serverTimestamp(),
+      actualizadaEn: FieldValue.serverTimestamp(),
+    };
+
+    tx.create(reciboRef, {
+      reciboId,
+      empresaId: CONCILIACION_PAGO_DIANA.empresaId,
+      relacionId,
+      relacionRevision: revisionRelacion,
+      referenciaPago: referenciaInterna,
+      tipoReferencia: "CONCILIACION_INTERNA",
+      fuenteFechaPagoEfectiva: "DECLARACION_DEL_RESPONSABLE_SIN_SOPORTE_ADJUNTO",
+      fechaPagoEfectiva: CONCILIACION_PAGO_DIANA.fechaPagoEfectiva,
+      confirmadoPor: ctx.actorId,
+      confirmadoEn: FieldValue.serverTimestamp(),
+      importe: oferta.precioAcordado.importe,
+      moneda: oferta.precioAcordado.moneda,
+      periodoInicio: CONCILIACION_PAGO_DIANA.fechaPagoEfectiva,
+      periodoFin,
+      snapshotContrato: snapshotV2,
+      commandId: entrada.commandId,
+    });
+    tx.create(relacionRef, relacion);
+    tx.create(controlRef, {
+      schemaVersion: 1,
+      relacionVigenteId: relacionId,
+      estado: "active",
+      revision: 1,
+      actualizadaEn: FieldValue.serverTimestamp(),
+    });
+    tx.update(suscripcionRef, {
+      estado: "suspended",
+      revision: revisionRaiz,
+      actualizadaEn: FieldValue.serverTimestamp(),
+    });
+    tx.update(empresaRef, {
+      estado: "activa",
+      revision: revisionEmpresa,
+      actualizadaEn: FieldValue.serverTimestamp(),
+    });
+
+    const resultado = {
+      empresaId: CONCILIACION_PAGO_DIANA.empresaId,
+      relacionId,
+      reciboId,
+      revision: revisionRaiz,
+      revisionRelacion,
+      empresaRevision: revisionEmpresa,
+      fechaPagoEfectiva: CONCILIACION_PAGO_DIANA.fechaPagoEfectiva,
+      periodoInicio: CONCILIACION_PAGO_DIANA.fechaPagoEfectiva,
+      periodoFin,
+      importe: oferta.precioAcordado.importe,
+      moneda: oferta.precioAcordado.moneda,
+    };
+    registrar(
+      tx,
+      db,
+      entrada,
+      CONCILIACION_PAGO_DIANA.empresaId,
+      fingerprint,
+      resultado,
+      ctx,
+      suscripcion.revision,
+      "SuscripcionRelacionPagoAnualDianaConciliado",
+    );
     return { ...resultado, idempotente: false };
   });
 }

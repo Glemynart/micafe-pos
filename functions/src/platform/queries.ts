@@ -1,6 +1,6 @@
 import { Timestamp, type Firestore, type Query } from "firebase-admin/firestore";
 import { HttpsError } from "firebase-functions/v2/https";
-import { fechaComercialUtc } from "../../../lib/suscripciones/contrato";
+import { fechaComercialUtc, type Suscripcion } from "../../../lib/suscripciones/contrato";
 import { obtenerEstadoOnboardingTenant } from "../onboarding/service";
 import {
   obtenerDetalleEmpresaPlataforma as obtenerDetalleEmpresaPlataformaCompartido,
@@ -10,6 +10,7 @@ import {
   type VersionPlanDiagnostica,
 } from "./tenant-access-detail";
 import { inspeccionarEvidenciaAuditoria } from "./audit-evidence-contract";
+import { leerRelacionContractualVigente, proyectarSuscripcionDesdeRelacion } from "../suscripciones/relacion-vigente";
 
 export {
   obtenerDetalleEmpresaPlataforma,
@@ -125,7 +126,7 @@ export async function listarRecursosPlataforma(
     q = q.startAfter(cursor);
   }
   const snap = await q.get();
-  const items = recurso === "planes"
+  let items = recurso === "planes"
     ? await Promise.all(snap.docs.map(async (doc) => {
         const root = doc.data();
         const versionActual = root.versionActual;
@@ -142,6 +143,15 @@ export async function listarRecursosPlataforma(
         };
       }))
     : snap.docs.map((doc) => ({ id: doc.id, ...sanitizar(doc.data()) }));
+  // La ficha de una suscripción acotada a una Empresa muestra su relación
+  // vigente cuando existe; la raíz histórica no vuelve a ser la autoridad.
+  if (recurso === "suscripciones" && opciones.empresaId && snap.docs.length === 1) {
+    const relacionVigente = await leerRelacionContractualVigente(db, opciones.empresaId);
+    if (relacionVigente) {
+      const raiz = snap.docs[0].data() as Suscripcion;
+      items = [{ id: snap.docs[0].id, ...sanitizar(proyectarSuscripcionDesdeRelacion(raiz, relacionVigente)) }];
+    }
+  }
   return {
     items,
     cursor: snap.docs.length === limite ? snap.docs.at(-1)!.id : null,

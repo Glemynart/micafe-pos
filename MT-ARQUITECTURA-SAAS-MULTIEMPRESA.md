@@ -47,6 +47,7 @@ el ciclo de vida de suscripciones descrito aquí.
 | **D-8 — Autoridad fiscal** | La selección de numeración es explícita y el número se asigna atómicamente con la venta. | ADR-SAAS-008 |
 | **D-9 — Enforcement** | Claims proyectan contexto; el estado canónico de la empresa se impone en backend y Firestore. | ADR-SAAS-009 |
 | **D-10 — Concesión contractual de capacidad** | Una capacidad adicional requiere autoridad comercial de plataforma, vínculo al contrato vigente y evidencia append-only; no muta el Plan publicado ni el snapshot. | ADR-SAAS-095 |
+| **D-11 — Conciliación excepcional de pago efectivo** | El pago anual histórico de un tenant solo se reconcilia mediante un comando de plataforma tenant-scoped, transaccional, idempotente y auditable; la fecha reportada y la fecha de confirmación se conservan por separado. Para Diana, el periodo aprobado es `[2026-11-07, 2027-11-07)` y el precio no cambia. | ADR-SAAS-117 |
 
 ---
 
