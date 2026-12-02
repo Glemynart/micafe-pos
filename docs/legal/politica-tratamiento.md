@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -24,33 +24,44 @@ Dusema determina por separado una finalidad propia, su rol se evalúa para ese
 tratamiento específico. El rol depende de quién decide la finalidad y los medios
 esenciales, no solo del contrato o del tipo de dato.
 
-## 2. Datos, operaciones y finalidades propuestas
+## 2. Datos, operaciones y finalidades
 
-La siguiente clasificación es una propuesta que debe cotejarse con los campos,
-eventos e integraciones efectivamente habilitados en cada entorno antes de
-publicar. Una categoría no autoriza por sí sola cualquier uso.
+El POS procesa las categorías que se describen a continuación cuando el negocio
+usa el módulo correspondiente. No todos los campos ni integraciones están
+activos en cada tenant. Los datos en observaciones o textos libres pueden incluir
+información personal que el usuario decida registrar; el negocio debe limitarla
+a lo necesario y no ingresar datos sensibles o de menores mientras el flujo no
+haya sido evaluado para ese uso. La inclusión de una categoría no autoriza una
+finalidad distinta.
 
 ### 2.1 Datos tratados para finalidades propias de Dusema
 
 | Categoría | Finalidad y operaciones necesarias |
 |---|---|
 | Identificación y contacto de contratantes | Recoger, consultar y actualizar datos para contratar, comunicar condiciones y atender solicitudes. |
-| Usuarios autorizados y registros técnicos | Autenticar, administrar permisos, proteger sesiones, investigar incidentes y conservar evidencia proporcional de acceso. |
+| Usuarios autorizados y datos de autenticación | Crear y administrar cuentas y membresías, autenticar administradores y vendedores, asignar roles y permisos, proteger sesiones y prevenir accesos no autorizados. |
 | Datos de soporte | Recibir, analizar y responder solicitudes; limitar adjuntos y acceso a lo necesario. |
 | Información comercial del servicio | Gestionar ofertas, contrato, pago y evidencia de cumplimiento conforme a obligaciones aplicables. |
 
 ### 2.2 Datos tratados por cuenta del negocio
 
-Según los módulos que habilite, el negocio puede registrar nombre, documento y
-teléfono de clientes; nombre, identificación tributaria, teléfono, correo y
-dirección de proveedores; nombre, rol y código operativo de sus usuarios; y
-referencias de pedidos, ventas, compras, pagos, cartera, abonos e inventario
-asociadas a esas personas. Los campos efectivamente obligatorios dependen del
-formulario; en el directorio de clientes, documento y teléfono son opcionales.
-El negocio determina y comunica la finalidad de cada dato, limita su captura a
-lo necesario y obtiene y conserva la autorización cuando corresponda. La
-aceptación del contrato SaaS no autoriza el tratamiento de datos de clientes,
-empleados, vendedores o proveedores del negocio.
+| Categoría | Datos que el negocio puede registrar | Finalidad operativa del negocio |
+|---|---|---|
+| Clientes y compradores | Nombre; documento y teléfono cuando se ingresen; pedidos, productos, ventas, pagos, abonos, saldos y notas asociadas. | Identificar al cliente, preparar y entregar pedidos, registrar ventas, gestionar cartera y conciliación de pagos. En el flujo Bodega se puede elegir el cliente y dejar el pedido pendiente de pago. |
+| Proveedores | Nombre o razón social; NIT, teléfono, correo y dirección cuando se ingresen; compras, saldos y pagos asociados. | Administrar proveedores, compras, obligaciones y pagos del negocio. |
+| Vendedores, empleados y operadores | Nombre, identificador de acceso, rol, código operativo y actividad atribuida a la cuenta. | Habilitar acceso por funciones y atribuir ventas y actuaciones. Las credenciales de autenticación se tratan para validar el acceso; el negocio no debe compartir PIN o contraseñas. |
+| Inventario, catálogo y operaciones | Referencias a productos, existencias, movimientos, compras, ventas, recibos y auditoría que pueden quedar vinculadas a un cliente, proveedor o usuario. | Controlar catálogo, inventario y operación comercial del negocio. Los datos empresariales no personales también están sujetos a confidencialidad. |
+| Eventos y material publicado | Título, descripción, fecha, hora, categoría, imagen y usuario creador cuando el negocio use el módulo de eventos. | Publicar información de eventos del negocio. La imagen puede identificar personas y quedar visible/descargable públicamente hasta que se retire el archivo por separado. |
+| Reservas públicas y pagos | Si se habilita esa capacidad: nombre, correo, teléfono, horario reservado e identificadores de la transacción procesada por Wompi. | Gestionar la reserva y confirmar el pago solicitado. Wompi interviene solo cuando la capacidad pública está habilitada y el checkout se usa. |
+| Notificaciones | Token de notificación del navegador/dispositivo y estado del permiso cuando se activan notificaciones push. | Enviar avisos operativos solicitados por el usuario. No se usan para publicidad. |
+| Documentos fiscales | Si el negocio habilita la emisión fiscal: datos del comprador y de la operación incluidos en el documento, CUFE y QR de consulta. | Generar y consultar los documentos fiscales que el negocio emita. El QR puede abrir el portal de consulta de la DIAN con el CUFE. |
+
+Los campos obligatorios dependen del formulario; en el directorio de clientes,
+documento y teléfono son opcionales. El negocio determina y comunica la
+finalidad de cada dato, limita su captura a lo necesario y obtiene y conserva la
+autorización cuando corresponda. La aceptación del contrato SaaS no autoriza el
+tratamiento de datos de clientes, empleados, vendedores o proveedores del
+negocio.
 
 Antes de recolectar esos datos, el negocio debe poner a disposición su propio
 aviso y política, y conservar evidencia de la autorización cuando sea exigible.
@@ -59,8 +70,9 @@ Dusema y no sustituye los documentos del negocio. El POS no registra hoy la
 autorización de esos titulares; el negocio debe documentarla por un medio válido
 que permita consultarla después.
 
-La lista final de campos y operaciones debe cotejarse con la implementación antes
-de publicar. No se autoriza recopilar datos ajenos a las finalidades informadas.
+Las funciones opcionales solo tratan esas categorías cuando el negocio las
+habilita y utiliza. No se autoriza recopilar datos ajenos a las finalidades
+informadas.
 La información empresarial también queda protegida por confidencialidad aunque
 no toda ella constituya dato personal.
 
@@ -113,16 +125,28 @@ autorización e información sobre su uso; acceder gratuitamente; presentar quej
 ante la SIC y solicitar revocatoria o supresión cuando proceda. La supresión no
 procede automáticamente si existe un deber legal o contractual de conservación.
 
-Los medios propuestos para solicitudes son segucor0526@gmail.com, el teléfono
-+57 310 333 7837 y la dirección indicada en la sección 1. Su habilitación queda
-pendiente de prueba antes de publicar. Una vez habilitados, indicar nombre, medio
-de respuesta, petición y datos que permitan localizar el registro. Solo se
-solicitará información proporcional para verificar identidad o representación;
-no enviar PIN, contraseñas ni tokens. Sebastián Agudelo Muñoz, como administrador
-del servicio, atenderá o coordinará operativamente las solicitudes dirigidas a
-Dusema. Esta asignación identifica el contacto del prestador y no cambia los
-roles de responsable y encargado, ni sustituye a la persona o área que cada
-negocio cliente debe designar respecto de sus propios tratamientos.
+El prestador designó segucor0526@gmail.com como canal principal para solicitudes
+dirigidas a Dusema y a Sebastián Agudelo Muñoz para revisarlas y coordinarlas
+manualmente. El buzón no está integrado al POS, no genera radicación automática
+y su recepción externa no se ha probado; por eso esta designación no acredita
+todavía un canal operativo verificado. El teléfono +57 310 333 7837 es un medio
+adicional de contacto, no un canal para enviar credenciales, volcados de datos o
+documentos de identidad completos. La dirección indicada en la sección 1 es el
+domicilio declarado en el RUT y no es un punto de atención presencial. Al
+presentar una solicitud, indicar la petición y los datos mínimos que permitan
+localizar la relación o el registro. Solo se pedirá información proporcional
+para verificar identidad o representación; no enviar PIN, contraseñas ni
+tokens. Cuando llegue una solicitud relativa a datos que un negocio trata como
+responsable, Dusema la remitirá o coordinará con ese negocio y dejará constancia
+de recepción y traslado cuando corresponda. Esta asignación no cambia los roles
+de responsable y encargado ni sustituye a la persona o área que cada negocio
+cliente debe designar para sus propios tratamientos.
+
+Si la solicitud llega a Dusema y corresponde al negocio, Dusema debe identificar
+al responsable y dejar constancia de la remisión cuando corresponda. El registro
+operativo distingue la fecha de recepción, la fecha de traslado y el medio de
+respuesta. Estos datos se usan para dar seguimiento a la solicitud y acreditar
+su atención.
 
 Las consultas se atienden en hasta diez días hábiles desde su recepción. Si no
 es posible responder dentro de ese término, se comunica el motivo y la fecha de
@@ -141,16 +165,22 @@ legales para completar reclamos, remitirlos al competente y dejar constancia de
 su trámite. Antes de acudir a la SIC se agota la consulta o el reclamo cuando la
 ley así lo exige.
 
-Para reclamos incompletos se requiere subsanar dentro de los cinco días
-siguientes a su recepción; se entiende desistido si pasan dos meses desde el
-requerimiento sin recibir la información. La remisión al competente se realiza
+Si el reclamo está incompleto, el responsable o encargado debe enviar el
+requerimiento dentro de los cinco días siguientes a la recepción. El titular
+cuenta con dos meses desde ese requerimiento para aportar la información
+solicitada; si no lo hace, se entiende desistido. La remisión al competente se realiza
 en hasta dos días hábiles, informando al interesado. Recibido el reclamo completo,
 se incorpora al registro afectado la leyenda de reclamo en trámite dentro de dos
-días hábiles y se conserva hasta resolverlo. La regla operativa de cómputo de
-plazos debe validarse antes de publicar. El procedimiento técnico de recepción,
-verificación de identidad, anotación, comunicación y respuesta sigue en
-preparación; no se declara certificado para atender casos reales ni para todos
-los tipos de datos.
+días hábiles y se conserva hasta resolverlo. Para los nuevos expedientes,
+ADR-SAAS-110 adoptó como regla operativa contar los quince días desde el día
+siguiente a la recepción verificable del reclamo completo; la subsanación
+conserva el origen del requerimiento y no recalcula vencimientos históricos.
+Esta decisión interna resuelve una ambigüedad operativa, no es una interpretación
+vinculante de la SIC o de un juez. El flujo de consultas y reclamos se probó con
+casos sintéticos en Emulator y staging el 2026-11-29 (4/4 escenarios de smoke;
+véase la evidencia de PR #706). Eso no prueba recepción del correo, operación
+en producción ni cobertura de todos los tipos de datos. El correo no genera un
+radicado automático y la atención real no se declara certificada.
 
 Si Dusema actúa como encargado, canaliza y colabora con el responsable sin
 divulgar información de otros titulares ni alterar datos sin instrucción válida.
@@ -261,14 +291,33 @@ región. No afirmar que todos los datos permanecen en Colombia ni atribuir a tod
 la plataforma una sola región. El inventario operativo interno conserva las
 fuentes y limitaciones de esta comprobación.
 
-El código también contiene integraciones condicionales en superficies heredadas:
-Wompi para el checkout de reservas públicas, Make.com para un webhook opcional de
-eventos, Google Maps y Google Fonts en la landing, y un enlace de consulta DIAN
-que lleva el CUFE como parámetro. No se ha confirmado que todas estén activas en
-producción ni que formen parte de la oferta actual de Dusema POS. Antes de
-publicar esta política como definitiva se verificará el uso por entorno, los datos
-transmitidos, los contratos aplicables y si esas rutas siguen disponibles. El
-inventario interno mantiene la descripción técnica y los límites de esta revisión.
+El código contiene otras integraciones condicionales o heredadas; su presencia no
+demuestra que estén habilitadas en producción ni que formen parte de la oferta
+actual del POS:
+
+- **Wompi:** el checkout está en la ruta heredada de reservas. El servidor lo
+  rechaza si `RESERVAS_PUBLICAS_ENABLED` no está activo y también exige sus
+  credenciales; no se comprobó la configuración efectiva del entorno. Si se
+  habilita, el POS registra datos de contacto y de la reserva en Firestore y
+  entrega al widget de Wompi los datos de la transacción indicados en el código.
+- **Make.com:** el módulo de eventos envía un webhook solo si se configura
+  `NEXT_PUBLIC_MAKE_WEBHOOK_URL`. El payload incluye identificadores de evento y
+  tenant, título, descripción, fecha, hora, categoría y URL de imagen; texto o
+  imágenes pueden contener datos personales. No se verificaron el destino ni la
+  configuración de producción.
+- **Google Maps y Google Fonts:** el mapa y la solicitud directa de Pacifico
+  aparecen en la ruta heredada `/landing` de Café Atrato, no en las pantallas
+  operativas del POS. El layout usa además `next/font/google`; esas fuentes se
+  descargan durante la compilación y se sirven como archivos de la aplicación.
+  No se comprobó si `/landing` continúa accesible en producción.
+- **DIAN:** si un tiquete contiene CUFE, el QR abre una URL de consulta de la DIAN
+  con ese identificador. Es una navegación iniciada por quien consulta, no una
+  integración server-side ni, por sí sola, un subencargo de Dusema.
+
+El inventario interno conserva el código, datos, condiciones de activación y
+límites de cada observación. Antes de publicar una versión definitiva se deben
+confirmar por entorno los flujos que se ofrecen, sus destinatarios, contratos y
+regiones; no se autoriza ningún flujo solo por aparecer en código.
 
 Los requerimientos de autoridades se atienden previa comprobación de competencia
 y alcance, conservando evidencia y limitando la entrega a lo exigible.
@@ -284,8 +333,10 @@ RNBD y a encargados. Se debe verificar el supuesto y canal aplicables, sin
 confundir ese término con una regla general de aviso a titulares. El análisis
 de inscripción en el RNBD es independiente del reporte de incidentes. El
 procedimiento debe identificar responsable, fechas relevantes, alcance,
-medidas y seguimiento, sin exponer datos adicionales a los afectados; la
-operación y sus canales siguen pendientes de comprobación ([SIC, reporte de
+medidas y seguimiento, sin exponer datos adicionales a los afectados. El
+prestador designó un contacto para recibir manualmente reportes dirigidos a
+Dusema, pero la recepción externa y los controles del buzón no se han comprobado;
+la plataforma no confirma automáticamente su recepción ([SIC, reporte de
 incidentes](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad)).
 
 En los inicios de sesión de administración y del POS, la opción «Recordar usuario»

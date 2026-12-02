@@ -1,14 +1,15 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-11-29. Versión de trabajo: `0.16`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-12-02. Versión de trabajo: `0.17`.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
 versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
 `0.2` a `0.14` permanecen como versiones inmutables en sus rutas públicas. Las
 versiones `0.10`, `0.11`, `0.13` y `0.14` se sirvieron en staging; la v0.14 se
 usó en el smoke autenticado 4/4 de #706. La v0.15 fue el borrador de trabajo
-anterior; la v0.16 es el nuevo borrador, no desplegado ni exigible. Se conservan
+anterior; la v0.16 fue un borrador intermedio y la v0.17 es el borrador actual,
+no desplegado ni exigible. Se conservan
 inmutables los snapshots históricos.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
@@ -19,8 +20,11 @@ ajusta el análisis de proveedores. La v0.15 corrigió la clasificación de la
 dirección del RUT. La v0.16 incorpora ubicaciones de servicios verificadas y
 limita lo que puede afirmarse sobre subencargados, Vercel y canales; no cambia
 las conclusiones legales ni hace vigente el texto.
-No es una certificación profesional ni cierra los pendientes factuales y
-operativos; el texto sigue en borrador y no es exigible. Véanse la
+La revisión v0.17 corrigió el plazo para subsanar un reclamo incompleto, armonizó
+ADR-SAAS-110 y separó los flujos condicionales de proveedores. No es una
+certificación profesional ni cierra los pendientes factuales y operativos; el
+texto sigue en borrador y no es exigible. Véanse la
+[revisión v0.17](REVISION-V0.17-2026-12-02.md),
 [revisión v0.14](REVISION-V0.14-2026-11-29.md), el [informe interno](INFORME-JURIDICO-INTERNO-DUSEMA-2026-11-29.md) y el
 [cierre jurídico-operativo](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md).
 

@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { BUNDLE_LEGAL_ACTUAL } from "../../lib/legal/legal-bundle";
+import { rutaDocumentoAceptado } from "../../lib/legal/historical-documents";
 
 function normalizeLf(bytes: Buffer): string {
   return bytes.toString("utf8").replace(/\r\n/g, "\n");
@@ -24,6 +25,17 @@ test("el bundle legal coincide con las fuentes y assets públicos versionados", 
 
     assert.equal(source, asset, `${document.id}: la fuente y el asset público divergen`);
     assert.equal(actualSha256, document.sha256, `${document.id}: SHA-256 del bundle desactualizado`);
+    if (document.estado === "PUBLICADO") {
+      assert.doesNotMatch(asset.split("\n").slice(0, 8).join("\n"), /borrador|no (?:está vigente|es exigible)/i);
+    }
+    if (document.tipo === "CONTRACTUAL") {
+      assert.equal(
+        rutaDocumentoAceptado(document),
+        document.estado === "PUBLICADO" ? document.rutaPublica : null,
+        `${document.id}: un borrador no puede aparecer como documento aceptado`,
+      );
+      assert.equal(rutaDocumentoAceptado({ ...document, sha256: "0".repeat(64) }), null);
+    }
   }
 });
 
