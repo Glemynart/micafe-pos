@@ -193,6 +193,32 @@
   ejecución real requiere preflight actualizado y autorización operativa aparte.
   Detalle: [ADR-SAAS-117](../../ADR-SAAS-117-conciliacion-pago-anual-diana.md).
 
+- **Reconciliación operativa posterior — 2026-12-02:** con confirmación expresa
+  del responsable, Backoffice registró el pago reportado de `1.600.000 COP` con
+  fecha efectiva `2026-11-07`, dejó a Distribuidora Las Jiménez activa hasta
+  `2027-11-07` y emitió el recibo interno sin soporte externo adjunto. Esta
+  operación independiente no amplió la autorización de implementación de
+  ADR-SAAS-117 ni cambia el bundle legal.
+- **Checkpoint post-merge PR #713 — 2026-12-02:** #713 quedó fusionado por
+  squash en `main@5e8d2db90b5744ecd4724d8be167b4e19c183c3d`; el check requerido
+  `Tipos y pruebas` terminó `SUCCESS` en el run `46936441094`. App Hosting de
+  producción completó automáticamente `rollout-2026-12-02-004` /
+  `build-2026-12-02-005` (`SUCCEEDED`, origen exacto `main@5e8d2db...`). La ruta
+  `/terminos` sirve v0.17 con la marca `Borrador · no exigible`. El rollout no
+  publicó ni activó aceptación contractual y no desplegó Rules o Functions.
+- **PR #708 / ADR-SAAS-115:** el candidato `b701ed8` incorpora `main@5e8d2db` y
+  alinea el pin de Firestore Rules con el bundle v0.17. `npm run test:rules`
+  pasó 55/55 en Emulator y `git diff --check` pasó. GitHub no reporta CI para
+  este HEAD; la ejecución exitosa anterior `46929894240` corresponde a
+  `d087b8d` y no lo valida. El smoke de staging disponible corresponde a un
+  candidato previo y no valida estas Rules. El PR permanece abierto y no está
+  aprobado para merge o despliegue.
+- **Estado legal vigente:** los cuatro documentos siguen `BORRADOR`, el bundle
+  sigue `PREPARACION` y no hay recibo de aceptación de Diana. La ficha/anexo
+  tenant y la autoridad de contacto verificada siguen pendientes; la evidencia
+  de exportación/supresión es sintética y el plan IAM de producción no está
+  cerrado. Evidencia de rollout: [producción posterior a #713](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
+
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.
