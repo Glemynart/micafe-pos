@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Identidad y roles
 
@@ -123,6 +123,12 @@ del servicio, atenderá o coordinará operativamente las solicitudes dirigidas a
 Dusema. Esta asignación identifica el contacto del prestador y no cambia los
 roles de responsable y encargado, ni sustituye a la persona o área que cada
 negocio cliente debe designar respecto de sus propios tratamientos.
+
+Si la solicitud llega a Dusema y corresponde al negocio, Dusema debe identificar
+al responsable y dejar constancia de la remisión cuando corresponda. El registro
+operativo distingue la fecha de recepción, la fecha de traslado y el medio de
+respuesta. Estos datos se usan para dar seguimiento a la solicitud y acreditar
+su atención.
 
 Las consultas se atienden en hasta diez días hábiles desde su recepción. Si no
 es posible responder dentro de ese término, se comunica el motivo y la fecha de

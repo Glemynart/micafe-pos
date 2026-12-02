@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.17 — revisión interna al 2026-12-02. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -339,7 +339,11 @@ y validación de la exportación/supresión que se ofrezca.
 
 Esta ficha hace parte del anexo de cada negocio y debe llenarse con información
 verificada. Un campo pendiente impide presentar el anexo como completo o como una
-instrucción suficiente para activar el tratamiento correspondiente.
+instrucción suficiente para activar el tratamiento correspondiente. La ficha
+verificada se presenta al representante dentro de su cuenta antes de aceptar,
+y su versión queda vinculada al recibo del negocio. Las referencias a soportes
+se conservan en el expediente privado. Los documentos de identificación e
+instrucciones particulares quedan fuera del ejemplar público del anexo.
 
 | Elemento | Información que debe acordarse y conservarse |
 |---|---|

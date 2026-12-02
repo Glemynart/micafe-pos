@@ -1,6 +1,6 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
@@ -27,6 +27,14 @@ junto con la versión aceptada de estos términos.
 
 La aceptación de estos términos no cambia condiciones particulares previamente
 acordadas. Una nueva condición comercial exige su propia aprobación y registro.
+
+Para contratos existentes, el representante podrá revisar y descargar los
+Términos y el Anexo aplicables antes de confirmar. La aceptación surtirá efecto
+prospectivo desde su registro y quedará vinculada a la versión exacta de esos
+textos y a las condiciones comerciales vigentes. El negocio podrá conservar
+una copia del recibo de aceptación. La fecha de aceptación se registra aparte
+de la fecha de pago y del inicio del período contratado. [Ley 527 de 1999,
+arts. 7, 12, 14 y 16](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276).
 
 ## 3. Trial, pago, renovación y terminación
 

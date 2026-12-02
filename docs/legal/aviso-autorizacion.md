@@ -1,6 +1,6 @@
 # Aviso de privacidad de Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR / PREPARACIÓN 0.17 — revisión interna al 2026-12-02. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## Aviso propuesto para datos propios del servicio
 
@@ -40,7 +40,9 @@ pendientes de prueba; los datos de contacto propuestos constan arriba. Antes de
 recolectar datos, debe estar disponible la política completa
 mediante un enlace público y descargable, junto con su versión y fecha. El enlace
 definitivo, el aviso correspondiente al formulario y su versión deben comprobarse
-antes de publicar o solicitar una manifestación.
+antes de publicar o solicitar una manifestación. La información completa sobre
+finalidades, derechos y atención está en la [Política de tratamiento de datos
+personales](/privacidad).
 
 Si solicitas copia de la información y documentos con los que se aprobó un
 producto o servicio que afirmas no haber adquirido, ese acceso no se condiciona
