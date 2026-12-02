@@ -192,15 +192,20 @@
   registrar este checkpoint. En staging, App Hosting sirve el SHA exacto del
   PR en `build-2026-12-02-001`; las Rules y codebases legales fueron desplegados
   y el smoke autenticado sintético pasó 5/5 con limpieza comprobada. La
-  promoción automática de producción para `18f9888` quedó en cola/building como
-  `rollout-2026-12-02-005` / `build-2026-12-02-006`; no se declarará lista hasta
-  verificar su estado terminal y origen. No se activó exigibilidad ni se
-  registró aceptación.
+  promoción automática de App Hosting en producción terminó `SUCCEEDED` / `READY`
+  como `rollout-2026-12-02-005` / `build-2026-12-02-006`, desde el SHA exacto
+  `18f9888`. El GET público de `/terminos` confirma v0.17 como `Borrador · no
+  exigible`. El rollout solo actualizó App Hosting: no desplegó Rules ni
+  Functions, no creó control de exigibilidad y no registró aceptación. La CI
+  post-merge seguía en ejecución al verificar el rollout; falta su estado
+  terminal.
 - **Estado legal vigente:** los cuatro documentos siguen `BORRADOR`, el bundle
   sigue `PREPARACION` y no hay recibo de aceptación de Diana. La ficha/anexo
-  tenant y la autoridad de contacto verificada siguen pendientes; la evidencia
-  de exportación/supresión es sintética y el plan IAM de producción no está
-  cerrado. Evidencia de rollout: [producción posterior a #713](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
+  tenant y la autoridad de contacto verificada siguen pendientes; exportación,
+  supresión y restauración reales no están certificadas; el plan IAM de
+  producción requiere su propio preflight. La promoción técnica de #708 no
+  aprobó ni hizo exigible el contenido legal; App Hosting sirve la versión
+  marcada como borrador. Evidencia de rollout: [producción posterior a #713](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
 - **ADR-SAAS-118 aceptado para implementación sintética — 2026-12-02:** por
   delegación expresa del responsable, se aprobó un flujo provider-neutral en el
   que un operador inicia el desafío y un admin activo del mismo tenant lo
