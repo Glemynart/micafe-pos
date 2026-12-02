@@ -19,6 +19,7 @@ import {
 } from "./tenant-annex";
 import { EXPORT_CONTACT_DESIGNATION_COLLECTION, validarDesignacionContactoActiva } from "./contact-designation";
 import { leerContratoVigenteEnTransaccion } from "./handler";
+import { invalidarControlLegalPorCambioFuente } from "./release-invalidation";
 
 export const TENANT_ANNEX_DECLARATIONS_COLLECTION = "saas_legal_tenant_annex_declarations";
 export const TENANT_ANNEX_COMMANDS_COLLECTION = "saas_legal_tenant_annex_commands";
@@ -42,16 +43,6 @@ type Dependencies = {
   now?: () => Date;
   getUser?: (uid: string) => Promise<UserRecordLike>;
   serverTimestamp?: () => unknown;
-  /** Adapter to ADR-SAAS-115. It is deliberately required when a release-control exists. */
-  invalidateReleaseControl?: (input: {
-    tx: Transaction;
-    controlRef: DocumentSnapshot["ref"];
-    controlSnap: DocumentSnapshot;
-    timestamp: unknown;
-    actorUid: string;
-    fuente: "ANEXO_TENANT";
-    revisionFuente: number;
-  }) => void;
   readCurrentContract?: (tx: Transaction, empresaId: string) => Promise<{ snapshot: { capacidades: string[] } } | null>;
 };
 type Declaration = {
@@ -247,15 +238,17 @@ async function requireFreshAdmin(request: Request, db: Firestore, dependencies: 
   catch { fail("unauthenticated", "Autenticación requerida."); }
   const invalidAfter = user.tokensValidAfterTime ? Date.parse(user.tokensValidAfterTime) / 1000 : 0;
   if (user.disabled || !Number.isFinite(invalidAfter) || authTime <= invalidAfter) fail("unauthenticated", "Autenticación requerida.");
-  const tenant = await exigirTenantActivo(request, db);
+  // The legal annex is required to prepare or renew the release. Keep this
+  // narrowly scoped endpoint available to an active tenant admin even when
+  // stale legal acceptance would block the rest of the application.
+  const tenant = await exigirTenantActivo(request, db, { excepcionLegal: "DOCUMENTOS" });
   if (tenant.rol !== "admin" || request.auth.token.rol !== "admin") fail("permission-denied", "Acceso denegado.");
   return { uid, empresaId: tenant.id };
 }
-function invalidarControlLegal(tx: Transaction, snapshot: DocumentSnapshot, actorUid: string, revisionFuente: number, timestamp: unknown, dependencies: Dependencies) {
+function invalidarControlLegal(tx: Transaction, snapshot: DocumentSnapshot, actorUid: string, revisionFuente: number, timestamp: unknown) {
   if (!snapshot.exists) return;
-  if (!dependencies.invalidateReleaseControl) fail("failed-precondition", "LEGAL_RELEASE_INVALIDATION_UNAVAILABLE");
   try {
-    dependencies.invalidateReleaseControl({
+    invalidarControlLegalPorCambioFuente({
       tx, controlRef: snapshot.ref, controlSnap: snapshot, timestamp, actorUid,
       fuente: "ANEXO_TENANT", revisionFuente,
     });
@@ -358,7 +351,7 @@ export async function declararAnexoTenant(request: Request, dependencies: Depend
       fail("data-loss", "LEGAL_ANNEX_VERSION_CORRUPT");
     }
     const nowIso = now.toISOString();
-    invalidarControlLegal(tx, releaseSnap, actor.uid, annexRevision, timestamp, dependencies);
+    invalidarControlLegal(tx, releaseSnap, actor.uid, annexRevision, timestamp);
     const declarationRecord = {
       schemaVersion: 1, empresaId: actor.empresaId, revision: declarationRevision,
       estado: "PENDIENTE_VERIFICACION", declaracion: parsed.declaration,
@@ -511,7 +504,7 @@ export async function verificarAnexoTenant(db: Firestore, uid: string, token: To
     });
     if (!snapshot.disponible) fail("failed-precondition", "LEGAL_ANNEX_INCOMPLETE");
     const timestamp = (dependencies.serverTimestamp ?? (() => FieldValue.serverTimestamp()))();
-    invalidarControlLegal(tx, releaseSnap, uid, nextAnnexRevision, timestamp, dependencies);
+    invalidarControlLegal(tx, releaseSnap, uid, nextAnnexRevision, timestamp);
     if (!archiveSnap.exists) tx.create(archiveRef, {
       schemaVersion: 1, empresaId: parsed.empresaId, revision: currentAnnexRevision,
       estadoAnterior: "PENDIENTE_VERIFICACION", record: annexCurrent, archivadaEn: timestamp,
@@ -590,7 +583,7 @@ export async function revocarVerificacionAnexoTenant(db: Firestore, uid: string,
     const now = getNow(dependencies);
     const nowIso = now.toISOString();
     const timestamp = (dependencies.serverTimestamp ?? (() => FieldValue.serverTimestamp()))();
-    invalidarControlLegal(tx, releaseSnap, uid, nextRevision, timestamp, dependencies);
+    invalidarControlLegal(tx, releaseSnap, uid, nextRevision, timestamp);
     if (!archiveSnap.exists) tx.create(archiveRef, {
       schemaVersion: 1, empresaId: companyId, revision: annex.revision,
       estadoAnterior: "VERIFICADO", record: annex, archivadaEn: timestamp,

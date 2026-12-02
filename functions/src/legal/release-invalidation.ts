@@ -7,7 +7,7 @@ export function invalidarControlLegalPorCambioFuente(input: {
   controlSnap: any;
   timestamp: unknown;
   actorUid: string;
-  fuente: "DESIGNACION_CONTACTO" | "AUTORIDAD_CONTACTO";
+  fuente: "DESIGNACION_CONTACTO" | "AUTORIDAD_CONTACTO" | "ANEXO_TENANT";
   revisionFuente: number;
 }): void {
   if (!input.controlSnap?.exists) return;

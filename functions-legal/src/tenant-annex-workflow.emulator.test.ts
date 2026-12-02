@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
 import test from "node:test";
-import { getApps, initializeApp } from "firebase-admin/app";
-import { getFirestore, type DocumentReference, type DocumentSnapshot, type Transaction } from "firebase-admin/firestore";
 import {
   consultarDeclaracionAnexoTenant,
   declararAnexoTenant,
@@ -17,38 +17,17 @@ import { EXPORT_CONTACT_DESIGNATION_COLLECTION } from "../../functions/src/legal
 
 const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = "demo-legal-annex-workflow";
+// The workflow imports firebase-admin from functions/node_modules. Reuse that
+// same SDK instance for its Firestore client so FieldValue transforms are
+// serialized by the matching Firestore package during this cross-codebase test.
+const functionsRequire = createRequire(resolve(import.meta.dirname, "../../functions/package.json"));
+const { getApps, initializeApp } = functionsRequire("firebase-admin/app") as typeof import("firebase-admin/app");
+const { getFirestore } = functionsRequire("firebase-admin/firestore") as typeof import("firebase-admin/firestore");
 const app = getApps().find(candidate => candidate.name === "[DEFAULT]") ?? initializeApp({ projectId });
 const db = getFirestore(app);
 
 function tenantRequest(uid: string, empresaId: string, data: unknown) {
   return { auth: { uid, token: { auth_time: Math.floor(Date.now() / 1000), empresaId, rol: "admin" } }, data };
-}
-
-function invalidateReleaseControl(input: {
-  tx: Transaction;
-  controlRef: DocumentReference;
-  controlSnap: DocumentSnapshot;
-  timestamp: unknown;
-  actorUid: string;
-  fuente: "ANEXO_TENANT";
-  revisionFuente: number;
-}) {
-  if (!input.controlSnap.exists) return;
-  const current = input.controlSnap.data();
-  if (current?.estado !== "EXIGIBLE") return;
-  assert.equal(input.fuente, "ANEXO_TENANT");
-  input.tx.update(input.controlRef, {
-    revision: current.revision + 1,
-    aceptacion: null,
-    invalidacionFuente: {
-      fuente: input.fuente,
-      revisionFuente: input.revisionFuente,
-      actorUid: input.actorUid,
-      invalidadaEn: input.timestamp,
-    },
-    actualizadoPorUid: input.actorUid,
-    actualizadoEn: input.timestamp,
-  });
 }
 
 function declaration(requestId: string) {
@@ -138,7 +117,6 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
     now: () => new Date("2026-11-28T16:00:00.000Z"),
     getUser: async () => ({ tokensValidAfterTime: "2020-01-01T00:00:00.000Z" }),
     serverTimestamp: () => new Date("2026-11-28T16:00:00.000Z"),
-    invalidateReleaseControl,
     readCurrentContract: async () => ({ snapshot: { capacidades: ["BODEGA"] } }),
   };
   try {
@@ -257,19 +235,30 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
   }
 });
 
-test("Emulator ADR-SAAS-116: la falta del adaptador ADR-SAAS-115 bloquea escrituras si existe control de release", { skip: !firestoreHost }, async () => {
+test("Emulator ADR-SAAS-116: el helper compartido invalida el control real y rechaza controles inconsistentes", { skip: !firestoreHost }, async () => {
   assert.match(firestoreHost ?? "", /^(127\.0\.0\.1|localhost):\d+$/);
   const suffix = randomUUID();
   const uid = `tenant-admin-${suffix}`;
   const empresaId = `tenant-${suffix}`;
   try {
     await makeTenant(uid, empresaId);
-    await db.collection("saas_legal_release_controls").doc(empresaId).set({ estado: "EXIGIBLE", revision: 1, aceptacion: { id: "acceptance-synthetic" } });
-    await assert.rejects(declararAnexoTenant(tenantRequest(uid, empresaId, declaration(randomUUID())), {
+    const control = db.collection("saas_legal_release_controls").doc(empresaId);
+    await control.set({ estado: "EXIGIBLE", revision: 1, aceptacion: { id: "acceptance-synthetic" } });
+    const result = await declararAnexoTenant(tenantRequest(uid, empresaId, declaration(randomUUID())), {
       db, getUser: async () => ({ tokensValidAfterTime: "2020-01-01T00:00:00.000Z" }),
-    }), /LEGAL_RELEASE_INVALIDATION_UNAVAILABLE/);
-    assert.equal((await db.collection(TENANT_ANNEX_DECLARATIONS_COLLECTION).doc(empresaId).get()).exists, false);
-    assert.equal((await db.collection("saas_legal_release_controls").doc(empresaId).get()).data()?.revision, 1);
+    });
+    assert.equal(result.estado, "PENDIENTE_VERIFICACION");
+    assert.equal((await control.get()).data()?.revision, 2);
+    assert.equal((await control.get()).data()?.aceptacion, null);
+    assert.equal((await control.get()).data()?.invalidacionFuente?.fuente, "ANEXO_TENANT");
+    assert.equal((await db.collection(TENANT_ANNEX_DECLARATIONS_COLLECTION).doc(empresaId).get()).exists, true);
+
+    await control.set({ estado: "EXIGIBLE", revision: "revision-no-valida", aceptacion: { id: "acceptance-synthetic-2" } });
+    await assert.rejects(declararAnexoTenant(tenantRequest(uid, empresaId, {
+      ...declaration(randomUUID()), expectedRevision: 1,
+    }), { db, getUser: async () => ({ tokensValidAfterTime: "2020-01-01T00:00:00.000Z" }) }), /LEGAL_RELEASE_CONTROL_INVALID/);
+    assert.equal((await control.get()).data()?.revision, "revision-no-valida", "el control inválido no se cambia");
+    assert.equal((await db.collection(TENANT_ANNEX_DECLARATIONS_COLLECTION).doc(empresaId).get()).data()?.revision, 1, "la declaración y el control son atómicos");
   } finally {
     await cleanupTenant(empresaId, [uid, `unused-${suffix}`]);
   }
