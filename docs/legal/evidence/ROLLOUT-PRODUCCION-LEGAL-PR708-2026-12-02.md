@@ -24,8 +24,7 @@ identifica la versión `0.17`, muestra `Borrador` y `no exigible`, y no muestra
 - No acredita despliegue de Cloud Functions ni Firestore Rules a producción;
   esos componentes no fueron desplegados en este corte.
 - No se creó control de exigibilidad para Diana ni se registró aceptación.
-- El CI post-merge `46986787918` estaba `in_progress` al tomar esta evidencia;
-  su resultado terminal debe añadirse al cerrar ese run.
+- El CI post-merge `46986787918` terminó `SUCCESS` para el mismo SHA integrado.
 - No se modificaron IAM, Storage, el plan anual ni datos del tenant.
 
 Este resultado técnico no constituye aprobación jurídica ni autoriza hacer

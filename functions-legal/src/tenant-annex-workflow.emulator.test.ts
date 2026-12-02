@@ -16,7 +16,7 @@ import { crearSnapshotAnexoTenant, EXPORT_CONTACT_AUTHORITY_COLLECTION, TENANT_A
 import { EXPORT_CONTACT_DESIGNATION_COLLECTION } from "../../functions/src/legal/contact-designation";
 
 const firestoreHost = process.env.FIRESTORE_EMULATOR_HOST;
-const projectId = "demo-legal-annex-workflow";
+const projectId = "demo-legal-acceptance";
 // The workflow imports firebase-admin from functions/node_modules. Reuse that
 // same SDK instance for its Firestore client so FieldValue transforms are
 // serialized by the matching Firestore package during this cross-codebase test.

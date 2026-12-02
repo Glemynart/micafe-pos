@@ -29,6 +29,7 @@ timestamp incompatibles entre las dos instalaciones del SDK del monorepo.
 | Validación de la corrección | Resultado observado |
 | --- | --- |
 | Emulator focalizado, escritura real del anexo, invalidación atómica y recibo histórico preservado | 2 PASS, 0 FAIL |
+| Suite Emulator legal completa (`npm --prefix functions-legal run test:emulator`) | 11 PASS, 0 FAIL, 0 omitidas; proyecto `demo-legal-acceptance` |
 | Caso de control corrupto | Rechazo `LEGAL_RELEASE_CONTROL_INVALID`; transacción revertida |
 | `npm --prefix functions run build` | PASS |
 | `npm --prefix functions-legal run build` | PASS |

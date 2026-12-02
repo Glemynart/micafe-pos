@@ -139,8 +139,8 @@ integrado por squash en main mediante el commit
 257d4813f69e4beefb6e52a2c6d3be1179d606d4 (2026-11-30). PR #708, que implementa
 el control de exigibilidad por tenant conforme a ADR-SAAS-115, quedó integrado
 por squash en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a` el 2026-12-02.
-En staging, el frontend, Rules y Functions legales fueron cotejados y el smoke
-autenticado con datos sintéticos pasó 5/5. El rollout automático de App Hosting
+El CI post-merge `46986787918` terminó `SUCCESS`. En staging, el frontend, Rules
+y Functions legales fueron cotejados y el smoke autenticado con datos sintéticos pasó 5/5. El rollout automático de App Hosting
 en producción `rollout-2026-12-02-005` / `build-2026-12-02-006` quedó
 `SUCCEEDED` / `READY` desde ese SHA; el GET público de `/terminos` confirmó que
 v0.17 sigue como borrador. Ese rollout no despliega por sí solo Functions ni

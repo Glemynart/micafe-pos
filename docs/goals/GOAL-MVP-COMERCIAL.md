@@ -188,17 +188,14 @@
   publicación legal, aceptación real ni producción.
 - **PR #708 / ADR-SAAS-115 — 2026-12-02:** #708 quedó fusionado por squash en
   `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. El CI del PR `46950055464`
-  terminó `SUCCESS`; la CI post-merge `46986787918` quedó en ejecución al
-  registrar este checkpoint. En staging, App Hosting sirve el SHA exacto del
+  y la CI post-merge `46986787918` terminaron `SUCCESS`. En staging, App Hosting sirve el SHA exacto del
   PR en `build-2026-12-02-001`; las Rules y codebases legales fueron desplegados
   y el smoke autenticado sintético pasó 5/5 con limpieza comprobada. La
   promoción automática de App Hosting en producción terminó `SUCCEEDED` / `READY`
   como `rollout-2026-12-02-005` / `build-2026-12-02-006`, desde el SHA exacto
   `18f9888`. El GET público de `/terminos` confirma v0.17 como `Borrador · no
   exigible`. El rollout solo actualizó App Hosting: no desplegó Rules ni
-  Functions, no creó control de exigibilidad y no registró aceptación. La CI
-  post-merge seguía en ejecución al verificar el rollout; falta su estado
-  terminal.
+  Functions, no creó control de exigibilidad y no registró aceptación.
 - **Estado legal vigente:** los cuatro documentos siguen `BORRADOR`, el bundle
   sigue `PREPARACION` y no hay recibo de aceptación de Diana. La ficha/anexo
   tenant y la autoridad de contacto verificada siguen pendientes; exportación,
