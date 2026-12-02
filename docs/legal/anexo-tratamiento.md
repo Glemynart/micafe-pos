@@ -1,6 +1,6 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.17 — revisión interna al 2026-12-02. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
 
 Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
 un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
@@ -21,9 +21,12 @@ declarado en Apartadó, Antioquia, y dirección principal informada en el RUT en
 Calle 92 #95A-119, Apartadó, Antioquia; correo segucor0526@gmail.com y teléfono
 +57 310 333 7837, contacto operativo de privacidad designado por el prestador,
 actúa como encargado únicamente cuando trata esos datos siguiendo instrucciones
-documentadas del negocio. La dirección no se presenta como canal de notificación
-judicial ni se afirma que esté habilitada para recibir comunicaciones; su
-disponibilidad no ha sido comprobada.
+documentadas del negocio. El correo está designado como canal manual principal
+para instrucciones y solicitudes dirigidas al prestador; no está integrado al
+POS, no genera un radicado automático y su recepción externa no se ha probado.
+El teléfono es un medio adicional de contacto. La dirección corresponde al
+domicilio principal declarado en el RUT y no se ofrece como punto de atención
+presencial.
 
 Los roles dependen de cada tratamiento, no solo del nombre que se les dé en este
 anexo. Dusema puede actuar como responsable independiente para datos que trata
@@ -246,9 +249,13 @@ preliminar:
 | Cloud Logging | Registros operativos y de seguridad; buckets globales con retenciones observadas de 30 y 400 días. | Metadatos de retención observados; no se inspeccionó contenido ni se probó expiración. |
 | Firebase Cloud Messaging | Tokens push y notificaciones opcionales según permisos/módulo; servicio global según documentación Firebase. | El código tiene soporte FCM; el uso efectivo y el contenido exacto de cada envío por tenant requieren verificación. |
 | Vercel — `saa-s-web` separado del POS | App laboral/educativa; Functions en `iad1` (Washington, D. C.). El código reenvía solicitudes autenticadas a `API_URL`/`NEXT_PUBLIC_API_URL` y contempla datos de empleados, expedientes y nómina. | Endpoint/API, región PostgreSQL, configuración compatible con R2, actividad real y relación con clientes POS no se pudieron verificar sin leer secretos. Hobby no se declara subencargado autorizado; términos no comerciales y DPA Pro/Enterprise. |
-| Gmail personal | Contacto declarado para privacidad. | No hay sistema de correo conectado ni prueba externa de recepción. No es un canal operativo verificado. |
+| Google Gmail personal del prestador | Canal de contacto designado para solicitudes y comunicaciones manuales; no hay integración del POS ni envío automático desde la plataforma. Un mensaje del titular podría contener datos personales y una descripción de la petición. | El prestador informó que es una cuenta personal. La recepción externa, las condiciones de acceso, retención, respaldo y seguridad del buzón no se verificaron. No enviar bases completas, credenciales, tokens o documentos de identidad completos. Si una solicitud incluye datos del tenant, se debe registrar y atender en el expediente restringido; el correo no es el repositorio del caso. |
 | GitHub | Repositorio, CI, código y metadatos de construcción. | Cuenta/contrato y retenciones aplicables no se vincularon; no almacenar datos/expedientes reales en PRs, Issues o artefactos. |
-| Wompi, Make.com, Google Maps, Google Fonts y consulta DIAN | Referencias o integraciones condicionales/heredadas en código. | Activación, datos transmitidos, cuentas, contratos y relación con el POS no comprobados. No autorizados por esta tabla. |
+| Wompi | Widget y callable para reservas públicas, disponible solo si se habilita `RESERVAS_PUBLICAS_ENABLED` y se configuran credenciales; no es parte del flujo Bodega observado. | No se comprobó configuración runtime, cuenta ni contrato. Si se habilita, confirmar los datos que recibe el widget y las condiciones aplicables antes de tratarlo como subencargado autorizado. |
+| Make.com | Webhook opcional del módulo de eventos, activado si existe `NEXT_PUBLIC_MAKE_WEBHOOK_URL`; transmite identificadores, contenido del evento, fecha/hora, categoría y URL de imagen. | No se verificaron variable, destino, titularidad del escenario, contrato ni región. Puede transportar datos personales en texto o imágenes; no se autoriza por esta tabla. |
+| Google Maps Platform | Componente del mapa de la ruta heredada `/landing` de Café Atrato; no se identificó su uso en las pantallas operativas del POS. | No se comprobó disponibilidad de la ruta, llave ni restricciones de la cuenta. Se clasifica como dependencia de la landing, no como subencargado autorizado de datos del tenant. |
+| Google Fonts | `next/font/google` descarga fuentes durante la compilación y la aplicación sirve esos archivos; `/landing` incluye además una solicitud directa a Google Fonts. | No se comprobó qué ruta sigue publicada en cada entorno. La solicitud directa puede exponer a Google metadatos ordinarios de conexión del navegador; no se identificó envío de datos del tenant desde la landing. |
+| DIAN, consulta de documento | El QR de un tiquete con CUFE abre la página de consulta pública con ese identificador. | Es una navegación directa del usuario, no un servicio server-side de Dusema ni un subencargo por sí solo. No debe confundirse el QR con prueba de que Dusema emite facturación electrónica habilitada. |
 
 Esta tabla es un inventario técnico por producto y recurso observado, no una
 lista contractual definitiva ni evidencia de que todos los flujos estén activos.
@@ -339,7 +346,11 @@ y validación de la exportación/supresión que se ofrezca.
 
 Esta ficha hace parte del anexo de cada negocio y debe llenarse con información
 verificada. Un campo pendiente impide presentar el anexo como completo o como una
-instrucción suficiente para activar el tratamiento correspondiente.
+instrucción suficiente para activar el tratamiento correspondiente. La ficha
+verificada se presenta al representante dentro de su cuenta antes de aceptar,
+y su versión queda vinculada al recibo del negocio. Las referencias a soportes
+se conservan en el expediente privado. Los documentos de identificación e
+instrucciones particulares quedan fuera del ejemplar público del anexo.
 
 | Elemento | Información que debe acordarse y conservarse |
 |---|---|

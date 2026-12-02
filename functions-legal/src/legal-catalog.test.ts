@@ -115,8 +115,9 @@ test("el historial solo enlaza un archivo archivado con huella coincidente", () 
     assert.equal(rutaDocumentoAceptado({ ...doc, sha256: "0".repeat(64) }), null);
     assert.equal(rutaDocumentoAceptado({ ...doc, version: "../../otra" }), null);
   }
-  const currentDraft = BUNDLE_LEGAL_ACTUAL.documentos.find(item => item.id === "terminos")!;
-  assert.equal(rutaDocumentoAceptado(currentDraft), null);
+  for (const currentDraft of BUNDLE_LEGAL_ACTUAL.documentos) {
+    assert.equal(rutaDocumentoAceptado(currentDraft), null, `${currentDraft.id} v${currentDraft.version} sigue como borrador y no es historial aceptable`);
+  }
   assert.equal(rutaDocumentoAceptado({ id: "desconocido", version: "0.2", sha256: "0".repeat(64) }), null);
 });
 

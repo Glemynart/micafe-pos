@@ -7,7 +7,7 @@ import { obtenerDocumentoLegalPublico, type LegalPublicPageKey } from "@/lib/leg
 export type LegalDocumentKey = LegalPublicPageKey;
 
 function renderInline(value: string): ReactNode[] {
-  const pattern = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g;
+  const pattern = /\*\*[^*]+\*\*|`[^`]+`|\[([^\]]+)\]\((https?:\/\/[^)]+|\/[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*)\)/g;
   const nodes: ReactNode[] = [];
   let cursor = 0;
   for (const match of value.matchAll(pattern)) {
@@ -17,8 +17,7 @@ function renderInline(value: string): ReactNode[] {
     if (token.startsWith("**")) nodes.push(<strong key={index}>{token.slice(2, -2)}</strong>);
     else if (token.startsWith("`")) nodes.push(<code key={index} className="rounded bg-slate-100 px-1 py-0.5 text-[0.9em]">{token.slice(1, -1)}</code>);
     else {
-      const link = /^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/.exec(token);
-      nodes.push(link ? <a key={index} className="text-blue-700 underline underline-offset-2" href={link[2]}>{link[1]}</a> : token);
+      nodes.push(<a key={index} className="text-blue-700 underline underline-offset-2" href={match[2]}>{match[1]}</a>);
     }
     cursor = index + token.length;
   }
@@ -78,6 +77,7 @@ export function LegalDocumentPage({ documentKey }: { documentKey: LegalDocumentK
   const document = obtenerDocumentoLegalPublico(documentKey);
   const sourcePath = path.join(process.cwd(), "public", document.rutaPublica.slice(1));
   const content = readFileSync(sourcePath, "utf8");
+  const borrador = document.estado === "BORRADOR";
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-8">
@@ -87,11 +87,13 @@ export function LegalDocumentPage({ documentKey }: { documentKey: LegalDocumentK
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">Dusema POS · versión {document.version}</p>
             <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{document.titulo}</h1>
           </div>
-          <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-900">Borrador · no exigible</span>
+          <span className={`rounded-full border px-3 py-1 text-xs font-semibold ${borrador ? "border-amber-300 bg-amber-50 text-amber-900" : "border-slate-300 bg-slate-50 text-slate-700"}`}>
+            {borrador ? "Borrador · no exigible" : document.tipo === "CONTRACTUAL" ? "Versión publicada" : "Documento informativo"}
+          </span>
         </div>
-        <div className="mb-6 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
+        {borrador && <div className="mb-6 rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-950">
           Este texto está en revisión. No es una versión contractual vigente y todavía no puede aceptarse en el POS.
-        </div>
+        </div>}
         <div className="break-words font-sans text-sm leading-7 text-slate-700">{renderMarkdown(content)}</div>
         <div className="mt-8 flex flex-wrap gap-3 border-t border-slate-200 pt-6">
           <a className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white" href={document.rutaPublica} download>

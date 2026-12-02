@@ -1,18 +1,21 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.16 — revisión jurídica interna al 2026-11-29. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**BORRADOR 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
 
 ## 1. Prestador y contacto
 
 El servicio Dusema POS es prestado por Sebastián Agudelo Muñoz, con NIT
 1000292576-3 y domicilio declarado en Apartadó, Antioquia, Colombia. El prestador
 declaró en su RUT como dirección principal Calle 92 #95A-119, Apartadó,
-Antioquia. Esta dirección no se presenta como canal de notificación judicial ni
-de atención presencial; no se ha probado su disponibilidad para recibir
-comunicaciones del servicio. Contacto declarado: segucor0526@gmail.com y
-+57 310 333 7837. El correo, el teléfono y la dirección solo podrán anunciarse
-como canales operativos cuando se comprueben su disponibilidad, recepción,
-monitoreo y seguimiento.
+Antioquia. El canal principal de contacto y solicitudes de privacidad designado
+por el prestador es segucor0526@gmail.com. Sebastián Agudelo Muñoz fue designado
+para revisar y coordinar manualmente esas solicitudes. El correo no está
+integrado al POS ni genera una constancia automática; su recepción externa y
+seguimiento aún no se han probado. No se ofrece un tiempo de respuesta comercial
+distinto de los plazos legales aplicables. El teléfono
++57 310 333 7837 es un medio adicional de contacto, no un canal para remitir
+credenciales, copias masivas o archivos con datos personales. La dirección es el
+domicilio principal declarado en el RUT; no se ofrece atención presencial.
 
 ## 2. Objeto y contratación
 
@@ -27,6 +30,14 @@ junto con la versión aceptada de estos términos.
 
 La aceptación de estos términos no cambia condiciones particulares previamente
 acordadas. Una nueva condición comercial exige su propia aprobación y registro.
+
+Para contratos existentes, el representante podrá revisar y descargar los
+Términos y el Anexo aplicables antes de confirmar. La aceptación surtirá efecto
+prospectivo desde su registro y quedará vinculada a la versión exacta de esos
+textos y a las condiciones comerciales vigentes. El negocio podrá conservar
+una copia del recibo de aceptación. La fecha de aceptación se registra aparte
+de la fecha de pago y del inicio del período contratado. [Ley 527 de 1999,
+arts. 7, 12, 14 y 16](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276).
 
 ## 3. Trial, pago, renovación y terminación
 
@@ -133,10 +144,13 @@ vinculación verificable.
 
 El POS permite al negocio registrar ventas a crédito, abonos y saldos. El negocio
 decide si concede el plazo, verifica al comprador, pacta vencimientos, conserva
-soportes y realiza la cobranza. Dusema proporciona la herramienta y no es parte
-de esa venta, acreedor del comprador ni operador de información crediticia; la
-funcionalidad tampoco autoriza consultar o reportar datos a terceros. Esta
-asignación no excluye deberes legales propios de Dusema como proveedor o
+soportes y realiza la cobranza. Dusema no es parte de esa venta ni acreedor del
+comprador. La funcionalidad actual no consulta ni reporta obligaciones a
+operadores de información y no autoriza comunicar esos datos a terceros. La
+clasificación bajo la Ley 1266 de 2008 y sus modificaciones depende de quién
+recoge, administra, usa y comunica los datos en cada flujo; guardar saldos en el
+POS no basta para afirmar que Dusema sea fuente u operador ni para excluir la ley.
+Esta distribución no elimina deberes propios de Dusema como proveedor o
 encargado. Si una persona disputa una deuda y alega suplantación, el negocio
 debe recibirla, preservar la fecha y los soportes, y evaluar si la operación está
 comprendida en la Ley 2573 de 2026; Dusema coordinará la solicitud dentro de sus
@@ -177,10 +191,12 @@ prestador por las prestaciones efectivamente ofrecidas.
 
 ## 7. Soporte, continuidad y responsabilidad
 
-Las solicitudes se reciben en los contactos indicados. Horarios y objetivos de
-respuesta, disponibilidad, respaldo y recuperación deben acordarse expresamente
-antes de ofrecerlos como compromisos medibles. No se promete operación offline
-o disponibilidad ininterrumpida.
+Las solicitudes de soporte se reciben en el correo de contacto indicado. Su
+gestión es manual y no se ofrece un tiempo de respuesta comercial garantizado.
+Los derechos de protección de datos se tramitan dentro de los plazos legales
+aplicables. Horarios, disponibilidad, respaldo y recuperación no se ofrecen
+como compromisos medibles. No se promete operación offline o disponibilidad
+ininterrumpida.
 
 El prestador debe informar incidentes relevantes que afecten el servicio o los
 datos conforme al contrato y la ley, y adoptar medidas proporcionales de
@@ -225,15 +241,23 @@ Las versiones nuevas tendrán identificación y comunicación previa. Los cambio
 que requieran aceptación no se aplicarán retroactivamente por la sola publicación.
 La evidencia histórica y condiciones particulares aceptadas se conservan.
 
-Los canales de atención se usarán una vez se haya comprobado que reciben,
-registran y permiten asignar seguimiento a las solicitudes. El correo y teléfono
-indicados en la sección 1 son datos declarados; este borrador no acredita que
-sean canales operativos ni que emitan constancia de radicación.
+Las solicitudes dirigidas al prestador pueden enviarse al correo indicado en la
+sección 1. El prestador revisa y tramita esos mensajes manualmente; la recepción
+del correo no genera por sí sola una constancia automática de radicación. Para
+reclamos de datos se conservarán la fecha y hora de recepción y el seguimiento
+del caso conforme al procedimiento interno. No se deben enviar contraseñas, PIN,
+tokens, volcados de bases ni documentos de identidad completos por correo; si
+se requiere verificar identidad, se solicitará únicamente la información
+proporcional y se indicará un medio adecuado.
 
-Las consultas y reclamos sobre datos personales siguen los canales y plazos de
-la política de tratamiento una vez estén operativos; ese trámite no sustituye
-las PQR de consumo. Si una oferta configura una relación de consumo celebrada
-por comercio electrónico, el prestador debe disponer en ese mismo medio canales
+Las consultas y reclamos de datos personales pueden dirigirse al correo de la
+sección 1 y se rigen por los canales y plazos legales de la política. El correo
+no crea un radicado automático; el prestador debe registrar manualmente la
+recepción y el seguimiento. Este trámite no sustituye las PQR de consumo. El
+flujo contractual y la publicación de este borrador no acreditan por sí solos
+que la plataforma ofrezca hoy un canal de PQR de consumo con trazabilidad. Si
+se ofrece una relación de consumo celebrada por comercio electrónico, antes de
+esa contratación el prestador debe disponer en el mismo medio canales
 de fácil acceso y atención
 que orienten y asistan al consumidor, permitan radicar PQR y den trazabilidad.
 Debe quedar constancia mediante un número de registro o radicado, fecha y hora
