@@ -6,7 +6,7 @@ import { getFirestore } from "firebase-admin/firestore";
 import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../../functions/src/legal/handler";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
 import { hashCondicionesComerciales, proyectarCondiciones } from "../../functions/src/legal/contract-conditions";
-import { LEGAL_RELEASE_CONTROL_COLLECTION } from "../../functions/src/legal/enforcement";
+import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "../../functions/src/legal/enforcement";
 import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -25,10 +25,11 @@ const snapshotContrato = {
   limites: {},
   sedeConceptual: { cantidad: 1 as const },
   fiscalidad: null,
-  vigencia: { inicio: "2026-11-23", fin: "2027-11-23" },
+  vigencia: { inicio: "2026-10-25", fin: "2026-11-09" },
 };
 const relacionId = "contrato-emulator";
 const referenciaContrato = `relacion:${relacionId}`;
+const periodoAnual = { inicio: "2026-11-07", fin: "2027-11-07" };
 
 test("Emulator: recibo contractual es atómico, append-only e idempotente ante concurrencia", { skip: !emulatorHost }, async () => {
   if (!emulatorHost?.startsWith("127.0.0.1:") && !emulatorHost?.startsWith("localhost:")) throw new Error("La prueba exige Firestore Emulator en loopback.");
@@ -59,9 +60,9 @@ if (!annexResult.disponible) throw new Error("La fixture sintética del anexo es
 const request = { auth: { uid, token: { empresaId, rol: "admin", auth_time: 1_700_000_000 } }, data: { bundleId: bundle.id, aceptoTerminos: true, aceptoAnexo: true, declaroFacultad: true, confirmoInstruccionesAnexo: true, sha256AnexoTenant: annexResult.sha256, correlationId: `corr-${runId}`, referenciaContrato } };
 const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: async () => ({ disabled: false }), exigirTenant: async () => ({ id: empresaId, estado: "trial", rol: "admin", permisos: [], paisFiscal: "CO" }) as any } as any;
   try {
-    await empresaRef.set({ estado: "trial", nombreComercial: "Empresa sintética" });
+    await empresaRef.set({ estado: "activa", nombreComercial: "Empresa sintética" });
     await membresiaRef.set({ empresaId, uid, rol: "admin", estado: "activa", activo: true });
-    await suscripcionRef.set({ empresaId, revision: 1, estado: "trialing", trialFin: "2027-11-23", periodoFin: "2027-11-23" });
+    await suscripcionRef.set({ empresaId, revision: 1, estado: "trialing", trialFin: "2026-11-09" });
     await db.collection("saas_export_contact_authorities").doc(empresaId).set(annexAuthority);
     await db.collection("saas_export_contact_designations").doc(empresaId).set({
       schemaVersion: 1, projectId: "demo-legal-acceptance", empresaId, revision: 1, estado: "ACTIVO",
@@ -74,8 +75,13 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
     });
     await db.collection("saas_legal_tenant_annexes").doc(empresaId).set(annexRecord);
     await relacionesRef.doc("_vigente").set({ relacionVigenteId: relacionId });
-    await relacionesRef.doc(relacionId).set({ relacionId, empresaId, schemaVersion: 1, revision: 1, estado: "trialing", trialFin: "2027-11-23", snapshotContrato });
-    const condiciones = proyectarCondiciones({ referencia: referenciaContrato, snapshot: snapshotContrato });
+    await relacionesRef.doc(relacionId).set({
+      relacionId, empresaId, schemaVersion: 1, revision: 1, estado: "active",
+      periodoInicio: periodoAnual.inicio, periodoFin: periodoAnual.fin, snapshotContrato,
+    });
+    const condiciones = proyectarCondiciones({
+      referencia: referenciaContrato, snapshot: snapshotContrato, vigenciaComercial: periodoAnual,
+    });
     const documentos = bundle.documentosContractualesRequeridos.map((id) => {
       const document = bundle.documentos.find((candidate) => candidate.id === id && candidate.estado === "PUBLICADO");
       if (!document) throw new Error(`Documento contractual sintético no publicado: ${id}`);
@@ -94,11 +100,15 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
       documentos,
       revisionContrato: 1,
       relacionVigenteId: relacionId,
-      estadoContrato: "trialing",
+      estadoContrato: "active",
       snapshotContrato,
-      vigenciaComercialFin: new Date("2027-11-23T00:00:00.000Z"),
+      vigenciaComercialFin: new Date(`${periodoAnual.fin}T00:00:00.000Z`),
       aceptacion: null,
     });
+    const opcionesExigibilidad = { bundle, projectId: "demo-legal-acceptance" };
+    const pendiente = await resolverExigibilidadLegalTenant(db, empresaId, opcionesExigibilidad);
+    assert.equal(pendiente.estado, "EXIGIBLE");
+    assert.equal(pendiente.aceptacionValida, false);
     const [first, replay] = await Promise.all([
       aceptarDocumentosLegalesTenant(request, dependencies),
       aceptarDocumentosLegalesTenant({
@@ -114,6 +124,10 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
     assert.equal(records.docs[0].data().referenciaContrato, referenciaContrato);
     assert.match(records.docs[0].data().sha256CondicionesComerciales, /^[a-f0-9]{64}$/);
     assert.equal(records.docs[0].data().condicionesComerciales.precio.importe, 1800000);
+    assert.deepEqual(records.docs[0].data().condicionesComerciales.vigencia, periodoAnual);
+    const vigente = await resolverExigibilidadLegalTenant(db, empresaId, opcionesExigibilidad);
+    assert.equal(vigente.estado, "EXIGIBLE");
+    assert.equal(vigente.aceptacionValida, true);
     assert.equal(records.docs[0].data().aceptadoEn.toDate() instanceof Date, true);
     const batch = db.batch();
     for (let i = 0; i < 51; i++) {
@@ -124,6 +138,7 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
     await batch.commit();
     await empresaAjenaRef.collection("aceptacionesLegales").doc("foreign").set({ uid: "FOREIGN_SHOULD_NOT_APPEAR" });
     const firstPage = await consultarEstadoLegalTenant({ ...request, data: {} }, dependencies);
+    assert.deepEqual(firstPage.condicionesComerciales?.vigencia, periodoAnual);
     assert.equal(firstPage.historial.length, 50);
     assert.ok(firstPage.siguienteCursor);
     const secondPage = await consultarEstadoLegalTenant({ ...request, data: { cursor: firstPage.siguienteCursor } }, dependencies);

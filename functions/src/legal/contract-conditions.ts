@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { esSnapshotContratoCompatible, type SnapshotContrato } from "../../../lib/suscripciones/contrato";
+import { esSnapshotContratoCompatible, rangoComercialValido, type SnapshotContrato } from "../../../lib/suscripciones/contrato";
 
 export type CondicionesComercialesTenant = {
   referenciaContrato: string;
@@ -22,13 +22,25 @@ export type ContratoVigente = {
   estado: string;
   trialFin: string;
   periodoFin: string;
+  vigenciaComercial?: CondicionesComercialesTenant["vigencia"];
 };
+
+export function proyectarVigenciaComercial(lifecycle?: {
+  estado?: unknown;
+  periodoInicio?: unknown;
+  periodoFin?: unknown;
+}): CondicionesComercialesTenant["vigencia"] | undefined {
+  if (lifecycle?.estado !== "active") return undefined;
+  const { periodoInicio, periodoFin } = lifecycle;
+  if (typeof periodoFin !== "string" || !rangoComercialValido(periodoInicio, periodoFin)) return undefined;
+  return { inicio: periodoInicio, fin: periodoFin };
+}
 
 export function validarContrato(
   snapshot: unknown,
   revision: unknown,
   relacionId?: unknown,
-  lifecycle?: { estado?: unknown; trialFin?: unknown; periodoFin?: unknown },
+  lifecycle?: { estado?: unknown; trialFin?: unknown; periodoInicio?: unknown; periodoFin?: unknown },
 ): ContratoVigente | null {
   if (!esSnapshotContratoCompatible(snapshot) || !Number.isSafeInteger(revision) || (revision as number) < 1) return null;
   const contrato = snapshot as SnapshotContrato;
@@ -48,10 +60,11 @@ export function validarContrato(
     estado,
     trialFin,
     periodoFin,
+    vigenciaComercial: proyectarVigenciaComercial(lifecycle),
   };
 }
 
-export function proyectarCondiciones(contrato: Pick<ContratoVigente, "snapshot" | "referencia">): CondicionesComercialesTenant {
+export function proyectarCondiciones(contrato: Pick<ContratoVigente, "snapshot" | "referencia" | "vigenciaComercial">): CondicionesComercialesTenant {
   const snapshot = contrato.snapshot;
   const limites = Object.fromEntries(Object.entries(snapshot.limites)
     .filter(([, value]) => !!value && typeof value.unidad === "string"
@@ -69,7 +82,7 @@ export function proyectarCondiciones(contrato: Pick<ContratoVigente, "snapshot" 
     planVersion: snapshot.planVersion,
     periodicidad: snapshot.periodicidad,
     precio: { importe: snapshot.precio.importe, moneda: snapshot.precio.moneda },
-    vigencia: { inicio: snapshot.vigencia.inicio, fin: snapshot.vigencia.fin },
+    vigencia: contrato.vigenciaComercial ?? { inicio: snapshot.vigencia.inicio, fin: snapshot.vigencia.fin },
     capacidades: [...snapshot.capacidades].sort(),
     limites,
     fiscalidad,

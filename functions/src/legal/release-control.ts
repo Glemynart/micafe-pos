@@ -148,6 +148,7 @@ export async function transicionarExigibilidadLegal(
       if (company?.estado !== "activa" && company?.estado !== "trial") failed("LEGAL_TENANT_NOT_ACTIVE");
       const contract = await leerContratoVigenteEnTransaccion(db, tx, input.empresaId);
       if (!contract) failed("LEGAL_CURRENT_CONTRACT_NOT_VERIFIABLE");
+      if (contract.estado === "active" && !contract.vigenciaComercial) failed("LEGAL_COMMERCIAL_TERM_NOT_CURRENT");
       const relationsRef = db.collection("suscripciones").doc(input.empresaId).collection("relaciones");
       const [subscriptionSnap, relationControlSnap] = await Promise.all([
         tx.get(db.collection("suscripciones").doc(input.empresaId)),

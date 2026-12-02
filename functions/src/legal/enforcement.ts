@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { esFechaComercial, esSnapshotContratoCompatible } from "../../../lib/suscripciones/contrato";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
-import { hashCondicionesComerciales, proyectarCondiciones, type ContratoVigente } from "./contract-conditions";
+import { hashCondicionesComerciales, proyectarCondiciones, proyectarVigenciaComercial, type ContratoVigente } from "./contract-conditions";
 import { leerSnapshotAnexoTenantActual } from "./current-annex";
 import type { TenantAnnexResult } from "./tenant-annex";
 import { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
@@ -108,6 +108,11 @@ async function leerContratoActual(db: any, empresaId: string, tx?: any) {
       hashCondiciones: hashCondicionesComerciales(proyectarCondiciones({
         referencia: currentContractReference(relation.revision, relation.relacionId)!,
         snapshot: relation.snapshotContrato,
+        vigenciaComercial: proyectarVigenciaComercial({
+          estado: relation.estado,
+          periodoInicio: relation.periodoInicio ?? subscription?.periodoInicio,
+          periodoFin: relation.periodoFin ?? subscription?.periodoFin,
+        }),
       })),
       trialFin: relation.trialFin ?? subscription?.trialFin ?? relation.snapshotContrato.vigencia.fin,
       periodoFin: relation.periodoFin ?? subscription?.periodoFin ?? relation.snapshotContrato.vigencia.fin,
@@ -124,6 +129,7 @@ async function leerContratoActual(db: any, empresaId: string, tx?: any) {
     hashCondiciones: hashCondicionesComerciales(proyectarCondiciones({
       referencia: currentContractReference(subscription.revision)!,
       snapshot: subscription.snapshotContrato,
+      vigenciaComercial: proyectarVigenciaComercial(subscription),
     })),
     trialFin: subscription.trialFin ?? subscription.snapshotContrato.vigencia.fin,
     periodoFin: subscription.periodoFin ?? subscription.snapshotContrato.vigencia.fin,

@@ -80,6 +80,7 @@ async function leerContratoVigente(db: any, empresaId: string): Promise<Contrato
   if (relation) return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId, {
     estado: relation.estado,
     trialFin: relation.trialFin ?? subscription?.trialFin,
+    periodoInicio: relation.periodoInicio ?? subscription?.periodoInicio,
     periodoFin: relation.periodoFin ?? subscription?.periodoFin,
   });
   if (subscription?.empresaId !== empresaId) return null;
@@ -107,6 +108,7 @@ export async function leerContratoVigenteEnTransaccion(db: any, tx: any, empresa
     return validarContrato(relation.snapshotContrato, relation.revision, relation.relacionId, {
       estado: relation.estado,
       trialFin: relation.trialFin ?? subscription?.trialFin,
+      periodoInicio: relation.periodoInicio ?? subscription?.periodoInicio,
       periodoFin: relation.periodoFin ?? subscription?.periodoFin,
     });
   }
