@@ -451,6 +451,14 @@
       ]
     },
     {
+      "collectionGroup": "suscripciones",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "empresaId", "order": "ASCENDING" },
+        { "fieldPath": "creadaEn", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "privacidad_entradas_publicas",
       "queryScope": "COLLECTION",
       "fields": [
