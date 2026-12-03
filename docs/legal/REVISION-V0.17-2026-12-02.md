@@ -95,3 +95,64 @@ La revisión corrige errores e inconsistencias materiales y deja los cuatro docu
 - El recorrido 12/12 documentado antes corresponde al candidato `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`; no se atribuye al HEAD actual. La evidencia exacta de cada componente y la limitación de cobertura están en [REVALIDACION-PR709-STAGING-2026-12-03](evidence/REVALIDACION-PR709-STAGING-2026-12-03.md).
 - La lectura de producción sigue mostrando `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb` en App Hosting, Rules distintas del HEAD y ausencia de las cinco Functions de anexo. `/terminos` continúa como `Borrador · no exigible`. El corte de staging no modificó producción.
 - Dictamen técnico actualizado: el smoke integral actual de staging pasó **11/11** y la CI del HEAD `857fb191726436a0356953a88f76c9bf04fbb586` quedó verde. Ya no está pendiente repetir esa validación; solo se repetirá si cambia el código de ejecución, Rules o Functions. El PR sigue **NO APROBADO PARA MERGE** porque el merge promueve automáticamente App Hosting a producción cuando las Rules productivas difieren de las del candidato y faltan las cinco Functions del anexo; además, el PR no tiene review registrada. Esto bloquea la integración de este release, no la implementación sintética en staging. La publicación/aceptación contractual permanece bloqueada por los hallazgos jurídicos y operativos ya enumerados; esta evidencia no los resuelve.
+
+## Revalidación contractual de Google Cloud — 2026-12-03
+
+La revisión pública actual confirma que los términos de Firebase fueron modificados
+el 2026-09-24. La tabla oficial ubica Cloud Firestore, Cloud Functions, Cloud
+Storage, Firebase App Hosting y Firebase Authentication bajo Google Cloud
+Platform Terms; Firebase Cloud Messaging aparece bajo Google APIs Terms, los Firebase Data Processing and Security Terms y el Firebase Paid Services Agreement. Los términos de Firebase declaran
+que el uso de sus servicios corresponde a una actividad comercial/profesional,
+salvo que aplique un acuerdo offline de Google Cloud. El prestador reportó
+aceptación online y no reportó un contrato offline. Esto es coherente con que no
+exista un PDF firmado aparte, pero no permite verificar qué cuenta aceptó,
+cuándo ni qué versión quedó vinculada al proyecto.
+
+Los Google Cloud Platform Terms definen su vigencia por aceptación del cliente y
+remiten al Cloud Data Processing Addendum para el tratamiento de Customer Data.
+Por tanto, la falta de un contrato firmado aparte no demuestra que falte todo
+instrumento de tratamiento; la cuenta/aceptación efectiva y la versión aplicable
+siguen sin evidencia independiente. La documentación pública indica que, sin
+selección de ubicación de datos para el servicio, Google puede tratar datos en
+instalaciones propias o de sus agentes; Authentication procesa exclusivamente
+desde Estados Unidos, mientras Firestore, Functions, Storage y Messaging son
+servicios globales sujetos a la selección y términos específicos aplicables.
+
+### Avisos de contenido y uso de la plataforma
+
+El §3.6 de los Google Cloud Platform Terms exige, si el uso principal de GCP
+consiste en alojar contenido de terceros o facilitar ventas de bienes/servicios
+entre terceros en la plataforma: (a) publicar una política que defina contenido
+prohibido; (b) mantener un método público para recibir avisos de infracción,
+además de un canal monitoreado de comunicaciones con Google; y (c) revisar y
+atender oportunamente los avisos y retirar contenido cuando corresponda.
+
+El POS permite a los negocios administrar pedidos, clientes y ventas entre el
+negocio y sus compradores. Esto podría encajar en “facilitar” una venta en la
+plataforma, aunque la documentación pública de Google no define si un POS que
+registra operaciones presenciales/offline satisface ese supuesto. Como criterio
+conservador, este requisito se trata como potencialmente aplicable hasta que se
+confirme lo contrario. Los términos de trabajo ya prohíben introducir contenido
+ilícito o usar el servicio contra la ley, pero el canal manual de correo no tuvo
+prueba de recepción/monitoreo y el texto sigue en borrador. No se afirma que
+exista incumplimiento ni que Google haya emitido una notificación.
+
+Antes de declarar lista la publicación se requiere: publicar una política
+explícita de uso/contenido prohibido y el método de notificación que se va a
+atender; asignar revisión oportuna y un criterio de restricción/eliminación
+cuando proceda; y confirmar que el administrador monitorea las notificaciones
+de Google Cloud. El correo de contacto ya declarado podría servir como método
+público si su acceso y monitoreo quedan confirmados. No se conectó el buzón, no
+se envió correo a Google ni a terceros, y no se cambió configuración de
+producción.
+
+Fuentes oficiales consultadas el 2026-12-03:
+
+- [Firebase Terms of Service](https://firebase.google.com/terms), fecha de
+  modificación 2026-09-24, tabla de productos y nota de ubicación.
+- [Google Cloud Platform Terms of Service](https://cloud.google.com/terms/),
+  secciones 3.2, 3.6 y 5.2.
+- [Firebase Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms/),
+  fecha de modificación 2024-08-21.
+- [Privacy and Security in Firebase](https://firebase.google.com/support/privacy/),
+  ubicación por producto.
