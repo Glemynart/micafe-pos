@@ -1,7 +1,7 @@
 # Revalidación técnica de PR #709 en staging — 2026-12-03
 
 **Resultado técnico del corte de staging:** PASS — suite de privacidad 5/5 y smoke del anexo 11/11.
-**Dictamen de merge:** **NO APROBADO PARA MERGE** mientras el corte productivo siga desalineado.  
+**Dictamen de merge:** **NO APROBADO PARA MERGE** mientras el corte productivo siga desalineado.
 **Alcance:** staging, cuentas y datos sintéticos. Producción quedó en solo lectura.
 
 ## Identidad del despliegue de staging
@@ -22,7 +22,7 @@
 
 ## Smoke autenticado ejecutado
 
-Comando: `npm run e2e:privacy:staging`  
+Comando: `npm run e2e:privacy:staging`
 Resultado: **5/5 PASS**, en Chromium contra el frontend y Functions de `micafe-pos-staging`.
 
 1. Backoffice tramita un reclamo sintético de principio a fin y preserva el aislamiento entre tenants.
