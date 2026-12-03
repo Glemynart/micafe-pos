@@ -3,6 +3,12 @@
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
 Preparación: 2026-11-23; revisión documental más reciente: 2026-12-03. Versión de trabajo: `0.17`.
 
+La reconciliación vigente de los cuatro textos y del estado técnico posterior al
+merge de #709 está en
+[RECONCILIACION-LEGAL-V0.17-2026-12-03](RECONCILIACION-LEGAL-V0.17-2026-12-03.md).
+La instantánea de producción posterior a #714 que aparece al final de este
+README es anterior al corte de #709 y quedó supersedida por esa reconciliación.
+
 ADR-SAAS-115 (aceptado el 2026-11-30) habilita implementar enforcement de
 aceptación limitado por tenant para Diana. No cambia el estado de borrador de la
 v0.17 ni autoriza publicarla o aceptarla antes de cerrar los gates documentales,
@@ -468,6 +474,31 @@ avisos que se monitoree y atención oportuna si corresponde. El contacto Gmail
 manual no se probó y no se afirma recepción verificada. Véase la
 [revalidación v0.17](REVISION-V0.17-2026-12-02.md). La publicación y aceptación
 siguen desactivadas; esta nota no modifica los documentos públicos ni producción.
-## Revalidación de producción posterior a PR #714 — 2026-12-03
+## Instantánea histórica posterior a PR #714, anterior a #709 — 2026-12-03
 
-PR #714 llevó App Hosting a `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb` mediante el rollout automático `rollout-2026-12-03-001`; no desplegó Functions o Rules. La revalidación read-only actualizó la fotografía inicial: producción sigue sin las Functions de exigibilidad y del anexo, y mantiene Rules anteriores que no coinciden con el código versionado. Las rutas públicas responden 200, pero términos, privacidad y anexo muestran `Borrador · no exigible`; la ruta de solicitudes de privacidad informa que el canal está temporalmente no disponible. No publicar ni aceptar con ese corte. Ver [preflight posterior a #714](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md) y [evidencia del rollout](evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).
+Esta fotografía corresponde al intervalo entre los merges de #714 y #709. No
+describe el estado posterior al corte coordinado de #709. Sus datos y límites
+se conservan como historial en [preflight posterior a #714](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md)
+y [evidencia del rollout](evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).
+
+## Reconciliación actual posterior a PR #709 — 2026-12-03
+
+PR #709 quedó integrado por squash en `main@4e7250e21c8aa6460bc45d2309bd1d20f7cbab54`.
+El corte productivo coordinado incorporó sus Rules y el codebase `saas-legal`
+con identidad runtime dedicada; App Hosting sirve las páginas legales como
+v0.17 `Borrador · no exigible`. El bundle continúa en `PREPARACION`, no hay
+aceptación registrada de Diana y no se habilitó la recepción pública real de
+reclamos. La habilitación técnica no vuelve vigentes los textos.
+
+El smoke integral de ADR-SAAS-116 en staging pasó 11/11 escenarios con fixtures
+sintéticos, versiones exactas de frontend/Rules/Functions y limpieza comprobada.
+No es evidencia de un smoke autenticado de producción. El backend
+`cambiarFacultadesOperadorSaas` se actualizó de forma puntual para admitir la
+nueva facultad; todavía no se asignó a ningún operador.
+
+El inventario IAM read-only del 2026-12-03 encontró 131 Functions activas: 16
+`saas-legal` usan una identidad dedicada y 115 siguen en la cuenta Compute
+predeterminada con `roles/editor`; además, seis jobs de Scheduler usan esa misma
+cuenta. No se retiró `roles/editor`. Detalle: [inventario IAM actual](evidence/IAM-RUNTIME-PRODUCCION-READONLY-2026-12-03.md).
+Las conclusiones de contenido, hechos pendientes y límites de publicación están
+en la [reconciliación v0.17](RECONCILIACION-LEGAL-V0.17-2026-12-03.md).
