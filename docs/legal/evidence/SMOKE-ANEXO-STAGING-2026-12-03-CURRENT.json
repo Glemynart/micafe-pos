@@ -1,0 +1,60 @@
+{
+  "environment": "STAGING_SYNTHETIC_ONLY",
+  "projectId": "micafe-pos-staging",
+  "frontendOrigin": "https://micafe-pos--micafe-pos-staging.us-central1.hosted.app",
+  "functionsBaseUrl": "https://us-central1-micafe-pos-staging.cloudfunctions.net",
+  "candidateCodeCommit": "9e6bd872f412c44941df2f69fb2ab1e11b5f3400",
+  "scenarios": [
+    {
+      "name": "autenticación sintética y consulta de estado del tenant",
+      "result": "PASS"
+    },
+    {
+      "name": "Firestore Rules bloquea lectura directa del expediente privado",
+      "result": "PASS"
+    },
+    {
+      "name": "declaración pendiente, vinculación a instrucciones e idempotencia",
+      "result": "PASS"
+    },
+    {
+      "name": "aislamiento tenant: el vecino no consulta ni lee la declaración ajena",
+      "result": "PASS"
+    },
+    {
+      "name": "la callable deniega al operador sin facultad específica",
+      "result": "PASS"
+    },
+    {
+      "name": "listado privado visible únicamente al verificador facultado",
+      "result": "PASS"
+    },
+    {
+      "name": "UI de Backoffice inicia sesión y muestra la declaración sintética",
+      "result": "PASS"
+    },
+    {
+      "name": "verificación independiente crea snapshot versionado con identidad cotejada",
+      "result": "PASS"
+    },
+    {
+      "name": "Backoffice oculta la función a un operador sin la facultad dedicada",
+      "result": "PASS"
+    },
+    {
+      "name": "revocación conserva las tres versiones y actualiza el estado activo",
+      "result": "PASS"
+    },
+    {
+      "name": "el smoke no crea aceptación contractual ni activa el release",
+      "result": "PASS"
+    }
+  ],
+  "productionTouched": false,
+  "realAcceptanceCreated": false,
+  "realDataUsed": false,
+  "emailsSent": false,
+  "storageChanged": false,
+  "syntheticDataCleanupVerified": true,
+  "testCommand": "npx playwright test -c playwright.privacy-staging.config.ts --grep 'ADR-SAAS-116'"
+}

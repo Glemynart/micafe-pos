@@ -1,6 +1,6 @@
 # Revalidación técnica de PR #709 en staging — 2026-12-03
 
-**Resultado técnico del corte de staging:** PASS para el flujo de privacidad ejecutado.  
+**Resultado técnico del corte de staging:** PASS — suite de privacidad 5/5 y smoke del anexo 11/11.
 **Dictamen de merge:** **NO APROBADO PARA MERGE** mientras el corte productivo siga desalineado.  
 **Alcance:** staging, cuentas y datos sintéticos. Producción quedó en solo lectura.
 
@@ -35,7 +35,7 @@ La suite limpia sus cuentas y fixtures sintéticos; el resultado local `.last-ru
 
 ## Evidencia histórica del anexo y límite de cobertura
 
-La prueba integral de declaración, verificación, snapshot, revocación y limpieza **12/12 PASS** registrada en [SMOKE-ANEXO-STAGING-2026-12-03](SMOKE-ANEXO-STAGING-2026-12-03.md) corresponde al commit anterior `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`. No se atribuye ese resultado al HEAD actual. En este corte actual se cotejaron el frontend, las Functions y Rules y se pasó el smoke de privacidad 5/5; falta repetir el recorrido integral del anexo sobre el HEAD actual para cerrar ese control de aceptación técnica.
+La prueba integral **12/12 PASS** en [SMOKE-ANEXO-STAGING-2026-12-03](SMOKE-ANEXO-STAGING-2026-12-03.md) es histórica y corresponde a `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`. Después de esta revalidación se repitió el recorrido integral contra el corte actual `9e6bd872f412c44941df2f69fb2ab1e11b5f3400`; el resultado y sus límites se registran en la sección “Smoke integral actual de ADR-SAAS-116” al final de este documento.
 
 ## Verificación de solo lectura de producción
 
@@ -48,4 +48,14 @@ La prueba integral de declaración, verificación, snapshot, revocación y limpi
 
 ## Dictamen
 
-CI del HEAD de #709 está verde y el frontend/Functions/Rules de staging fueron cotejados. El recorrido genérico de privacidad pasó 5/5, pero el recorrido integral 12/12 del anexo es evidencia histórica de otro SHA. El merge puede disparar la promoción automática de App Hosting a producción, donde el backend y las Rules no están alineados; además, los documentos siguen en borrador. Por ambos motivos el dictamen actual es **NO APROBADO PARA MERGE**. Esto no rechaza el diseño de ADR-SAAS-116: mantiene pendiente la prueba integral actual y un release productivo separado y autorizado.
+CI del HEAD registrado en esta revalidación estaba verde y el frontend/Functions/Rules de staging se cotejaron. El smoke genérico de privacidad pasó 5/5 y el smoke integral actual del anexo pasó 11/11 escenarios. El merge sigue bloqueado: promovería automáticamente App Hosting a producción antes de alinear Functions/Rules; los documentos siguen en borrador y #709 no tiene review registrada. El dictamen **NO APROBADO PARA MERGE** no rechaza ADR-SAAS-116 ni el cambio funcional; indica que no se debe integrar hasta resolver la condición de release y revisar el nuevo HEAD.
+
+## Smoke integral actual de ADR-SAAS-116 — 2026-12-03
+
+- App Hosting/Functions/Rules bajo prueba: proyecto `micafe-pos-staging`, App Hosting `build-2026-12-03-002` (`READY`, fuente exacta `9e6bd872f412c44941df2f69fb2ab1e11b5f3400`), las cinco Functions `saas-legal` activas y ruleset `34316292-d012-4889-9216-08b47ec0d475` cotejado arriba.
+- Comando: `npx playwright test -c playwright.privacy-staging.config.ts --grep 'ADR-SAAS-116'`. Resultado: **1/1 prueba PASS; 11/11 escenarios PASS**.
+- Cobertura: autenticación de cuatro identidades sintéticas; consulta tenant; Rules niega lectura privada; declaración e idempotencia; tenant vecino aislado; callable y UI denegadas sin facultad; lista privada solo para verificador; sesión Backoffice y verificación independiente; snapshot/versiones; revocación con historial preservado; ausencia de aceptación contractual y de activación del release.
+- Limpieza comprobada: `syntheticDataCleanupVerified=true`; se borraron documentos y subcolecciones identificados por los IDs únicos de la prueba, sus comandos/auditorías y las cuatro identidades Auth. No quedaron fixtures. No se usaron datos reales, no se enviaron correos, no se escribió Storage y producción permaneció intacta.
+- Evidencias reproducibles: [JSON de escenarios](SMOKE-ANEXO-STAGING-2026-12-03-CURRENT.json) y [captura sintética de la verificación](SMOKE-ANEXO-STAGING-2026-12-03-CURRENT.png). La captura corresponde al fixture sintético y no a Diana.
+- Hallazgo corregido en el harness: la verificación exige versiones de conservación y controles de seguridad; el smoke ahora las completa. El `finally` elimina y verifica también comandos del tenant y guarda el JSON de resultado como artefacto.
+- Esta prueba valida exclusivamente la implementación sintética del anexo en staging. No declara aptos ni publica los documentos legales, no crea aceptación real y no desbloquea el merge mientras siga el desajuste productivo descrito.
