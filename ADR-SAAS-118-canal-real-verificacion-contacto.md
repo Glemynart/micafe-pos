@@ -83,8 +83,10 @@ solas los requisitos colombianos.
   autoridad asociada a la versión anterior.
 - El token aleatorio se persiste como hash, vence en no más de diez minutos, se
   consume una vez y no aparece en logs, UI de Backoffice ni eventos. Reintentos
-  y reenvíos son limitados e idempotentes; errores externos no revelan si un
-  destino existe.
+  La designación admite máximo tres desafíos dentro de una ventana de una hora;
+  mientras un desafío esté vigente no se crea otro. El identificador del desafío
+  sirve como clave de idempotencia de la entrega. Los errores externos no revelan
+  si un destino existe.
 - La evidencia privada registra versiones, referencia de entrega y resultado,
   UID del operador iniciador, UID del admin tenant que verificó y fechas de
   servidor. No registra token ni cuerpo del mensaje en auditoría.

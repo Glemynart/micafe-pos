@@ -33,6 +33,9 @@ export type ContactAuthoritySnapshot = {
     pruebaCanalRef: string;
     designadoEn: string;
     verificadoEn: string;
+    iniciadoPorUid: string;
+    verificadoPorUid: string;
+    metodoVerificacion: "SESION_ADMIN_TENANT" | "OPERADOR_SINTETICO";
   };
 };
 
@@ -146,7 +149,9 @@ export function validarAutoridadContacto(value: unknown, projectId: string, empr
   return validId(contact.id) && validVersion(contact.version) && validVersion(contact.designacionVersion) && value.revision === contact.version
     && typeof contact.canal === "string" && channels.has(contact.canal)
     && validRef(contact.designacionRef) && validRef(contact.pruebaCanalRef)
-    && validDate(contact.designadoEn) && validDate(contact.verificadoEn);
+    && validDate(contact.designadoEn) && validDate(contact.verificadoEn)
+    && validId(contact.iniciadoPorUid) && validId(contact.verificadoPorUid)
+    && contact.metodoVerificacion === "SESION_ADMIN_TENANT";
 }
 
 /** Builds a canonical, tenant-bound annex only from server-maintained verified source records. */

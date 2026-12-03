@@ -44,7 +44,7 @@ test("Emulator: recibo contractual es atómico, append-only e idempotente ante c
   const releaseRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
 const annexAuthority = {
   schemaVersion: 1, projectId: "demo-legal-acceptance", empresaId, revision: 1, estado: "ACTIVO",
-  contacto: { id: `contact-${runId}`, version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO", designacionRef: `designation:${runId}`, pruebaCanalRef: `channel:${runId}`, designadoEn: "2026-11-27T15:00:00.000Z", verificadoEn: "2026-11-27T15:05:00.000Z" },
+  contacto: { id: `contact-${runId}`, version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO", designacionRef: `designation:${runId}`, pruebaCanalRef: `channel:${runId}`, designadoEn: "2026-11-27T15:00:00.000Z", verificadoEn: "2026-11-27T15:05:00.000Z", iniciadoPorUid: `operator-${runId}`, verificadoPorUid: uid, metodoVerificacion: "SESION_ADMIN_TENANT" },
 };
 const annexRecord = {
   schemaVersion: 1, empresaId, revision: 1, estado: "VERIFICADO",
@@ -70,7 +70,7 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
       contacto: {
         id: `contact-${runId}`, canal: "EMAIL_VERIFICADO", destino: "synthetic-contact@example.invalid",
         referenciaDesignacion: `designation:${runId}`, designadoEn: "2026-11-27T15:00:00.000Z",
-        verificadoPorUid: "operator-synthetic",
+        verificadoPorUid: uid,
       },
     });
     await db.collection("saas_legal_tenant_annexes").doc(empresaId).set(annexRecord);

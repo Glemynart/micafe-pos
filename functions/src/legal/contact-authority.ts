@@ -38,11 +38,13 @@ type PendingContactChallenge = {
   channelProofRef: string;
   designationAt: string;
   designationVersion: number;
+  initiatedByUid: string;
   tokenSha256: string;
   expectedVersion: number;
   createdAt: string;
   expiresAt: string;
   state: "PENDING" | "DELIVERED" | "FAILED" | "CONSUMED";
+  attempts: number;
   deliveryRef?: string;
 };
 
@@ -50,7 +52,10 @@ export type ContactAuthorityRepository = {
   createPending(input: Omit<PendingContactChallenge, "expectedVersion">, authorize?: (tx: any) => Promise<void>): Promise<number | null>;
   markDelivered(projectId: string, empresaId: string, challengeId: string, deliveryRef: string, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
   markFailed(projectId: string, empresaId: string, challengeId: string, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
-  consume(input: { projectId: string; empresaId: string; operatorUid: string; challengeId: string; tokenSha256: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<ContactAuthoritySnapshot | null>;
+  consume(input: {
+    projectId: string; empresaId: string; verifierUid: string; verifierType: "SESION_ADMIN_TENANT" | "OPERADOR_SINTETICO";
+    challengeId: string; tokenSha256: string; now: string;
+  }, authorize?: (tx: any) => Promise<void>): Promise<ContactAuthoritySnapshot | null>;
   revoke(input: { projectId: string; empresaId: string; actorUid: string; eventId: string; now: string }, authorize?: (tx: any) => Promise<void>): Promise<boolean>;
   readActive(projectId: string, empresaId: string, transaction?: any): Promise<ContactAuthoritySnapshot | null>;
 };
@@ -114,10 +119,12 @@ export function createContactAuthorityWorkflow({
       channelProofRef: `channel:${challengeId}`,
       designationAt: designation.designationAt,
       designationVersion: designation.designationVersion,
+      initiatedByUid: input.operatorUid,
       tokenSha256: hashToken(token),
       createdAt: new Date(issuedAt).toISOString(),
       expiresAt: new Date(expiresAt).toISOString(),
       state: "PENDING",
+      attempts: 0,
     };
     const expectedVersion = await repository.createPending(record, authorize);
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion! < 1) throw new Error("CONTACT_AUTHORITY_CHALLENGE_NOT_CREATED");
@@ -159,12 +166,15 @@ export function createContactAuthorityWorkflow({
     const authority = await repository.consume({
       projectId: input.projectId,
       empresaId: input.empresaId,
-      operatorUid: input.operatorUid,
+      verifierUid: input.operatorUid,
+      verifierType: "OPERADOR_SINTETICO",
       challengeId: input.challengeId,
       tokenSha256: hashToken(input.token),
       now: new Date(current).toISOString(),
-    }, authorize).catch(() => null);
-    if (!authority || !validarAutoridadContacto(authority, input.projectId, input.empresaId)) throw new Error("CONTACT_AUTHORITY_CHALLENGE_INVALID");
+    }, authorize);
+    if (!authority || authority.estado !== "ACTIVO" || authority.contacto.metodoVerificacion !== "OPERADOR_SINTETICO") {
+      throw new Error("CONTACT_AUTHORITY_CHALLENGE_INVALID");
+    }
     return Object.freeze({ verified: true, contactId: authority.contacto.id, version: authority.contacto.version });
   }
 
@@ -190,6 +200,48 @@ export function createContactAuthorityWorkflow({
   return Object.freeze({ begin, verify, revoke });
 }
 
+/** Tenant-side verification: only a server-authorized admin session can consume the challenge. */
+export function createTenantContactVerificationWorkflow({
+  repository,
+  authorizeTenantAdmin,
+  now = () => Date.now(),
+}: {
+  repository: ContactAuthorityRepository;
+  authorizeTenantAdmin: (input: { projectId: string; empresaId: string; uid: string }, tx?: any) => Promise<boolean>;
+  now?: () => number;
+}) {
+  if (!repository || typeof authorizeTenantAdmin !== "function") throw new Error("CONTACT_AUTHORITY_NOT_CONFIGURED");
+
+  async function verify(input: { projectId: string; empresaId: string; tenantAdminUid: string; challengeId: string; token: string }) {
+    if (!idPattern.test(input.projectId) || !idPattern.test(input.empresaId) || !idPattern.test(input.tenantAdminUid)
+      || !idPattern.test(input.challengeId) || !tokenPattern.test(input.token)) {
+      throw new Error("CONTACT_AUTHORITY_CHALLENGE_INVALID");
+    }
+    const authorize = async (tx?: any) => {
+      if (await authorizeTenantAdmin({ projectId: input.projectId, empresaId: input.empresaId, uid: input.tenantAdminUid }, tx) !== true) {
+        throw new Error("CONTACT_AUTHORITY_TENANT_ADMIN_UNAUTHORIZED");
+      }
+    };
+    const current = now();
+    if (!Number.isFinite(current)) throw new Error("CONTACT_AUTHORITY_CLOCK_INVALID");
+    const authority = await repository.consume({
+      projectId: input.projectId,
+      empresaId: input.empresaId,
+      verifierUid: input.tenantAdminUid,
+      verifierType: "SESION_ADMIN_TENANT",
+      challengeId: input.challengeId,
+      tokenSha256: hashToken(input.token),
+      now: new Date(current).toISOString(),
+    }, authorize);
+    if (!authority || !validarAutoridadContacto(authority, input.projectId, input.empresaId)) {
+      throw new Error("CONTACT_AUTHORITY_CHALLENGE_INVALID");
+    }
+    return Object.freeze({ verified: true, contactId: authority.contacto.id, version: authority.contacto.version });
+  }
+
+  return Object.freeze({ verify });
+}
+
 export function createFirestoreContactAuthorityRepository({ db, serverTimestamp }: { db: any; serverTimestamp: () => unknown }): ContactAuthorityRepository {
   if (!db || typeof db.runTransaction !== "function" || typeof serverTimestamp !== "function") throw new Error("CONTACT_AUTHORITY_STORE_NOT_CONFIGURED");
   const empresaRef = (empresaId: string) => db.collection("empresas").doc(empresaId);
@@ -198,6 +250,8 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
   const releaseControlRef = (empresaId: string) => db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
   const eventRef = (empresaId: string, id: string) => tenantRef(empresaId).collection("events").doc(id);
   const challengeRef = (empresaId: string, id: string) => tenantRef(empresaId).collection("challenges").doc(id);
+  const challengeLimitRef = (empresaId: string, designationVersion: number) =>
+    tenantRef(empresaId).collection("challenge_limits").doc(`v${String(designationVersion).padStart(6, "0")}`);
   const versionId = (version: number) => `v${String(version).padStart(6, "0")}`;
 
   return Object.freeze({
@@ -208,23 +262,60 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           const root = tenantRef(input.empresaId);
           const challenge = challengeRef(input.empresaId, input.challengeId);
           const designation = designationRef(input.empresaId);
-          const [empresaSnap, rootSnap, challengeSnap, designationSnap] = await Promise.all([
-            tx.get(empresaRef(input.empresaId)), tx.get(root), tx.get(challenge), tx.get(designation),
+          const limit = challengeLimitRef(input.empresaId, input.designationVersion);
+          const [empresaSnap, rootSnap, challengeSnap, designationSnap, limitSnap] = await Promise.all([
+            tx.get(empresaRef(input.empresaId)), tx.get(root), tx.get(challenge), tx.get(designation), tx.get(limit),
           ]);
           const current = rootSnap.exists ? rootSnap.data() : null;
           const currentDesignation = designationSnap.exists ? designationSnap.data() : null;
-          if (!empresaSnap.exists || challengeSnap.exists || current && (current.projectId !== input.projectId || current.empresaId !== input.empresaId
+          if (!empresaSnap.exists || challengeSnap.exists || !idPattern.test(input.challengeId) || !idPattern.test(input.initiatedByUid)
+            || !/^[a-f0-9]{64}$/.test(input.tokenSha256) || !validDate(input.createdAt) || !validDate(input.expiresAt)
+            || Date.parse(input.expiresAt) <= Date.parse(input.createdAt)
+            || Date.parse(input.expiresAt) - Date.parse(input.createdAt) > 10 * 60_000
+            || input.state !== "PENDING" || input.attempts !== 0 || !refPattern.test(input.channelProofRef)
+            || current && (current.projectId !== input.projectId || current.empresaId !== input.empresaId
             || !Number.isSafeInteger(current.revision) || current.revision < 0)
             || !validarDesignacionContactoPendiente(currentDesignation, {
               projectId: input.projectId, empresaId: input.empresaId, contactId: input.contactId,
               channel: input.channel, designationRef: input.designationRef, designationVersion: input.designationVersion,
             })) return null;
+          const priorLimit = limitSnap.exists ? limitSnap.data() : null;
+          let activeChallengeToExpire: any = null;
+          if (priorLimit) {
+            if (priorLimit.schemaVersion !== 1 || priorLimit.projectId !== input.projectId || priorLimit.empresaId !== input.empresaId
+              || priorLimit.designationVersion !== input.designationVersion || !validDate(priorLimit.windowStartedAt)
+              || !Number.isSafeInteger(priorLimit.sentCount) || priorLimit.sentCount < 1 || priorLimit.sentCount > 3
+              || priorLimit.activeChallengeId !== null && !idPattern.test(priorLimit.activeChallengeId)) return null;
+            if (priorLimit.activeChallengeId) {
+              const activeChallengeRef = challengeRef(input.empresaId, priorLimit.activeChallengeId);
+              const activeSnap = await tx.get(activeChallengeRef);
+              if (!activeSnap.exists) return null;
+              const active = activeSnap.data();
+              if (["PENDING", "DELIVERED"].includes(active.state)) {
+                if (!validDate(active.expiresAt)) return null;
+                if (Date.parse(active.expiresAt) > Date.parse(input.createdAt)) return null;
+                activeChallengeToExpire = activeChallengeRef;
+              }
+            }
+          }
+          const withinWindow = priorLimit && Date.parse(input.createdAt) < Date.parse(priorLimit.windowStartedAt) + 60 * 60_000;
+          const sentCount = withinWindow ? priorLimit.sentCount : 0;
+          if (sentCount >= 3) return null;
           const expectedVersion = (current?.revision ?? 0) + 1;
           tx.create(challenge, { ...input, expectedVersion });
+          if (activeChallengeToExpire) tx.update(activeChallengeToExpire, { state: "FAILED", failedAt: serverTimestamp(), tokenSha256: null });
+          const limitData = {
+            schemaVersion: 1, projectId: input.projectId, empresaId: input.empresaId,
+            designationVersion: input.designationVersion,
+            windowStartedAt: withinWindow ? priorLimit.windowStartedAt : input.createdAt,
+            sentCount: sentCount + 1, activeChallengeId: input.challengeId, actualizadoEn: serverTimestamp(),
+          };
+          if (limitSnap.exists) tx.set(limit, limitData);
+          else tx.create(limit, limitData);
           tx.create(eventRef(input.empresaId, `challenge-${input.challengeId}`), {
             schemaVersion: 1, tipo: "VERIFICACION_INICIADA", empresaId: input.empresaId, projectId: input.projectId,
             challengeId: input.challengeId, contactId: input.contactId, version: expectedVersion,
-            referenciaDesignacion: input.designationRef, creadoEn: serverTimestamp(),
+            referenciaDesignacion: input.designationRef, iniciadoPorUid: input.initiatedByUid, creadoEn: serverTimestamp(),
           });
           return expectedVersion;
         });
@@ -290,7 +381,7 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           if (!empresaSnap.exists || !pending || pending.projectId !== input.projectId || pending.empresaId !== input.empresaId
             || current && (current.projectId !== input.projectId || current.empresaId !== input.empresaId
               || !Number.isSafeInteger(current.revision) || current.revision < 0)
-            || pending.state !== "DELIVERED" || !sameHash(pending.tokenSha256, input.tokenSha256)
+            || pending.state !== "DELIVERED"
             || !validarDesignacionContactoPendiente(currentDesignation, {
               projectId: input.projectId, empresaId: input.empresaId, contactId: pending.contactId,
               channel: pending.channel, designationRef: pending.designationRef, designationVersion: pending.designationVersion,
@@ -301,9 +392,26 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
             || Date.parse(pending.createdAt) > nowMs || Date.parse(pending.expiresAt) <= Date.parse(pending.createdAt)
             || Date.parse(pending.expiresAt) - Date.parse(pending.createdAt) > 10 * 60_000
             || !["EMAIL_VERIFICADO", "WHATSAPP_VERIFICADO"].includes(pending.channel)
-            || !idPattern.test(pending.contactId) || !refPattern.test(pending.designationRef)
+            || !idPattern.test(pending.contactId) || !idPattern.test(pending.initiatedByUid) || !refPattern.test(pending.designationRef)
             || !Number.isSafeInteger(pending.designationVersion) || pending.designationVersion < 1
-            || !refPattern.test(pending.channelProofRef)) return null;
+            || !refPattern.test(pending.channelProofRef) || !Number.isSafeInteger(pending.attempts)
+            || pending.attempts < 0 || pending.attempts >= 5 || !idPattern.test(input.verifierUid)
+            || !["SESION_ADMIN_TENANT", "OPERADOR_SINTETICO"].includes(input.verifierType)) return null;
+          if (!sameHash(pending.tokenSha256, input.tokenSha256)) {
+            const attempts = pending.attempts + 1;
+            const failedAt = serverTimestamp();
+            const exhausted = attempts >= 5;
+            tx.update(challenge, {
+              attempts,
+              ...(exhausted ? { state: "FAILED", failedAt, tokenSha256: null } : {}),
+            });
+            tx.create(eventRef(input.empresaId, `rejected-${input.challengeId}-${String(attempts).padStart(2, "0")}`), {
+              schemaVersion: 1, tipo: exhausted ? "VERIFICACION_BLOQUEADA" : "CODIGO_RECHAZADO",
+              empresaId: input.empresaId, projectId: input.projectId, challengeId: input.challengeId,
+              actorUid: input.verifierUid, iniciadoPorUid: pending.initiatedByUid, intentos: attempts, creadoEn: failedAt,
+            });
+            return null;
+          }
           const version = pending.expectedVersion as number;
           const activatedAt = serverTimestamp();
           const contact = {
@@ -315,6 +423,9 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
             pruebaCanalRef: pending.channelProofRef,
             designadoEn: pending.designationAt,
             verificadoEn: input.now,
+            iniciadoPorUid: pending.initiatedByUid,
+            verificadoPorUid: input.verifierUid,
+            metodoVerificacion: input.verifierType,
           } as const;
           const authority: ContactAuthoritySnapshot = {
             schemaVersion: 1, projectId: input.projectId, empresaId: input.empresaId,
@@ -323,7 +434,7 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           const versionRef = root.collection("versions").doc(versionId(version));
           const event = eventRef(input.empresaId, `verified-${input.challengeId}`);
           invalidarControlLegalPorCambioFuente({
-            tx, controlRef, controlSnap, timestamp: activatedAt, actorUid: input.operatorUid,
+            tx, controlRef, controlSnap, timestamp: activatedAt, actorUid: input.verifierUid,
             fuente: "AUTORIDAD_CONTACTO", revisionFuente: version,
           });
           tx.create(versionRef, { ...authority, creadoEn: activatedAt });
@@ -332,11 +443,18 @@ export function createFirestoreContactAuthorityRepository({ db, serverTimestamp 
           tx.update(challenge, { state: "CONSUMED", consumedAt: activatedAt, tokenSha256: null });
           tx.create(event, {
             schemaVersion: 1, tipo: "CONTACTO_VERIFICADO", empresaId: input.empresaId, projectId: input.projectId,
-            challengeId: input.challengeId, contactId: pending.contactId, version, creadoEn: activatedAt,
+            challengeId: input.challengeId, contactId: pending.contactId, version,
+            iniciadoPorUid: pending.initiatedByUid, verificadoPorUid: input.verifierUid,
+            metodoVerificacion: input.verifierType, creadoEn: activatedAt,
           });
           return authority;
         });
-      } catch { return null; }
+      } catch (error) {
+        // Keep authorization failures distinguishable for the callable's
+        // generic permission mapping; storage failures still fail closed.
+        if (error instanceof Error && error.message === "CONTACT_AUTHORITY_TENANT_ADMIN_UNAUTHORIZED") throw error;
+        return null;
+      }
     },
     async revoke(input, authorize) {
       try {
@@ -409,7 +527,7 @@ export function createVerifiedExportContactPorts({ repository, resolveDestinatio
   return Object.freeze({
     async resolveVerifiedContact({ project, tenant }: { project: string; tenant: string }) {
       const authority = await repository.readActive(project, tenant);
-      if (!authority || authority.estado !== "ACTIVO") return null;
+      if (!authority || !validarAutoridadContacto(authority, project, tenant)) return null;
       const destination = await resolveDestination(authority.contacto);
       if (!destination) return null;
       return {
@@ -421,7 +539,8 @@ export function createVerifiedExportContactPorts({ repository, resolveDestinatio
       project: string; tenant: string; contactId: string; version: number; transaction?: any;
     }) {
       const authority = await repository.readActive(project, tenant, transaction);
-      return !!authority && authority.contacto.id === contactId && authority.contacto.version === version;
+      return !!authority && validarAutoridadContacto(authority, project, tenant)
+        && authority.contacto.id === contactId && authority.contacto.version === version;
     },
   });
 }

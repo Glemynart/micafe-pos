@@ -215,6 +215,7 @@ test("ADR-SAAS-107/108/112: autoridad, destino de contacto y ficha específica s
   const suffix = randomUUID();
   const contactPath = `saas_export_contact_authorities/${suffix}`;
   const challengePath = `${contactPath}/challenges/ch-${suffix}`;
+  const challengeLimitPath = `${contactPath}/challenge_limits/v000001`;
   const eventPath = `${contactPath}/events/e-${suffix}`;
   const versionPath = `${contactPath}/versions/v000001`;
   const designationPath = `saas_export_contact_designations/${suffix}`;
@@ -236,7 +237,7 @@ test("ADR-SAAS-107/108/112: autoridad, destino de contacto y ficha específica s
     (await contextFor(fixtures.anonimo)).firestore(),
   ];
   for (const db of clients) {
-    for (const path of [contactPath, challengePath, eventPath, versionPath, designationPath, designationEventPath, annexPath, annexVersionPath]) {
+    for (const path of [contactPath, challengePath, challengeLimitPath, eventPath, versionPath, designationPath, designationEventPath, annexPath, annexVersionPath]) {
       await expectDenied(db.doc(path).get());
       await expectDenied(db.doc(path).set({ empresaId: suffix, altered: true }));
       await expectDenied(db.doc(path).delete());

@@ -113,15 +113,16 @@ test("Emulator: contacto de exportación exige facultad, contacto sintético, ca
     assert.equal((await designationRoot.get()).get("contacto.destino"), null);
     assert.equal(await manager.handle(currentActor, { accion: "CONSULTAR", empresaId }).then((value: any) => value.estado), "REVOCADO");
   } finally {
-    const [challenges, versions, authorityEvents, designationEvents, audit, obligations, deniedAudit, deniedObligations] = await Promise.all([
+    const [challenges, versions, authorityEvents, challengeLimits, designationEvents, audit, obligations, deniedAudit, deniedObligations] = await Promise.all([
       root.collection("challenges").get(), root.collection("versions").get(), root.collection("events").get(),
+      root.collection("challenge_limits").get(),
       designationRoot.collection("events").get(), db.collection("saas_auditoria").where("actor.uid", "==", uid).get(),
       db.collection("saas_auditoria_obligaciones").where("actor.uid", "==", uid).get(),
       db.collection("saas_auditoria").where("actor.uid", "==", noFacultyUid).get(),
       db.collection("saas_auditoria_obligaciones").where("actor.uid", "==", noFacultyUid).get(),
     ]);
     const batch = db.batch();
-    for (const doc of [...challenges.docs, ...versions.docs, ...authorityEvents.docs, ...designationEvents.docs, ...audit.docs, ...obligations.docs, ...deniedAudit.docs, ...deniedObligations.docs]) batch.delete(doc.ref);
+    for (const doc of [...challenges.docs, ...versions.docs, ...authorityEvents.docs, ...challengeLimits.docs, ...designationEvents.docs, ...audit.docs, ...obligations.docs, ...deniedAudit.docs, ...deniedObligations.docs]) batch.delete(doc.ref);
     batch.delete(root); batch.delete(designationRoot); batch.delete(operator); batch.delete(noFacultyOperator);
     batch.delete(db.collection("empresas").doc(empresaId));
     await batch.commit();

@@ -12,6 +12,7 @@ import {
   consultarEstadoLegalTenant as ejecutarConsultarEstadoLegalTenant,
 } from "../../functions/src/legal/handler";
 import { createContactExportManager } from "./contact-export-manager";
+import { createTenantContactVerificationManager } from "./contact-tenant-verification";
 import { createPublicPrivacyHttpHandler, resolvePublicPrivacySecurity } from "./public-privacy-http";
 import { tramitarEntradaPublicaPrivacidad } from "../../functions/src/legal/public-privacy-intake";
 import { exigirTenantActivo } from "../../functions/src/tenant-configuration/authority";
@@ -107,6 +108,29 @@ export const administrarContactoExportacionSaas = onCall(
       db: getFirestore(), projectId, allowSyntheticWrites: syntheticEmulator,
     });
     return manager.handle({ uid: token.uid, token: { saas: token.saas } }, request.data);
+  },
+);
+
+/** Consumes the one-time challenge from the verified admin session of the same tenant. */
+export const verificarContactoExportacionTenant = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    const bearer = request.rawRequest.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+    if (!request.auth || !bearer) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+    const token = await getAuth().verifyIdToken(bearer, true).catch(() => {
+      throw new HttpsError("unauthenticated", "Autenticación requerida.");
+    });
+    if (token.uid !== request.auth.uid) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+    const db = getFirestore();
+    const tenant = await exigirTenantActivo({ auth: { uid: token.uid, token: token as Record<string, unknown> } }, db, { excepcionLegal: "DOCUMENTOS" });
+    if (tenant.rol !== "admin" || token.rol !== "admin") {
+      throw new HttpsError("permission-denied", "CONTACTO_EXPORTACION_VERIFICACION_NO_AUTORIZADA");
+    }
+    const projectId = process.env.GCLOUD_PROJECT ?? process.env.GCP_PROJECT;
+    if (!projectId) throw new HttpsError("failed-precondition", "CONTACTO_EXPORTACION_VERIFICACION_NO_DISPONIBLE");
+    const syntheticEmulator = Boolean(process.env.FIRESTORE_EMULATOR_HOST) && projectId.startsWith("demo-");
+    const manager = createTenantContactVerificationManager({ db, projectId, allowSyntheticWrites: syntheticEmulator });
+    return manager.handle({ uid: token.uid, empresaId: tenant.id, rol: tenant.rol }, request.data);
   },
 );
 
