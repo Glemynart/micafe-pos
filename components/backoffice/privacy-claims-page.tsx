@@ -194,6 +194,7 @@ export function PrivacyClaimsPage() {
       {casoIncompleto && <div className="space-y-3 border-t pt-4 text-sm">
         <p className="font-medium">Recibido. Falta completar el reclamo.</p>
         <p>Plazo para solicitar la información faltante: {casoIncompleto.vencimientoRequerimiento}</p>
+        {casoIncompleto.vencimientoRespuestaOrientativo && <p>Fecha de seguimiento desde la recepción inicial: {casoIncompleto.vencimientoRespuestaOrientativo}. Revisa el caso oportunamente mientras se subsana.</p>}
         {casoIncompleto.fechaRequerimiento
           ? <>
             <p>Requerimiento enviado: {casoIncompleto.fechaRequerimiento} · referencia {casoIncompleto.requerimientoRef}</p>

@@ -78,6 +78,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await assert.rejects(send({ ...entrada, verificacionConfirmada: false }), /RECLAMO_ENTRADA_INVALIDA/);
     const radicado = await send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy });
     assert.equal(radicado.estado, "RECIBIDO");
+    assert.equal((await run(radicado.casoId, "CONSULTAR")).vencimientoRespuestaOrientativo, sumarHabiles(hoy, 15));
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal((await run(radicado.casoId, "CONSULTAR")).vencimientoRequerimiento, sumarHabiles(hoy, 5));
     const requerimiento = { accion: "REQUERIR_SUBSANACION", casoId: radicado.casoId, fechaEnvio: hoy, referencia: "requerimiento-1" };
@@ -100,7 +101,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await assert.rejects(send({ ...completa, motivo: "otro motivo" }), /RECLAMO_REGISTRO_DISTINTO/);
     const expedienteCompleto = (await db.collection("privacidad_reclamos").doc(radicado.casoId).get()).data();
     assert.equal(expedienteCompleto!.calendarioVersion, PRIVACY_CALENDAR_V2);
-    assert.equal(expedienteCompleto!.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
+    assert.equal(expedienteCompleto!.plazoRespuestaVersion, "RECIBO_INICIAL_V2");
     assert.equal(expedienteCompleto!.subsanacionRecibidaRef, "subsanacion-1");
     assert.ok(expedienteCompleto!.subsanacionRegistradaEn instanceof Timestamp);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 2);
@@ -135,14 +136,33 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
       subsanacionRef: "subsanacion-tardia" });
     const casoSubsanadoTarde = db.collection("privacidad_reclamos").doc(casoTardio.casoId);
     const expedienteTardio = (await casoSubsanadoTarde.get()).data();
-    const vencimientoTrasSubsanacion = sumarHabiles(subsanacionTardia, 15, PRIVACY_CALENDAR_V2);
-    assert.equal(expedienteTardio!.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
+    const vencimientoTrasSubsanacion = sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2);
+    assert.equal(expedienteTardio!.plazoRespuestaVersion, "RECIBO_INICIAL_V2");
     assert.equal(expedienteTardio!.vencimientoRespuesta, vencimientoTrasSubsanacion);
-    assert.ok(vencimientoTrasSubsanacion > fechaBogota(Date.now()));
-    assert.ok(vencimientoTrasSubsanacion > sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2));
+    assert.ok(vencimientoTrasSubsanacion < fechaBogota(Date.now()));
+    assert.ok(vencimientoTrasSubsanacion < sumarHabiles(subsanacionTardia, 15, PRIVACY_CALENDAR_V2));
     await send({ casoId: casoTardio.casoId, accion: "DOCUMENTAR_RESPUESTA",
       respuestaRef: "respuesta-subsanacion-tardia", resultado: "Atendida" });
     await run(casoTardio.casoId, "CERRAR", "respuesta-subsanacion-tardia");
+
+    const legacyPending = await send({ accion: "RECIBIR", consecutivo: `pendiente-legacy-${suffix}`,
+      empresaId: "empresa-a", recibido: recibidoIncompleto });
+    const legacyPendingRef = db.collection("privacidad_reclamos").doc(legacyPending.casoId);
+    await legacyPendingRef.update({
+      plazoRespuestaVersion: FieldValue.delete(), fechaRequerimiento: requerimientoTardio,
+      requerimientoRef: "req-legacy", requerimientoOperadorUid: uid,
+      requerimientoRegistradoEn: Timestamp.fromMillis(Date.parse(`${requerimientoTardio}T00:00:00-05:00`)),
+      vencimientoSubsanacion: vencimientoDosMeses(requerimientoTardio, PRIVACY_CALENDAR_V2),
+    });
+    assert.equal((await run(legacyPending.casoId, "CONSULTAR")).vencimientoRespuestaOrientativo,
+      sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2));
+    await send({ ...entrada, consecutivo: `pendiente-legacy-${suffix}`, recibido: recibidoIncompleto,
+      completo: subsanacionTardia, subsanacionRecibida: subsanacionTardia, subsanacionRef: "subsanacion-legacy" });
+    const legacyPendingData = (await legacyPendingRef.get()).data()!;
+    assert.equal(legacyPendingData.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
+    assert.equal(legacyPendingData.vencimientoRespuesta, sumarHabiles(subsanacionTardia, 15, PRIVACY_CALENDAR_V2));
+    await send({ casoId: legacyPending.casoId, accion: "DOCUMENTAR_RESPUESTA", respuestaRef: "respuesta-legacy", resultado: "Atendida" });
+    await run(legacyPending.casoId, "CERRAR", "respuesta-legacy");
 
     const receivedOld = fechaAtras(130), requestOld = fechaAtras(129);
     const oldCase = await send({ accion: "RECIBIR", consecutivo: `legacy-${suffix}`, empresaId: "empresa-a", recibido: receivedOld });

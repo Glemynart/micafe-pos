@@ -15,12 +15,10 @@ La política aclara los campos exigidos por el alta de vendedor Bodega.
 
 - La ficha e instrucciones del tenant deben declararse y verificarse mediante
   el flujo previsto; la sesión admin por sí sola no demuestra representación.
-- El artículo 15 de la Ley 1581 cuenta quince días hábiles desde el día
-  siguiente al recibo del reclamo y regula por separado la subsanación. El
-  ADR-SAAS-110 cuenta desde la recepción completa; la norma no precisa en ese
-  inciso el efecto de una subsanación. Debe resolverse y documentarse el
-  cómputo para evitar que un reclamo inicial se atienda tardíamente. La regla
-  del ADR y del sistema no se ha cambiado en esta revisión.
+- ADR-SAAS-119 adopta para casos nuevos un seguimiento conservador desde la
+  recepción inicial, conserva los vencimientos históricos y requiere revisar
+  los casos abiertos antes del despliegue. Falta integrar y desplegar la regla;
+  la corrección candidata no describe todavía el comportamiento productivo.
 - Deben vincularse los términos efectivos del proveedor cloud y confirmar las
   integraciones opcionales realmente activas. Exportación, supresión y
   restauración reales siguen sin certificación integral; no prometer capacidades

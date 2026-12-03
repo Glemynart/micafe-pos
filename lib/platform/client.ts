@@ -120,6 +120,7 @@ export interface ReclamoRecibido {
   fechaRecepcion: string;
   estado: "RECIBIDO" | "DESISTIDO";
   vencimientoRequerimiento: string;
+  vencimientoRespuestaOrientativo?: string;
   fechaRequerimiento: string | null;
   requerimientoRef: string | null;
   vencimientoSubsanacion: string | null;

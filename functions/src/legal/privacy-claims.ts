@@ -8,7 +8,8 @@ import {
 } from "./privacy-calendar";
 
 const FACULTAD = "PRIVACIDAD_RECLAMOS_TRAMITAR";
-const PLAZO_RESPUESTA_VERSION = "RECIBO_COMPLETO_V1" as const;
+const PLAZO_RESPUESTA_COMPLETO = "RECIBO_COMPLETO_V1" as const;
+const PLAZO_RESPUESTA_VERSION = "RECIBO_INICIAL_V2" as const;
 const ID = /^[a-zA-Z0-9_-]{1,120}$/;
 const ACCIONES = ["ABRIR", "CONSULTAR", "CERRAR", "DOCUMENTAR_RESPUESTA", "PRORROGAR"] as const;
 type Accion = (typeof ACCIONES)[number];
@@ -121,12 +122,12 @@ function vencimientosReclamo(caso: FirebaseFirestore.DocumentData, version: Priv
   if (!(caso.recibidoEn instanceof Timestamp) || !(caso.completoEn instanceof Timestamp)) denegar();
   const anotacionEsperada = sumarHabiles(fechaBogota(caso.completoEn.toMillis()), 2, version);
   const versionPlazo = caso.plazoRespuestaVersion;
-  if (versionPlazo !== undefined && versionPlazo !== PLAZO_RESPUESTA_VERSION) {
+  if (versionPlazo !== undefined && versionPlazo !== PLAZO_RESPUESTA_VERSION && versionPlazo !== PLAZO_RESPUESTA_COMPLETO) {
     throw new HttpsError("failed-precondition", "RECLAMO_PLAZO_VERSION_INVALIDA");
   }
   // Historical records without this field preserve ADR-SAAS-102's original
-  // receipt anchor. New records use the documented date the claim became complete.
-  const origenRespuesta = versionPlazo === PLAZO_RESPUESTA_VERSION
+  // receipt anchor. Preserve the previously accepted complete-receipt version.
+  const origenRespuesta = versionPlazo === PLAZO_RESPUESTA_COMPLETO
     ? fechaBogota(caso.completoEn.toMillis())
     : fechaBogota(caso.recibidoEn.toMillis());
   const respuestaEsperada = sumarHabiles(origenRespuesta, 15, version);
@@ -277,6 +278,7 @@ async function recibir(db: Firestore, actor: Actor, data: Record<string, unknown
     tx.create(casoRef, {
       consecutivo: radicado, empresaId: tenant, operadorUid: actor.uid,
       estado: "RECIBIDO", recibidoEn, radicadoEn: FieldValue.serverTimestamp(),
+      plazoRespuestaVersion: PLAZO_RESPUESTA_VERSION,
       vencimientoRequerimiento: sumarHabiles(fechaBogota(recibidoEn.toMillis()), 5, PRIVACY_CALENDAR_VERSION),
       calendarioVersion: PRIVACY_CALENDAR_VERSION,
     });
@@ -358,12 +360,17 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
     const anotacionRef = fichaRef.collection("anotaciones_privacidad").doc(casoId);
     if ((await tx.get(anotacionRef)).exists) throw new HttpsError("failed-precondition", "RECLAMO_ANOTACION_INCONSISTENTE");
     const vencimientoAnotacion = sumarHabiles(fechaBogota(completoEn.toMillis()), 2, calendarioVersion);
-    const vencimientoRespuesta = sumarHabiles(fechaBogota(completoEn.toMillis()), 15, calendarioVersion);
+    const plazoVersion = anterior ? (anterior.plazoRespuestaVersion ?? PLAZO_RESPUESTA_COMPLETO) : PLAZO_RESPUESTA_VERSION;
+    if (plazoVersion !== PLAZO_RESPUESTA_VERSION && plazoVersion !== PLAZO_RESPUESTA_COMPLETO) {
+      throw new HttpsError("failed-precondition", "RECLAMO_PLAZO_VERSION_INVALIDA");
+    }
+    const origenRespuesta = plazoVersion === PLAZO_RESPUESTA_COMPLETO ? completoEn : recibidoEn;
+    const vencimientoRespuesta = sumarHabiles(fechaBogota(origenRespuesta.toMillis()), 15, calendarioVersion);
     const expediente = {
       ...datos, huellaRegistro: huella, operadorUid: actor.uid, identidadVerificada: true,
       fichaCreadaEn: ficha.creadoEn, recibidoEn, completoEn,
       vencimientoAnotacion, vencimientoRespuesta, calendarioVersion,
-      plazoRespuestaVersion: PLAZO_RESPUESTA_VERSION,
+      plazoRespuestaVersion: plazoVersion,
       estado: "ABIERTO", anotadoEn: FieldValue.serverTimestamp(), verificadoEn: FieldValue.serverTimestamp(),
       ...(subsanacionEn && referenciaSubsanacion ? {
         subsanacionRecibidaEn: subsanacionEn, subsanacionRecibidaRef: referenciaSubsanacion,
@@ -441,6 +448,7 @@ export async function tramitarReclamoPrivacidad(
         estado: caso.estado as "RECIBIDO" | "DESISTIDO",
         fechaRecepcion: fechaBogota(caso.recibidoEn.toMillis()),
         vencimientoRequerimiento: vencimientoRequerimiento(caso, version),
+        vencimientoRespuestaOrientativo: sumarHabiles(fechaBogota(caso.recibidoEn.toMillis()), 15, version),
         fechaRequerimiento: requerimiento?.fecha ?? null,
         requerimientoRef: requerimiento?.referencia ?? null,
         vencimientoSubsanacion: requerimiento?.vencimiento ?? null,

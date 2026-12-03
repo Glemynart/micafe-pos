@@ -153,15 +153,7 @@ su atención.
 Las consultas se atienden en hasta diez días hábiles desde su recepción. Si no
 es posible responder dentro de ese término, se comunica el motivo y la fecha de
 respuesta; la extensión no supera cinco días hábiles siguientes al vencimiento
-del término inicial. Para los nuevos expedientes, Dusema cuenta los quince días
-hábiles de respuesta desde el día siguiente a la recepción verificable del
-reclamo completo; si hubo subsanación, conserva la fecha inicial y registra la
-fecha efectiva en que recibió la información faltante. Esta es la regla
-operativa adoptada en ADR-SAAS-110 para resolver una ambigüedad del artículo 15:
-la ley fija quince días desde el recibo del reclamo, pero no dice expresamente
-en ese inciso si un reclamo incompleto reinicia el cómputo al completarse. No es
-una interpretación vinculante de la SIC o de un juez. Los vencimientos
-históricos no se recalculan. Si no es posible responder, se informa el motivo y
+del término inicial. Para los nuevos expedientes, Dusema contará los quince días hábiles desde el día siguiente a la recepción inicial, como medida conservadora. La fecha de subsanación se conservará por separado y los vencimientos históricos no se recalcularán automáticamente. Si no es posible responder, se informa el motivo y
 la fecha, con extensión máxima de ocho días hábiles. Se aplican las reglas
 legales para completar reclamos, remitirlos al competente y dejar constancia de
 su trámite. Antes de acudir a la SIC se agota la consulta o el reclamo cuando la
@@ -173,12 +165,7 @@ cuenta con dos meses desde ese requerimiento para aportar la información
 solicitada; si no lo hace, se entiende desistido. La remisión al competente se realiza
 en hasta dos días hábiles, informando al interesado. Recibido el reclamo completo,
 se incorpora al registro afectado la leyenda de reclamo en trámite dentro de dos
-días hábiles y se conserva hasta resolverlo. Para los nuevos expedientes,
-ADR-SAAS-110 adoptó como regla operativa contar los quince días desde el día
-siguiente a la recepción verificable del reclamo completo; la subsanación
-conserva el origen del requerimiento y no recalcula vencimientos históricos.
-Esta decisión interna resuelve una ambigüedad operativa, no es una interpretación
-vinculante de la SIC o de un juez. El flujo de consultas y reclamos se probó con
+días hábiles y se conserva hasta resolverlo. Se conservarán la recepción inicial y la fecha de subsanación para dar seguimiento y acreditar el trámite. El flujo de consultas y reclamos se probó con
 casos sintéticos en Emulator y staging el 2026-11-29 (4/4 escenarios de smoke;
 véase la evidencia de PR #706). Eso no prueba recepción del correo, operación
 en producción ni cobertura de todos los tipos de datos. El correo no genera un
