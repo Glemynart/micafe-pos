@@ -92,3 +92,18 @@ marcados como borrador.
 Este resultado acredita las pruebas locales listadas; no certifica la exactitud
 de hechos reales del tenant, la suficiencia jurídica de los documentos ni la
 preparación de una publicación.
+
+## Excepción de validación sintética en staging — 2026-12-03
+
+Después de la evidencia local anterior, se autorizó expresamente desplegar el
+candidato #709 únicamente en staging y ejecutar un smoke con datos sintéticos.
+El frontend, las cinco Functions legales y Firestore Rules se cotejaron contra
+`3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`. El recorrido autenticado de
+Backoffice pasó 12/12 escenarios, sin errores de consola, y verificó limpieza
+de cuentas, tenants, fichas y auditoría sintéticos. El reporte y la captura
+están en [SMOKE-ANEXO-STAGING-2026-12-03](SMOKE-ANEXO-STAGING-2026-12-03.md).
+
+Esta excepción de staging no cambia los límites restantes: no se modificó
+producción o Storage, no se enviaron correos, no se publicaron documentos, no
+se creó aceptación real y no se exportaron datos reales. Tampoco certifica la
+exactitud de la ficha de Diana ni constituye aprobación jurídica.

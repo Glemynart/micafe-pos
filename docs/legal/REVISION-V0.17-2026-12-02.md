@@ -28,7 +28,7 @@
 
 1. **Contacto real:** verificar acceso, monitoreo y recepción del buzón manual, así como el modo seguro de verificar identidad y trasladar un caso al expediente restringido. La prueba no se hizo porque no se autorizó conectar Gmail; no afirmar que existe una recepción integrada.
 2. **Ficha de Diana:** completar y verificar la identidad del negocio y representante, persona/área de privacidad, instrucciones, categorías, finalidades, subencargados, ubicaciones, medidas y salida del tratamiento. Una ficha incompleta no es un anexo aceptable.
-3. **Aceptación y cumplimiento server-side:** #708 (exigibilidad versionada por tenant) se fusionó en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. Su CI del PR quedó verde y el smoke autenticado sintético de staging pasó 5/5, con frontend, Rules y Functions cotejadas. El rollout automático de App Hosting a producción quedó `SUCCEEDED` con build `READY` desde ese SHA; el GET de `/terminos` confirma v0.17 como borrador. Ese rollout no desplegó Functions ni Rules a producción y no creó un control para Diana. #709 implementa por separado la ficha del tenant; tras #708 se actualizó contra la nueva base y se está validando. La aceptación contractual sigue desactivada porque los documentos continúan en borrador.
+3. **Aceptación y cumplimiento server-side:** #708 (exigibilidad versionada por tenant) se fusionó en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. Su CI del PR quedó verde y el smoke autenticado sintético de staging pasó 5/5, con frontend, Rules y Functions cotejadas. El rollout automático de App Hosting a producción quedó `SUCCEEDED` con build `READY` desde ese SHA; el GET de `/terminos` confirma v0.17 como borrador. Ese rollout no desplegó Functions ni Rules a producción y no creó un control para Diana. #709 implementa por separado la ficha del tenant; está en staging en el commit `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63` y su smoke autenticado sintético pasó 12/12 con frontend, Rules y cinco Functions cotejadas. La ficha real de Diana aún no está declarada ni verificada. La aceptación contractual sigue desactivada porque los documentos continúan en borrador.
 4. **Proveedores/contratos:** el prestador declaró cuenta Gmail personal y aceptación online de términos Google, sin contrato aparte. Falta vincular independientemente la cuenta contratante, entidad/versión aplicable y cobertura por producto; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
 5. **Exportación y supresión:** la evidencia actual es de Emulator/sintéticos. No se certificó la integridad de exportación real, archivos, respaldos, restauración ni ejecución de supresión en producción. No prometer esos resultados como servicio vigente.
 6. **Seguridad operativa:** la revisión read-only previa observó Functions de producción con identidad Compute predeterminada y `roles/editor`, y hallazgos de Storage que requieren tratamiento independiente. No se modificó IAM/Storage en este PR.
@@ -52,6 +52,15 @@
 - App Hosting de producción registró `rollout-2026-12-02-004` en `SUCCEEDED` y `build-2026-12-02-005` en `READY`, ambos desde `main@5e8d2db90b5744ecd4724d8be167b4e19c183c3d`. La página pública `/terminos` muestra v0.17 con `Borrador · no exigible`.
 - La promoción automática solo confirma el frontend/documentos de #713. No se desplegaron las Rules o Functions de #708 ni se creó un control tenant, y no se habilitó la aceptación de Diana.
 - La evidencia reproducible está en [ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02](evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
+
+## Revalidación de #709 en staging — 2026-12-02 Bogotá / 2026-12-03 UTC
+
+- Se autorizó expresamente un corte limitado a staging sintético. No se extendió la autorización a producción.
+- App Hosting verificó el commit candidato `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`; rollout `build-2026-12-03-001` `SUCCEEDED`, build `READY`.
+- Se cotejaron las cinco Functions de anexo activas y el ruleset desplegado con el candidato. La evidencia incluye SHA del ruleset y resultado por escenario.
+- El smoke autenticado de Backoffice pasó 12/12; aislamiento, facultad específica, revocación, invalidación atómica y limpieza sintética quedaron verificados. Cero errores de consola.
+- Evidencia: [SMOKE-ANEXO-STAGING-2026-12-03](evidence/SMOKE-ANEXO-STAGING-2026-12-03.md).
+- Esto corrige el estado técnico de #709 descrito arriba, pero no resuelve la ficha de Diana, la prueba del canal de contacto, los proveedores/ubicaciones/retenciones, la certificación de salida real, ni los hallazgos operativos de IAM/Storage. La aceptación de documentos permanece deshabilitada y v0.17 permanece `BORRADOR`.
 
 ## Dictamen
 
