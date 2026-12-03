@@ -86,10 +86,10 @@ La fotografía del 2026-12-02 se confirmó contra el SHA actual de `main` (`18f9
 
 ## Revalidación de Ley 2573 y protocolo SFC — 2026-12-03
 
-- La SFC publicó la Carta Circular 77 del 18 de noviembre de 2026 y su anexo sobre atención de reportes de posible suplantación e identificación. La comunicación está dirigida a entidades vigiladas por la SFC y recuerda instrucciones existentes para ellas; no se traslada automáticamente a Dusema o a Distribuidora Las Jiménez.
-- El Concepto SFC 2026159628-004 mantiene que la Ley 2573 no define ni lista los “demás establecimientos comerciales con esta competencia” y que trasladó a la SIC las preguntas de alcance pertinentes. La carta circular de la SFC no resuelve por sí sola si las ventas semanales a crédito de Diana están cubiertas.
+- El listado oficial de la SFC registra la Carta Circular 77 del 18 de noviembre de 2026, sobre atención de reportes por posible suplantación e identificación, con anexo. El enlace al texto y anexo completos no estuvo accesible en esta revisión; por ello no atribuyo al documento reglas operativas, destinatarios ni efectos concretos que no pude comprobar.
+- El Concepto SFC 2026159628-004 indica que la Ley 2573 no define ni lista los “demás establecimientos comerciales con esta competencia” y que trasladó a la SIC las preguntas de alcance pertinentes. Con las fuentes primarias verificables aquí, no se resuelve si las ventas semanales a crédito de Diana están cubiertas.
 - Se conserva una conclusión condicionada al flujo real: registrar cartera en el POS, sin consultar ni reportar a operadores de información, no convierte por sí solo a Dusema en acreedor o fuente de esos datos; si el negocio reporta, consulta, comunica obligaciones a terceros o dirige cobros, se debe reclasificar el flujo y aplicar el análisis correspondiente. Falta confirmar si los compradores son personas naturales y cómo Diana obtiene, verifica y usa esos datos.
-- Fuentes oficiales: [Carta Circular 77 y anexo, listado de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116324/boletin-minhacienda-capitulo-superfinanciera-noviembre-2026/) y [Concepto 2026159628-004, Boletín Jurídico 124](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
+- Fuentes oficiales: [listado de la Carta Circular 77 y su anexo](https://www.superfinanciera.gov.co/publicaciones/10116324/boletin-minhacienda-capitulo-superfinanciera-noviembre-2026/) y [Concepto 2026159628-004, Boletín Jurídico 124](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
 
 ## Dictamen
 
