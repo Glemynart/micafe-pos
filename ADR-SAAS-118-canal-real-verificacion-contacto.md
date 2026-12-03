@@ -82,11 +82,12 @@ solas los requisitos colombianos.
   el cliente no lo sustituye. Reemplazar/revocar invalida los desafíos y la
   autoridad asociada a la versión anterior.
 - El token aleatorio se persiste como hash, vence en no más de diez minutos, se
-  consume una vez y no aparece en logs, UI de Backoffice ni eventos. Reintentos
-  La designación admite máximo tres desafíos dentro de una ventana de una hora;
-  mientras un desafío esté vigente no se crea otro. El identificador del desafío
-  sirve como clave de idempotencia de la entrega. Los errores externos no revelan
-  si un destino existe.
+  consume una vez y queda invalidado después de cinco códigos incorrectos. El
+  token no aparece en logs, UI de Backoffice ni eventos.
+- Cada versión de designación admite máximo tres desafíos en una ventana de una
+  hora; mientras un desafío esté vigente no se crea otro. El identificador del
+  desafío sirve como clave de idempotencia de la entrega. Los errores externos
+  no revelan si un destino existe.
 - La evidencia privada registra versiones, referencia de entrega y resultado,
   UID del operador iniciador, UID del admin tenant que verificó y fechas de
   servidor. No registra token ni cuerpo del mensaje en auditoría.
@@ -137,11 +138,11 @@ No se probará con Diana sin esos gates y autorización específica para ese env
 ## Consecuencias y reversión
 
 El diseño provider-neutral evita comprometer a Dusema con un tercero cuyos
-términos no se han verificado para la cuenta real. El flujo tenant-side añade
-atribución de identidad: se almacena el UID mínimo en servidor y se prueba
-membership, rol, tenant y consumo atómico. Un PR posterior puede implementarlo
-sin activar el proveedor; no debe habilitarse hasta que bundle, anexo y release
-sean aptos.
+términos no se han verificado para la cuenta real. Esta fase implementa el flujo
+tenant-side sintético: atribuye la identidad del admin verificador, comprueba
+membresía, rol y tenant y consume el desafío atómicamente, sin activar un
+proveedor. El piloto real sigue separado y no debe habilitarse hasta que bundle,
+anexo y release sean aptos.
 
 La reversión de la fase aprobada retira callable/UI sintéticas sin borrar
 recibos ni modificar plan, pago, contrato o Trial. No habilita provider ni
