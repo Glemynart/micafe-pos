@@ -1,7 +1,7 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-12-02. Versión de trabajo: `0.17`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-12-03. Versión de trabajo: `0.17`.
 
 ADR-SAAS-115 (aceptado el 2026-11-30) habilita implementar enforcement de
 aceptación limitado por tenant para Diana. No cambia el estado de borrador de la
@@ -455,3 +455,16 @@ canales de privacidad que aún no están probados. El detalle está en el
 No se leyeron secretos, contenido de clientes, buzones ni bases de datos; no se
 envió correo, no se cambió el plan de Vercel y no se tocó producción. La v0.16
 sigue como `BORRADOR`; no se habilita aceptación.
+
+## Revisión contractual adicional de Google — 2026-12-03
+
+La revalidación oficial identificó una obligación condicional del Google Cloud
+Platform Terms, sección 3.6, sobre contenido de terceros y avisos públicos. El
+uso de Dusema POS podría entrar en ese supuesto por facilitar el registro y
+gestión de ventas; la aplicación a un POS que documenta ventas presenciales no
+está definida expresamente por Google. Hasta aclararlo, el borrador y el release
+deben conservar este gate: política pública de contenido prohibido, canal de
+avisos que se monitoree y atención oportuna si corresponde. El contacto Gmail
+manual no se probó y no se afirma recepción verificada. Véase la
+[revalidación v0.17](REVISION-V0.17-2026-12-02.md). La publicación y aceptación
+siguen desactivadas; esta nota no modifica los documentos públicos ni producción.
