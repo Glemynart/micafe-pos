@@ -2,9 +2,9 @@
 
 ## Estado
 
-**Aceptado — 2026-12-01 por aprobación expresa del responsable; alcance operativo de staging ampliado el 2026-12-02 por aprobación expresa, solo para datos sintéticos.**
+**Aceptado — 2026-12-01 por aprobación expresa del responsable; alcance operativo ampliado a staging sintético el 2026-12-02 y a un corte técnico productivo acotado el 2026-12-03 por aprobación expresa.**
 
-Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-108 y ADR-SAAS-115. La aprobación inicial autorizó implementación local y pruebas Emulator con datos sintéticos. El 2026-12-02 se autorizó además un corte limitado a staging sintético para validar este PR; no autoriza producción, publicación de documentos, captura de datos reales ni aceptación contractual.
+Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-108 y ADR-SAAS-115. La aprobación inicial autorizó implementación local y pruebas Emulator con datos sintéticos. El 2026-12-02 se autorizó además un corte limitado a staging sintético para validar este PR. El 2026-12-03, el responsable autorizó expresamente trabajar en producción para completar este corte: desplegar Rules y el codebase `saas-legal` desde PR #709, y permitir el rollout automático de App Hosting después de integrar ese PR. Esta extensión no autoriza publicar documentos legales, activar exigibilidad, capturar declaraciones reales, aceptar por Diana, exportar o suprimir datos reales, usar Storage, enviar correos ni modificar otros codebases o retirar `roles/editor`.
 
 ## Contexto
 
@@ -106,12 +106,20 @@ una escritura privilegiada sin flujo auditable por el tenant. No recomendada.
 ## Límites
 
 La aprobación permite implementar y probar con datos sintéticos en Emulator.
-La autorización operativa del 2026-12-02 permitió también desplegar el candidato
-#709 solo en `micafe-pos-staging` y ejecutar allí el smoke sintético documentado.
-Eso no valida la identidad de Diana ni llena su ficha; tampoco publica los
-documentos, permite su aceptación, autoriza datos reales o permite un despliegue
-productivo. Para producción siguen aplicando todos los gates de ADR-SAAS-115.
+La autorización operativa del 2026-12-02 permitió desplegar el candidato #709
+solo en `micafe-pos-staging` y ejecutar allí el smoke sintético documentado. El
+responsable amplió el 2026-12-03 esa autorización para un corte técnico
+productivo específico: Rules y `saas-legal` de #709 antes del merge, seguidos
+del rollout automático de App Hosting tras la integración. El preflight, CI,
+auditoría y comprobación de cada release siguen siendo obligatorios. La
+extensión no valida la identidad ni completa la ficha de Diana, no publica los
+documentos, no permite su aceptación ni autoriza exportaciones/supresiones
+reales, Storage, correo u otros codebases. El tenant permanece en preparación
+hasta que se superen los gates de ADR-SAAS-115 y Diana acepte personalmente el
+bundle exacto que corresponda.
 
 ## Aprobación
 
 Aceptado el 2026-12-01: alternativa **A**, declaración del tenant y verificación separada por Dusema. El 2026-12-02, después del preflight, el responsable autorizó extender el alcance operativo de #709 a staging sintético únicamente. No se alteran la decisión de arquitectura ni los límites de producción.
+
+**Extensión operativa del 2026-12-03:** el responsable autorizó completar este corte en producción, de manera acotada a los componentes y límites enumerados en el estado y en “Límites”. No se modifica el diseño aceptado ni se habilita la aceptación contractual.
