@@ -18,6 +18,15 @@ El merge de #714 activó un rollout automático de App Hosting, pese a que ADR-S
 
 El resultado prueba el rollout de App Hosting y la versión fuente. No prueba despliegues de Firebase Functions o Firestore Rules. No se ejecutó un deploy manual, no se modificó el tráfico y no se hizo rollback. Tampoco se publicaron documentos legales, se habilitó aceptación contractual, se enviaron correos ni se escribieron datos reales.
 
+## Inventario de Functions — consulta read-only
+
+El 2026-12-03 `firebase functions:list` se ejecutó en los proyectos `micafe-pos-staging` y `micafe-pos`. Se cotejaron únicamente los nombres del flujo del anexo (#709) y la callable de verificación de contacto (#714):
+
+- Staging: presentes las cinco Functions del anexo (#709); ausente `verificarContactoExportacionTenant` (#714).
+- Producción: no aparece ninguna de esas seis Functions.
+
+Este inventario no prueba el estado de Rules; el preflight separado indica que producción aún no tiene el enforcement correspondiente. El rollout de App Hosting no desplegó estas Functions.
+
 ## Fuente técnica
 
 - Firebase App Hosting Rollouts: https://firebase.google.com/docs/app-hosting/rollouts

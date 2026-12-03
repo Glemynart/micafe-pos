@@ -220,7 +220,11 @@
   `rollout-2026-12-03-001`, `SUCCEEDED`, con 100% del tráfico en
   `build-2026-12-03-001`, fuente `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb`.
   Esto actualizó la revisión de App Hosting de producción; el rollout no es
-  evidencia de despliegue de Functions o Rules. No publicó los documentos ni
+  evidencia de despliegue de Functions o Rules. El inventario Firebase CLI
+  read-only del 2026-12-03 encontró las cinco Functions de #709 en staging,
+  pero no `verificarContactoExportacionTenant` de #714; producción no mostró
+  ninguna de esas seis Functions. El stack de staging y producción sigue
+  desalineado y no demuestra un release funcional. No publicó los documentos ni
   creó una aceptación. Se registra como desviación del límite de ADR-SAAS-118;
   no se cambió tráfico ni se hizo rollback. Evidencia read-only:
   [rollout posterior a #714](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).
