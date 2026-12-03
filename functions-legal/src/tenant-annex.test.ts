@@ -25,6 +25,9 @@ const authority = {
     pruebaCanalRef: "evidence:channel-synthetic-a",
     designadoEn: "2026-11-27T15:00:00.000Z",
     verificadoEn: "2026-11-27T15:05:00.000Z",
+    iniciadoPorUid: "operator-synthetic-a",
+    verificadoPorUid: "admin-synthetic-a",
+    metodoVerificacion: "SESION_ADMIN_TENANT",
   },
 };
 const annexRecord = {
@@ -77,6 +80,17 @@ test("la verificación del contacto no cruza proyecto ni tenant y no acepta auto
   assert.equal(validarAutoridadContacto(authority, "production-project", empresaId), false);
   assert.equal(validarAutoridadContacto(authority, projectId, "tenant-synthetic-b"), false);
   assert.equal(validarAutoridadContacto({ ...authority, estado: "REVOCADO" }, projectId, empresaId), false);
+});
+
+test("una verificación iniciada por operador no basta para habilitar el anexo", () => {
+  assert.equal(validarAutoridadContacto({
+    ...authority,
+    contacto: { ...authority.contacto, verificadoPorUid: "operator-synthetic-a", metodoVerificacion: "OPERADOR_SINTETICO" },
+  }, projectId, empresaId), false);
+  assert.equal(validarAutoridadContacto({
+    schemaVersion: 1, projectId, empresaId, revision: 1, estado: "ACTIVO",
+    contacto: { ...authority.contacto, iniciadoPorUid: undefined, verificadoPorUid: undefined, metodoVerificacion: undefined },
+  }, projectId, empresaId), false);
 });
 
 test("la ficha bloquea datos incompletos, contacto no verificado y proveedores sin verificación", () => {

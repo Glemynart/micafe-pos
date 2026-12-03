@@ -218,6 +218,14 @@
   tenant y la autoridad de contacto verificada siguen pendientes; la evidencia
   de exportación/supresión es sintética y el plan IAM de producción no está
   cerrado. Evidencia de rollout: [producción posterior a #713](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
+- **ADR-SAAS-118 aceptado para implementación sintética — 2026-12-02:** por
+  delegación expresa del responsable, se aprobó un flujo provider-neutral en el
+  que un operador inicia el desafío y un admin activo del mismo tenant lo
+  consume desde su sesión; la auditoría vincula ambos actores. La aprobación no
+  elige Resend ni otro proveedor, no autoriza envíos externos, verificación de
+  Diana, exportación real, publicación/aceptación de documentos ni despliegues.
+  El canal real requiere decisión y gates contractuales, de privacidad y
+  operativos aparte. Detalle: [ADR-SAAS-118](../../ADR-SAAS-118-canal-real-verificacion-contacto.md).
 
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.

@@ -74,7 +74,7 @@ test("Emulator: private designation source binds one-use channel proof without c
     assert.equal((await releaseControl.get()).data()?.revision, 11);
     assert.equal((await releaseControl.get()).data()?.aceptacion, null);
     const authority = await repository.readActive(projectId, empresaId);
-    assert.equal(authority?.contacto.version, 1);
+    assert.equal(authority, null, "la autoridad sintética de Backoffice queda fuera del flujo real");
     assert.equal((await root.collection("versions").doc("v000001").get()).exists, true);
 
     const ports = createVerifiedExportContactPorts({
@@ -84,8 +84,8 @@ test("Emulator: private designation source binds one-use channel proof without c
       }),
     });
     const resolved = await ports.resolveVerifiedContact({ project: projectId, tenant: empresaId });
-    assert.equal(resolved?.version, 1);
-    assert.equal(await ports.contactVersionIsActive({ project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 1 }), true);
+    assert.equal(resolved, null, "la verificación sintética por operador no habilita exportación real");
+    assert.equal(await ports.contactVersionIsActive({ project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 1 }), false);
     assert.equal(await ports.contactVersionIsActive({ project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 2 }), false);
 
     // Export approval provides its active transaction; the contact-version port
@@ -104,7 +104,7 @@ test("Emulator: private designation source binds one-use channel proof without c
     const activeInApprovalTransaction = await db.runTransaction(transaction => transactionalPorts.contactVersionIsActive({
       transaction, project: projectId, tenant: empresaId, contactId: "contact-synthetic", version: 1,
     }));
-    assert.equal(activeInApprovalTransaction, true);
+    assert.equal(activeInApprovalTransaction, false);
 
     await assert.rejects(workflow.verify({ projectId, empresaId, operatorUid: "operator-synthetic", challengeId: challenge.challengeId, token: deliveredToken }), /CONTACT_AUTHORITY_CHALLENGE_INVALID/);
     await workflow.revoke({ projectId, empresaId, operatorUid: "operator-synthetic" });
@@ -114,12 +114,12 @@ test("Emulator: private designation source binds one-use channel proof without c
     assert.equal((await designationRoot.get()).data()?.contacto.destino, null);
     assert.equal((await root.collection("versions").doc("v000001").get()).exists, true);
   } finally {
-    const [challenges, versions, events, designationEvents] = await Promise.all([
+    const [challenges, versions, events, designationEvents, challengeLimits] = await Promise.all([
       root.collection("challenges").get(), root.collection("versions").get(), root.collection("events").get(),
-      designationRoot.collection("events").get(),
+      designationRoot.collection("events").get(), root.collection("challenge_limits").get(),
     ]);
     const batch = db.batch();
-    for (const doc of [...challenges.docs, ...versions.docs, ...events.docs, ...designationEvents.docs]) batch.delete(doc.ref);
+    for (const doc of [...challenges.docs, ...versions.docs, ...events.docs, ...designationEvents.docs, ...challengeLimits.docs]) batch.delete(doc.ref);
     batch.delete(root);
     batch.delete(designationRoot);
     batch.delete(releaseControl);
@@ -169,6 +169,64 @@ test("Emulator: rechaza autoridades de proyecto cruzado y TTL alterados", { skip
     for (const doc of [...challenges.docs, ...versions.docs, ...events.docs]) batch.delete(doc.ref);
     batch.delete(root);
     batch.delete(designationRoot);
+    await batch.commit();
+    await deleteApp(app);
+  }
+});
+
+test("Emulator: limita desafíos por versión y no duplica un desafío todavía vigente", { skip: !emulatorHost }, async () => {
+  if (!emulatorHost?.startsWith("127.0.0.1:") && !emulatorHost?.startsWith("localhost:")) throw new Error("La prueba exige Firestore Emulator en loopback.");
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error("La prueba no debe usar credenciales reales.");
+  const suffix = randomUUID();
+  const projectId = "demo-legal-contact";
+  const empresaId = "tenant-limit-" + suffix;
+  const app = initializeApp({ projectId }, "contact-limit-" + suffix);
+  const db = getFirestore(app);
+  const repository = createFirestoreContactAuthorityRepository({ db, serverTimestamp: () => new Date() });
+  const root = db.collection(EXPORT_CONTACT_AUTHORITY_COLLECTION).doc(empresaId);
+  const designationRoot = db.collection(EXPORT_CONTACT_DESIGNATION_COLLECTION).doc(empresaId);
+  const company = db.collection("empresas").doc(empresaId);
+  const started = "2026-12-02T15:00:00.000Z";
+  await company.set({ estado: "activa" });
+  await designationRoot.set({
+    schemaVersion: 1, projectId, empresaId, revision: 1, estado: "PENDIENTE_CANAL",
+    contacto: {
+      id: "contact-" + suffix, canal: "EMAIL_VERIFICADO", destino: "test-" + suffix + "@example.invalid",
+      referenciaDesignacion: "designation:" + suffix, designadoEn: "2026-12-02T14:55:00.000Z",
+      verificadoPorUid: "operator-" + suffix,
+    },
+  });
+  try {
+    for (let send = 1; send <= 3; send += 1) {
+      const challengeId = "challenge-" + send + "-" + suffix;
+      const record = {
+        projectId, empresaId, challengeId, contactId: "contact-" + suffix, channel: "EMAIL_VERIFICADO" as const,
+        designationRef: "designation:" + suffix, channelProofRef: "channel:" + challengeId,
+        designationAt: "2026-12-02T14:55:00.000Z", designationVersion: 1, initiatedByUid: "operator-" + suffix,
+        tokenSha256: createHash("sha256").update(String(send), "utf8").digest("hex"), expectedVersion: 0,
+        createdAt: started, expiresAt: "2026-12-02T15:10:00.000Z", state: "PENDING" as const, attempts: 0,
+      };
+      assert.equal(await repository.createPending(record), 1);
+      if (send === 1) assert.equal(await repository.createPending({ ...record, challengeId: "duplicate-" + suffix }), null);
+      assert.equal(await repository.markFailed(projectId, empresaId, challengeId), true);
+    }
+    const blockedId = "challenge-4-" + suffix;
+    assert.equal(await repository.createPending({
+      projectId, empresaId, challengeId: blockedId, contactId: "contact-" + suffix, channel: "EMAIL_VERIFICADO",
+      designationRef: "designation:" + suffix, channelProofRef: "channel:" + blockedId,
+      designationAt: "2026-12-02T14:55:00.000Z", designationVersion: 1, initiatedByUid: "operator-" + suffix,
+      tokenSha256: createHash("sha256").update("four", "utf8").digest("hex"), expectedVersion: 0,
+      createdAt: started, expiresAt: "2026-12-02T15:10:00.000Z", state: "PENDING", attempts: 0,
+    }), null);
+    assert.equal((await root.collection("challenges").get()).size, 3);
+    assert.equal((await root.collection("challenge_limits").doc("v000001").get()).get("sentCount"), 3);
+  } finally {
+    const [challenges, events, challengeLimits] = await Promise.all([
+      root.collection("challenges").get(), root.collection("events").get(), root.collection("challenge_limits").get(),
+    ]);
+    const batch = db.batch();
+    for (const doc of [...challenges.docs, ...events.docs, ...challengeLimits.docs]) batch.delete(doc.ref);
+    batch.delete(root); batch.delete(designationRoot); batch.delete(company);
     await batch.commit();
     await deleteApp(app);
   }
