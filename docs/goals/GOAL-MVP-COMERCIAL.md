@@ -184,8 +184,9 @@
 - **ADR-SAAS-116 / anexo por tenant — 2026-12-01; alcance de staging aprobado
   2026-12-02:** alternativa A aceptada para implementación local y Emulator con
   datos sintéticos. Tras el preflight, el responsable autorizó además desplegar
-  #709 solo en staging sintético. El smoke autenticado pasó 12/12, cotejó
-  frontend, cinco Functions y Rules, y verificó limpieza. El admin del tenant
+  #709 solo en staging sintético. El smoke autenticado pasó 1/1 prueba con
+  11/11 escenarios; cotejó frontend, cinco Functions y Rules y verificó la
+  limpieza. El admin del tenant
   declara identidad e instrucciones; un verificador independiente registra
   referencias opacas y promueve la fuente verificada. La excepción no autoriza
   producción, datos reales, publicación legal ni aceptación contractual.
