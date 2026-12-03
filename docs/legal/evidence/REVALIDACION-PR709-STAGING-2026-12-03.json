@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-03",
+  "environment": "STAGING_SYNTHETIC_ONLY",
+  "projectId": "micafe-pos-staging",
+  "pr": 709,
+  "headCommit": "9e6bd872f412c44941df2f69fb2ab1e11b5f3400",
+  "appHosting": {
+    "backend": "micafe-pos",
+    "rollout": "build-2026-12-03-002",
+    "rolloutState": "SUCCEEDED",
+    "buildState": "READY",
+    "sourceCommit": "9e6bd872f412c44941df2f69fb2ab1e11b5f3400"
+  },
+  "firestoreRules": {
+    "release": "cloud.firestore",
+    "ruleset": "34316292-d012-4889-9216-08b47ec0d475",
+    "sha256": "b34520f83b2355d0de076ce1180f062feb18f8fce93c91406402ada2b7d751c7",
+    "matchesHead": true
+  },
+  "functions": [
+    {
+      "name": "consultarDeclaracionAnexoTenant",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updatedAt": "2026-12-03T07:39:15Z"
+    },
+    {
+      "name": "declararAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updatedAt": "2026-12-03T07:39:21Z"
+    },
+    {
+      "name": "listarDeclaracionesAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updatedAt": "2026-12-03T07:39:22Z"
+    },
+    {
+      "name": "revocarVerificacionAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updatedAt": "2026-12-03T07:39:22Z"
+    },
+    {
+      "name": "verificarAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updatedAt": "2026-12-03T07:39:24Z"
+    }
+  ],
+  "stagingTests": {
+    "command": "npm run e2e:privacy:staging",
+    "passed": 5,
+    "failed": 0,
+    "includesAnnexDeclarationAndVerification": false,
+    "results": [
+      "Backoffice tramita un reclamo sintético de principio a fin y preserva el aislamiento entre tenants",
+      "Backoffice calcula la respuesta desde la recepción verificable de la subsanación",
+      "operador sin facultad no ve el trámite ni puede invocar la callable",
+      "Backoffice separa consultas y reclamos, calcula plazo, responde y restringe facultades",
+      "un control EXIGIBLE incompleto oculta eventos públicos sin bloquear un tenant vecino"
+    ]
+  },
+  "historicalAnnexSmoke": {
+    "commit": "3e1b97090f5bbfdfbd8da5d2882bc44264e03b63",
+    "passed": 12,
+    "currentHeadEvidence": false
+  },
+  "productionReadOnly": {
+    "projectId": "micafe-pos",
+    "appHostingCommit": "2b6c24acffb45813d3c5960efe90744a00d7d4cb",
+    "ruleset": "23b49a84-6282-4df1-9c97-60513697c5d7",
+    "rulesSha256": "9e0e320647998323e997d172a80200bf8f7f14871700dbbc6ce6d4391d6bc948",
+    "rulesMatchHead": false,
+    "annexFunctionsPresent": false,
+    "legalTermsDraft": true,
+    "productionMutated": false
+  },
+  "currentAnnexSmoke": {
+    "command": "npx playwright test -c playwright.privacy-staging.config.ts --grep 'ADR-SAAS-116'",
+    "test": "privacy-tenant-annex.spec.ts",
+    "passed": 1,
+    "failed": 0,
+    "scenarios": [
+      {
+        "name": "autenticación sintética y consulta de estado del tenant",
+        "result": "PASS"
+      },
+      {
+        "name": "Firestore Rules bloquea lectura directa del expediente privado",
+        "result": "PASS"
+      },
+      {
+        "name": "declaración pendiente, vinculación a instrucciones e idempotencia",
+        "result": "PASS"
+      },
+      {
+        "name": "aislamiento tenant: el vecino no consulta ni lee la declaración ajena",
+        "result": "PASS"
+      },
+      {
+        "name": "la callable deniega al operador sin facultad específica",
+        "result": "PASS"
+      },
+      {
+        "name": "listado privado visible únicamente al verificador facultado",
+        "result": "PASS"
+      },
+      {
+        "name": "UI de Backoffice inicia sesión y muestra la declaración sintética",
+        "result": "PASS"
+      },
+      {
+        "name": "verificación independiente crea snapshot versionado con identidad cotejada",
+        "result": "PASS"
+      },
+      {
+        "name": "Backoffice oculta la función a un operador sin la facultad dedicada",
+        "result": "PASS"
+      },
+      {
+        "name": "revocación conserva las tres versiones y actualiza el estado activo",
+        "result": "PASS"
+      },
+      {
+        "name": "el smoke no crea aceptación contractual ni activa el release",
+        "result": "PASS"
+      }
+    ],
+    "syntheticDataCleanupVerified": true,
+    "productionTouched": false,
+    "realAcceptanceCreated": false,
+    "evidenceJson": "SMOKE-ANEXO-STAGING-2026-12-03-CURRENT.json",
+    "evidenceScreenshot": "SMOKE-ANEXO-STAGING-2026-12-03-CURRENT.png"
+  },
+  "mergeDecision": "NO APROBADO PARA MERGE"
+}

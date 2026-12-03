@@ -1,22 +1,23 @@
 import { createHash } from "node:crypto";
+import {
+  CATEGORIAS_DATOS_ANEXO_TENANT,
+  FINALIDADES_ANEXO_TENANT,
+  INSTRUCCIONES_SALIDA_ANEXO_TENANT,
+  TITULARES_ANEXO_TENANT,
+} from "../../../lib/legal/tenant-annex-options";
 
 export const TENANT_ANNEX_COLLECTION = "saas_legal_tenant_annexes";
 export const EXPORT_CONTACT_AUTHORITY_COLLECTION = "saas_export_contact_authorities";
+export { CATEGORIAS_DATOS_ANEXO_TENANT, FINALIDADES_ANEXO_TENANT, INSTRUCCIONES_SALIDA_ANEXO_TENANT, TITULARES_ANEXO_TENANT };
 
 const idPattern = /^[A-Za-z0-9_-]{1,120}$/;
 const referencePattern = /^[A-Za-z0-9._:-]{1,160}$/;
 const digestPattern = /^[a-f0-9]{64}$/;
 const channels = new Set(["EMAIL_VERIFICADO", "WHATSAPP_VERIFICADO"]);
-const holders = new Set(["CLIENTES", "PROVEEDORES", "ADMINISTRADORES", "VENDEDORES"]);
-const dataCategories = new Set([
-  "IDENTIFICACION_Y_CONTACTO", "TRANSACCIONES_COMERCIALES", "CREDITO_Y_COBROS",
-  "CATALOGO_E_INVENTARIO", "REGISTROS_DE_ACCESO",
-]);
-const purposes = new Set([
-  "OPERAR_EL_POS", "GESTIONAR_CLIENTES_Y_PEDIDOS", "ADMINISTRAR_INVENTARIO_Y_COMPRAS",
-  "GESTIONAR_CUENTAS_POR_COBRAR", "PROTEGER_Y_DAR_SOPORTE_AL_SERVICIO",
-]);
-const exitInstructions = new Set(["DEVOLVER_Y_SUPRIMIR_SEGUN_RETENCIONES", "DEVOLVER_Y_SOLICITAR_SUPRESION"]);
+const holders = new Set<string>(TITULARES_ANEXO_TENANT);
+const dataCategories = new Set<string>(CATEGORIAS_DATOS_ANEXO_TENANT);
+const purposes = new Set<string>(FINALIDADES_ANEXO_TENANT);
+const exitInstructions = new Set<string>(INSTRUCCIONES_SALIDA_ANEXO_TENANT);
 
 export type ContactAuthoritySnapshot = {
   schemaVersion: 1;
@@ -43,6 +44,7 @@ export type TenantAnnexSnapshot = {
   schemaVersion: 1;
   empresaId: string;
   revision: number;
+  declaracionRevision: number;
   perfil: {
     referenciaVerificacion: string;
     nombreComercial: string;
@@ -169,8 +171,9 @@ export function crearSnapshotAnexoTenant(input: {
   if (!record(input.annexRecord)) return { disponible: false, faltantes: [...missing, "ficha de tratamiento del tenant"] };
 
   const raw = input.annexRecord;
-  if (!onlyKeys(raw, ["schemaVersion", "empresaId", "revision", "estado", "perfil", "representante", "capacidades", "instrucciones", "subencargados", "conservacion", "seguridad"])
-    || raw.schemaVersion !== 1 || raw.empresaId !== input.empresaId || !validVersion(raw.revision) || raw.estado !== "VERIFICADO") missing.add("identidad y versión de la ficha");
+  if (!onlyKeys(raw, ["schemaVersion", "empresaId", "revision", "declaracionRevision", "estado", "perfil", "representante", "capacidades", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || raw.schemaVersion !== 1 || raw.empresaId !== input.empresaId || !validVersion(raw.revision)
+    || !validVersion(raw.declaracionRevision) || raw.estado !== "VERIFICADO") missing.add("identidad y versión de la ficha");
   const perfil = record(raw.perfil) ? raw.perfil : {};
   if (!onlyKeys(perfil, ["referenciaVerificacion", "nombreComercial", "tipoPersona", "estado", "verificadoEn"])
     || !validRef(perfil.referenciaVerificacion) || !validString(perfil.nombreComercial, 160)
@@ -227,6 +230,7 @@ export function crearSnapshotAnexoTenant(input: {
     schemaVersion: 1,
     empresaId: input.empresaId,
     revision: raw.revision as number,
+    declaracionRevision: raw.declaracionRevision as number,
     perfil: {
       referenciaVerificacion: perfil.referenciaVerificacion as string,
       nombreComercial: (perfil.nombreComercial as string).trim(),
@@ -269,7 +273,8 @@ export function crearSnapshotAnexoTenant(input: {
 export function validarSnapshotAnexoPersistido(value: unknown, expectedEmpresaId: string, expectedSha256: string): value is TenantAnnexSnapshot {
   if (!record(value) || value.schemaVersion !== 1 || value.empresaId !== expectedEmpresaId
     || !validVersion(value.revision) || !digestPattern.test(expectedSha256)
-    || !onlyKeys(value, ["schemaVersion", "empresaId", "revision", "perfil", "representante", "capacidades", "contactoPrivacidad", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || !onlyKeys(value, ["schemaVersion", "empresaId", "revision", "declaracionRevision", "perfil", "representante", "capacidades", "contactoPrivacidad", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || !validVersion(value.declaracionRevision)
     || !record(value.perfil) || !onlyKeys(value.perfil, ["referenciaVerificacion", "nombreComercial", "tipoPersona", "verificadoEn"])
     || !validRef(value.perfil.referenciaVerificacion) || !validString(value.perfil.nombreComercial, 160)
     || !["NATURAL", "JURIDICA"].includes(String(value.perfil.tipoPersona)) || !validDate(value.perfil.verificadoEn)

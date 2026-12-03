@@ -134,3 +134,14 @@ documento. Las Rules y las pruebas de aislamiento continúan siendo obligatorias
   <https://github.com/firebase/firebase-functions/blob/master/src/v2/providers/https.ts>.
 - `ADR-SAAS-066` y `ADR-SAAS-067`, alcance anterior y limitado a staging para
   identidades Eventarc/Pub/Sub; no autorizan esta migración ni producción.
+
+
+## Autorización operativa productiva posterior
+
+El 2026-12-03, el responsable autorizó trabajar en producción para completar el
+corte legal. Esta autorización habilita, para este corte, una identidad y rol
+custom limitados al codebase saas-legal, su despliegue coordinado y la
+verificación del release. No incluye retirar roles/editor del runtime
+Compute compartido, cambiar otros codebases, alterar service agents, Storage,
+exportar datos reales ni borrar datos. El proyecto mantendrá la identidad
+Compute y sus bindings actuales durante el piloto, conforme a la alternativa C.

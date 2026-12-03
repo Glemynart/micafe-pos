@@ -1,11 +1,11 @@
 # Dusema POS — borradores legales
 
 Estado: **BORRADOR PARA REVISIÓN; NO VIGENTE NI EXIGIBLE COMO NUEVA VERSIÓN**.
-Preparación: 2026-11-23; revisión documental más reciente: 2026-12-02. Versión de trabajo: `0.17`.
+Preparación: 2026-11-23; revisión documental más reciente: 2026-12-03. Versión de trabajo: `0.17`.
 
 ADR-SAAS-115 (aceptado el 2026-11-30) habilita implementar enforcement de
 aceptación limitado por tenant para Diana. No cambia el estado de borrador de la
-v0.16 ni autoriza publicarla o aceptarla antes de cerrar los gates documentales,
+v0.17 ni autoriza publicarla o aceptarla antes de cerrar los gates documentales,
 comerciales y de seguridad.
 
 La revisión de términos, política, aviso y anexo del 2026-11-25 produjo la
@@ -14,8 +14,8 @@ versión de trabajo `0.3`; las revisiones posteriores produjeron `0.4` y `0.5`.
 versiones `0.10`, `0.11`, `0.13` y `0.14` se sirvieron en staging; la v0.14 se
 usó en el smoke autenticado 4/4 de #706. La v0.15 fue el borrador de trabajo
 anterior; la v0.16 fue un borrador intermedio y la v0.17 es el borrador actual,
-no desplegado ni exigible. Se conservan
-inmutables los snapshots históricos.
+servido en producción por App Hosting con el marcador `Borrador · no exigible`;
+no se ha hecho exigible. Se conservan inmutables los snapshots históricos.
 Véanse [hallazgos y fuentes](REVISION-2026-11.md) y
 [ADR-SAAS-099 aceptado para implementación](../../ADR-SAAS-099-aceptacion-legal-versionada.md).
 La revisión jurídica interna y de fuentes oficiales del 2026-11-29 corrigió el
@@ -136,26 +136,32 @@ huellas y Rules. No cambia snapshots, precio, Trial, pagos ni plazo.
 
 El flujo técnico de aceptación versionada fue implementado en el PR #706 y quedó
 integrado por squash en main mediante el commit
-257d4813f69e4beefb6e52a2c6d3be1179d606d4 (2026-11-30). PR #708 implementa el
-control de exigibilidad limitado por tenant conforme a ADR-SAAS-115; sigue
-abierto y separado del release productivo. Su candidato
-2905a4f259640988f5186f8b55c27695b60e5458 está desplegado en staging: App Hosting
-reporta READY y 100 % de tráfico, cinco Functions legales objetivo están activas
-con identidad runtime dedicada y las Rules de staging corresponden al candidato.
-CI de #708 y rollout están verdes.
+257d4813f69e4beefb6e52a2c6d3be1179d606d4 (2026-11-30). PR #708, que implementa
+el control de exigibilidad por tenant conforme a ADR-SAAS-115, quedó integrado
+por squash en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a` el 2026-12-02.
+El CI post-merge `46986787918` terminó `SUCCESS`. En staging, el frontend, Rules
+y Functions legales fueron cotejados y el smoke autenticado con datos sintéticos pasó 5/5. El rollout automático de App Hosting
+en producción `rollout-2026-12-02-005` / `build-2026-12-02-006` quedó
+`SUCCEEDED` / `READY` desde ese SHA; el GET público de `/terminos` confirmó que
+v0.17 sigue como borrador. Ese rollout no despliega por sí solo Functions ni
+Firestore Rules.
 
-El smoke autenticado en staging pasó 4/4 con fixtures sintéticos para reclamos,
-subsanación/plazos, separación de facultades y consultas. La evidencia
-reproducible y las capturas están en [smoke autenticado de staging](evidence/SMOKE-AUTENTICADO-PRIVACIDAD-STAGING-ADR115-2026-11-30.md). Este smoke
-valida privacidad y acceso a los flujos exceptuados; no prueba ni activa la
-aceptación contractual de Diana.
+El smoke autenticado anterior de privacidad pasó 4/4 con fixtures sintéticos
+para reclamos, subsanación/plazos, separación de facultades y consultas. La
+evidencia reproducible está en [smoke autenticado de staging](evidence/SMOKE-AUTENTICADO-PRIVACIDAD-STAGING-ADR115-2026-11-30.md).
+El smoke 5/5 de #708 añadió el control de exigibilidad. Ninguna prueba valida ni
+activa la aceptación contractual de Diana.
 
 El catálogo legal permanece en PREPARACION: los textos continúan como borradores
 y no se ofrece aceptación contractual. No se registró consentimiento de Diana ni
 se cambiaron su oferta o Trial. Los términos comerciales/Trial deben
 reconciliarse, el anexo y la autoridad de contacto del negocio deben verificarse,
-y el release productivo requiere cerrar los gates jurídicos, comerciales e IAM.
-No se cambió producción durante el corte de #708.
+y el release funcional productivo requiere cerrar los gates jurídicos,
+comerciales y de seguridad. El frontend/draft sí se actualizó automáticamente
+al integrar #708; no se desplegaron sus Functions ni Rules a producción, no se
+creó control de exigibilidad para Diana y no se registró aceptación. La
+[evidencia del rollout](evidence/ROLLOUT-PRODUCCION-LEGAL-PR708-2026-12-02.md)
+detalla el corte y sus límites.
 
 ## Fuentes oficiales consultadas
 
@@ -449,3 +455,19 @@ canales de privacidad que aún no están probados. El detalle está en el
 No se leyeron secretos, contenido de clientes, buzones ni bases de datos; no se
 envió correo, no se cambió el plan de Vercel y no se tocó producción. La v0.16
 sigue como `BORRADOR`; no se habilita aceptación.
+
+## Revisión contractual adicional de Google — 2026-12-03
+
+La revalidación oficial identificó una obligación condicional del Google Cloud
+Platform Terms, sección 3.6, sobre contenido de terceros y avisos públicos. El
+uso de Dusema POS podría entrar en ese supuesto por facilitar el registro y
+gestión de ventas; la aplicación a un POS que documenta ventas presenciales no
+está definida expresamente por Google. Hasta aclararlo, el borrador y el release
+deben conservar este gate: política pública de contenido prohibido, canal de
+avisos que se monitoree y atención oportuna si corresponde. El contacto Gmail
+manual no se probó y no se afirma recepción verificada. Véase la
+[revalidación v0.17](REVISION-V0.17-2026-12-02.md). La publicación y aceptación
+siguen desactivadas; esta nota no modifica los documentos públicos ni producción.
+## Revalidación de producción posterior a PR #714 — 2026-12-03
+
+PR #714 llevó App Hosting a `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb` mediante el rollout automático `rollout-2026-12-03-001`; no desplegó Functions o Rules. La revalidación read-only actualizó la fotografía inicial: producción sigue sin las Functions de exigibilidad y del anexo, y mantiene Rules anteriores que no coinciden con el código versionado. Las rutas públicas responden 200, pero términos, privacidad y anexo muestran `Borrador · no exigible`; la ruta de solicitudes de privacidad informa que el canal está temporalmente no disponible. No publicar ni aceptar con ese corte. Ver [preflight posterior a #714](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md) y [evidencia del rollout](evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).

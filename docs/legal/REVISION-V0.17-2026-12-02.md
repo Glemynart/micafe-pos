@@ -26,9 +26,9 @@
 
 ## Bloqueos para publicar o exigir los documentos
 
-1. **Contacto real:** verificar acceso, monitoreo y recepción del buzón manual, así como el modo seguro de verificar identidad y trasladar un caso al expediente restringido. La prueba no se hizo porque no se autorizó conectar Gmail; no afirmar que existe una recepción integrada.
+1. **Canal real de solicitudes:** un GET público de solo lectura a `/privacidad/solicitudes` en producción devolvió HTTP 200, pero muestra “Canal de solicitudes temporalmente no disponible”; el formulario no está operativo. El prestador designó un buzón Gmail manual, pero su recepción desde un tercero, monitoreo y procedimiento seguro de traslado no se han probado porque no se autorizó conectar Gmail. Hasta habilitar un canal real y verificar su recepción, la política no debe presentar el formulario ni el buzón como recepción integrada.
 2. **Ficha de Diana:** completar y verificar la identidad del negocio y representante, persona/área de privacidad, instrucciones, categorías, finalidades, subencargados, ubicaciones, medidas y salida del tratamiento. Una ficha incompleta no es un anexo aceptable.
-3. **Aceptación y cumplimiento server-side:** #708 (aceptación versionada por tenant) sigue abierto en HEAD `b701ed8`, que incorpora `main@5e8d2db` y sincroniza las Rules con el bundle v0.17. `npm run test:rules` pasó 55/55 en Emulator y `git diff --check` pasó; GitHub aún no reporta una ejecución de CI para este HEAD. El check verde anterior corresponde a `d087b8d` y no valida el candidato actual. El smoke de staging de `14f9fdd` tampoco valida estas Rules. #709 conserva la ficha/anexo por tenant en un PR separado y depende del cierre de #708. La aceptación sigue desactivada en producción; no habilitarla con textos borrador.
+3. **Aceptación y cumplimiento server-side:** #708 (exigibilidad versionada por tenant) se fusionó en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. Su CI del PR quedó verde y el smoke autenticado sintético de staging pasó 5/5, con frontend, Rules y Functions cotejadas. El rollout automático de App Hosting a producción quedó `SUCCEEDED` con build `READY` desde ese SHA; el GET de `/terminos` confirma v0.17 como borrador. Ese rollout no desplegó Functions ni Rules a producción y no creó un control para Diana. #709 implementa por separado la ficha del tenant; está en staging en el commit `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63` y su smoke autenticado sintético pasó 12/12 con frontend, Rules y cinco Functions cotejadas. La ficha real de Diana aún no está declarada ni verificada. La aceptación contractual sigue desactivada porque los documentos continúan en borrador.
 4. **Proveedores/contratos:** el prestador declaró cuenta Gmail personal y aceptación online de términos Google, sin contrato aparte. Falta vincular independientemente la cuenta contratante, entidad/versión aplicable y cobertura por producto; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
 5. **Exportación y supresión:** la evidencia actual es de Emulator/sintéticos. No se certificó la integridad de exportación real, archivos, respaldos, restauración ni ejecución de supresión en producción. No prometer esos resultados como servicio vigente.
 6. **Seguridad operativa:** la revisión read-only previa observó Functions de producción con identidad Compute predeterminada y `roles/editor`, y hallazgos de Storage que requieren tratamiento independiente. No se modificó IAM/Storage en este PR.
@@ -53,6 +53,113 @@
 - La promoción automática solo confirma el frontend/documentos de #713. No se desplegaron las Rules o Functions de #708 ni se creó un control tenant, y no se habilitó la aceptación de Diana.
 - La evidencia reproducible está en [ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02](evidence/ROLLOUT-PRODUCCION-LEGAL-PR713-2026-12-02.md).
 
+## Revalidación de #709 en staging — 2026-12-02 Bogotá / 2026-12-03 UTC
+
+- Se autorizó expresamente un corte limitado a staging sintético. No se extendió la autorización a producción.
+- App Hosting verificó el commit candidato `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`; rollout `build-2026-12-03-001` `SUCCEEDED`, build `READY`.
+- Se cotejaron las cinco Functions de anexo activas y el ruleset desplegado con el candidato. La evidencia incluye SHA del ruleset y resultado por escenario.
+- El smoke autenticado de Backoffice pasó 12/12; aislamiento, facultad específica, revocación, invalidación atómica y limpieza sintética quedaron verificados. Cero errores de consola.
+- Evidencia: [SMOKE-ANEXO-STAGING-2026-12-03](evidence/SMOKE-ANEXO-STAGING-2026-12-03.md).
+- Esto corrige el estado técnico de #709 descrito arriba, pero no resuelve la ficha de Diana, la prueba del canal de contacto, los proveedores/ubicaciones/retenciones, la certificación de salida real, ni los hallazgos operativos de IAM/Storage. La aceptación de documentos permanece deshabilitada y v0.17 permanece `BORRADOR`.
+
+## Revalidación read-only de producción — 2026-12-03
+
+La fotografía del 2026-12-02 se confirmó contra el SHA actual de `main` (`18f9888`). App Hosting sigue sirviendo v0.17 como borrador desde el build `build-2026-12-02-006`; en Functions solo están activas las funciones de aceptación y consulta de estado, y las Rules productivas no coinciden con `main` ni incluyen `tenantLegalOperable`/las rutas privadas del control legal. Esta verificación fue de solo lectura y no habilita el release. Detalle y hashes: [preflight legal read-only 2026-12-03](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md).
+## Revalidación de canal público en producción — 2026-12-02
+
+- Una solicitud HTTP GET anónima y de solo lectura a `https://pos.dusema.com/privacidad/solicitudes` devolvió `200` y el encabezado “Canal de solicitudes temporalmente no disponible”. La página instruye no ingresar ni enviar datos personales allí.
+- El código mantiene el formulario cerrado salvo que `DUSEMA_PUBLIC_PRIVACY_INTAKE_ENABLED=1`; la comprobación no inspeccionó secretos ni modificó configuración.
+- Por tanto, el formulario público no sustituye hoy el correo manual como canal de contacto. Tampoco se validó la recepción del correo. No se hizo una escritura de prueba ni se cambió producción.
+
+## Preflight de control legal en producción — 2026-12-02
+
+- La lectura actual de Firebase CLI encontró 117 Functions productivas; de las legales, solo `aceptarDocumentosLegalesTenant` y `consultarEstadoLegalTenant` están activas. No están desplegadas las Functions de exigibilidad ni las cinco Functions de captura/verificación de anexo de #709.
+- La release activa de Firestore Rules sigue en el ruleset `23b49a84-6282-4df1-9c97-60513697c5d7`, actualizado el 2026-11-25. Su hash difiere de `main`; conserva denegación por defecto, pero no incluye `tenantLegalOperable` ni las rutas del control de aceptación/anexo.
+- Evidencia read-only y hashes: [PREFLIGHT-LEGAL-PRODUCCION-2026-12-02](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-02.md). No hubo escrituras ni despliegues.
+- Esto confirma que la publicación de App Hosting por sí sola no habilita la aceptación contractual de Diana. El gate productivo requiere un corte coordinado de App Hosting, Functions y Rules, además de los gates de ADR-SAAS-115.
+
+## Revalidación del alcance de Ley 2573 — 2026-12-02
+
+- El Concepto 2026124048-004 de la SFC precisa que, para entidades financieras/crediticias bajo su competencia, la suspensión inicial del cobro por una posible suplantación no depende de una denuncia previa; también aclara el plazo de veinte días y que la entidad no declara por sí misma la inexistencia de suplantación.
+- El Concepto 2026159628-004 de la SFC indica que no está definida la expresión “demás establecimientos comerciales con esta competencia” y que la calidad de fuente es relevante para los artículos 7 y 8. No resuelve si Diana está cubierta ni si comunica datos de cartera a un operador.
+- La posición sigue condicional y el POS no automatiza la clasificación ni los plazos. Detalle y fuentes: [revisión de Ley 2573 aplicada a ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
+
+## Revalidación de Ley 2573 y protocolo SFC — 2026-12-03
+
+- El listado oficial de la SFC registra la Carta Circular 77 del 18 de noviembre de 2026, sobre atención de reportes por posible suplantación e identificación, con anexo. El enlace al texto y anexo completos no estuvo accesible en esta revisión; por ello no atribuyo al documento reglas operativas, destinatarios ni efectos concretos que no pude comprobar.
+- El Concepto SFC 2026159628-004 indica que la Ley 2573 no define ni lista los “demás establecimientos comerciales con esta competencia” y que trasladó a la SIC las preguntas de alcance pertinentes. Con las fuentes primarias verificables aquí, no se resuelve si las ventas semanales a crédito de Diana están cubiertas.
+- Se conserva una conclusión condicionada al flujo real: registrar cartera en el POS, sin consultar ni reportar a operadores de información, no convierte por sí solo a Dusema en acreedor o fuente de esos datos; si el negocio reporta, consulta, comunica obligaciones a terceros o dirige cobros, se debe reclasificar el flujo y aplicar el análisis correspondiente. Falta confirmar si los compradores son personas naturales y cómo Diana obtiene, verifica y usa esos datos.
+- Fuentes oficiales: [listado de la Carta Circular 77 y su anexo](https://www.superfinanciera.gov.co/publicaciones/10116324/boletin-minhacienda-capitulo-superfinanciera-noviembre-2026/) y [Concepto 2026159628-004, Boletín Jurídico 124](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/).
+
 ## Dictamen
 
-La revisión corrige errores e inconsistencias materiales y deja los cuatro documentos más fieles a los hechos y al estado del producto. **No los apruebo para publicación o aceptación contractual** porque el contacto no se probó, la ficha del tenant y los proveedores no están cerrados, la aceptación depende de #708/#709, y la salida/supresión y seguridad productiva no están certificadas. Los documentos permanecen `BORRADOR`; el bundle permanece `PREPARACION`. Esto no impide integrar una corrección técnica/documental aprobada, pero sí impide declarar la relación legal lista para aceptar.
+La revisión corrige errores e inconsistencias materiales y deja los cuatro documentos más fieles a los hechos y al estado del producto. **No los apruebo para publicación o aceptación contractual.** Aunque #709 ya pasó el smoke autenticado sintético en staging, esa capacidad no está integrada/desplegada en producción y no contiene la ficha real declarada y verificada por Diana. Además, el contacto manual no se ha probado, la cobertura e instrumentos de proveedores no están cerrados y la salida/supresión y seguridad productiva no están certificadas. #708 tiene frontend en producción, pero no se desplegaron allí sus Rules y Functions ni se habilitó el control para Diana. Los documentos permanecen `BORRADOR`; el bundle permanece `PREPARACION`. Esto no impide revisar e integrar cambios técnicos aprobados, pero sí impide declarar la relación legal lista para aceptar.
+
+## Revalidación de staging posterior al rebase de #709 — 2026-12-03
+
+- El frontend de staging sirve exactamente `9e6bd872f412c44941df2f69fb2ab1e11b5f3400` (`build-2026-12-03-002`, rollout `SUCCEEDED`, build `READY`). Las cinco Functions del anexo están activas y el SHA-256 normalizado de Rules de staging coincide con el blob versionado del HEAD.
+- `npm run e2e:privacy:staging` pasó 5/5 contra este corte para el flujo de reclamos, consultas, facultades, aislamiento y control legal fail-closed. No es una repetición del recorrido integral del anexo.
+- El recorrido 12/12 documentado antes corresponde al candidato `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`; no se atribuye al HEAD actual. La evidencia exacta de cada componente y la limitación de cobertura están en [REVALIDACION-PR709-STAGING-2026-12-03](evidence/REVALIDACION-PR709-STAGING-2026-12-03.md).
+- La lectura de producción sigue mostrando `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb` en App Hosting, Rules distintas del HEAD y ausencia de las cinco Functions de anexo. `/terminos` continúa como `Borrador · no exigible`. El corte de staging no modificó producción.
+- Dictamen técnico actualizado: el smoke integral actual de staging pasó **11/11** y la CI del HEAD `857fb191726436a0356953a88f76c9bf04fbb586` quedó verde. Ya no está pendiente repetir esa validación; solo se repetirá si cambia el código de ejecución, Rules o Functions. El PR sigue **NO APROBADO PARA MERGE** porque el merge promueve automáticamente App Hosting a producción cuando las Rules productivas difieren de las del candidato y faltan las cinco Functions del anexo; además, el PR no tiene review registrada. Esto bloquea la integración de este release, no la implementación sintética en staging. La publicación/aceptación contractual permanece bloqueada por los hallazgos jurídicos y operativos ya enumerados; esta evidencia no los resuelve.
+
+## Revalidación contractual de Google Cloud — 2026-12-03
+
+La revisión pública actual confirma que los términos de Firebase fueron modificados
+el 2026-09-24. La tabla oficial ubica Cloud Firestore, Cloud Functions, Cloud
+Storage, Firebase App Hosting y Firebase Authentication bajo Google Cloud
+Platform Terms; Firebase Cloud Messaging aparece bajo Google APIs Terms, los Firebase Data Processing and Security Terms y el Firebase Paid Services Agreement. Los términos de Firebase declaran
+que el uso de sus servicios corresponde a una actividad comercial/profesional,
+salvo que aplique un acuerdo offline de Google Cloud. El prestador reportó
+aceptación online y no reportó un contrato offline. Esto es coherente con que no
+exista un PDF firmado aparte, pero no permite verificar qué cuenta aceptó,
+cuándo ni qué versión quedó vinculada al proyecto.
+
+Los Google Cloud Platform Terms definen su vigencia por aceptación del cliente y
+remiten al Cloud Data Processing Addendum para el tratamiento de Customer Data.
+Por tanto, la falta de un contrato firmado aparte no demuestra que falte todo
+instrumento de tratamiento; la cuenta/aceptación efectiva y la versión aplicable
+siguen sin evidencia independiente. La documentación pública indica que, sin
+selección de ubicación de datos para el servicio, Google puede tratar datos en
+instalaciones propias o de sus agentes; Authentication procesa exclusivamente
+desde Estados Unidos, mientras Firestore, Functions, Storage y Messaging son
+servicios globales sujetos a la selección y términos específicos aplicables.
+
+### Avisos de contenido y uso de la plataforma
+
+El §3.6 de los Google Cloud Platform Terms exige, si el uso principal de GCP
+consiste en alojar contenido de terceros o facilitar ventas de bienes/servicios
+entre terceros en la plataforma: (a) publicar una política que defina contenido
+prohibido; (b) mantener un método público para recibir avisos de infracción,
+además de un canal monitoreado de comunicaciones con Google; y (c) revisar y
+atender oportunamente los avisos y retirar contenido cuando corresponda.
+
+El POS permite a los negocios administrar pedidos, clientes y ventas entre el
+negocio y sus compradores. Esto podría encajar en “facilitar” una venta en la
+plataforma, aunque la documentación pública de Google no define si un POS que
+registra operaciones presenciales/offline satisface ese supuesto. Como criterio
+conservador, este requisito se trata como potencialmente aplicable hasta que se
+confirme lo contrario. Los términos de trabajo ya prohíben introducir contenido
+ilícito o usar el servicio contra la ley, pero el canal manual de correo no tuvo
+prueba de recepción/monitoreo y el texto sigue en borrador. No se afirma que
+exista incumplimiento ni que Google haya emitido una notificación.
+
+Antes de declarar lista la publicación se requiere: publicar una política
+explícita de uso/contenido prohibido y el método de notificación que se va a
+atender; asignar revisión oportuna y un criterio de restricción/eliminación
+cuando proceda; y confirmar que el administrador monitorea las notificaciones
+de Google Cloud. El correo de contacto ya declarado podría servir como método
+público si su acceso y monitoreo quedan confirmados. No se conectó el buzón, no
+se envió correo a Google ni a terceros, y no se cambió configuración de
+producción.
+
+Fuentes oficiales consultadas el 2026-12-03:
+
+- [Firebase Terms of Service](https://firebase.google.com/terms), fecha de
+  modificación 2026-09-24, tabla de productos y nota de ubicación.
+- [Google Cloud Platform Terms of Service](https://cloud.google.com/terms/),
+  secciones 3.2, 3.6 y 5.2.
+- [Firebase Data Processing and Security Terms](https://firebase.google.com/terms/data-processing-terms/),
+  fecha de modificación 2024-08-21.
+- [Privacy and Security in Firebase](https://firebase.google.com/support/privacy/),
+  ubicación por producto.

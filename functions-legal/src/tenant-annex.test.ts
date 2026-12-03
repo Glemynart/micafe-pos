@@ -34,6 +34,7 @@ const annexRecord = {
   schemaVersion: 1,
   empresaId,
   revision: 3,
+  declaracionRevision: 2,
   estado: "VERIFICADO",
   perfil: { referenciaVerificacion: "profile:synthetic-a", nombreComercial: "Negocio sintético A", tipoPersona: "NATURAL", estado: "VERIFICADO", verificadoEn: "2026-11-27T15:00:00.000Z" },
   representante: { referenciaDesignacion: "evidence:representative-synthetic-a", estado: "VERIFICADO", designadoEn: "2026-11-27T15:00:00.000Z" },

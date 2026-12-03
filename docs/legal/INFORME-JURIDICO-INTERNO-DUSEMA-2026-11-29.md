@@ -6,7 +6,7 @@
 
 > **Actualización de vigencia documental:** la revisión jurídica sustantiva de
 > v0.14 continúa como base. El estado posterior del PR #706, el smoke autenticado
-> 4/4 de la v0.14 en staging y el borrador vigente v0.15 están en el
+> 4/4 de la v0.14 en staging y el borrador vigente v0.16 están en el
 > [cierre jurídico-operativo](CIERRE-JURIDICO-OPERATIVO-2026-11-29.md). Las
 > referencias operativas anteriores de este informe son históricas y no
 > sustituyen ese cierre.

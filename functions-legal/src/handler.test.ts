@@ -34,7 +34,7 @@ const ANNEX_AUTHORITY = {
   contacto: { id: "contact-a", version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO", designacionRef: "designation:a", pruebaCanalRef: "channel:a", designadoEn: SERVER_DATE.toISOString(), verificadoEn: SERVER_DATE.toISOString(), iniciadoPorUid: "operator-a", verificadoPorUid: "admin-a", metodoVerificacion: "SESION_ADMIN_TENANT" },
 };
 const ANNEX_RECORD = {
-  schemaVersion: 1, empresaId: "tenant-a", revision: 1, estado: "VERIFICADO",
+  schemaVersion: 1, empresaId: "tenant-a", revision: 1, declaracionRevision: 1, estado: "VERIFICADO",
   perfil: { referenciaVerificacion: "profile:a", nombreComercial: "Negocio sintético A", tipoPersona: "NATURAL", estado: "VERIFICADO", verificadoEn: SERVER_DATE.toISOString() },
   representante: { referenciaDesignacion: "representative:a", estado: "VERIFICADO", designadoEn: SERVER_DATE.toISOString() },
   capacidades: ["sell", "inventory"],

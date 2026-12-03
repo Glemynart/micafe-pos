@@ -1,0 +1,121 @@
+{
+  "startedAt": "2026-12-03T01:32:42.097Z",
+  "completedAt": "2026-12-03T01:33:21.714Z",
+  "environment": "STAGING_SYNTHETIC_ONLY",
+  "projectId": "micafe-pos-staging",
+  "frontendOrigin": "https://micafe-pos--micafe-pos-staging.us-central1.hosted.app",
+  "frontendCommit": "3e1b97090f5bbfdfbd8da5d2882bc44264e03b63",
+  "functions": [
+    {
+      "name": "consultarDeclaracionAnexoTenant",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updated": "2026-12-03T00:59:58.669463069Z"
+    },
+    {
+      "name": "declararAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updated": "2026-12-03T01:00:03.979925394Z"
+    },
+    {
+      "name": "listarDeclaracionesAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updated": "2026-12-03T01:00:04.718262874Z"
+    },
+    {
+      "name": "verificarAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updated": "2026-12-03T01:00:04.530384251Z"
+    },
+    {
+      "name": "revocarVerificacionAnexoTenantSaas",
+      "state": "ACTIVE",
+      "runtime": "nodejs22",
+      "serviceAccount": "saas-legal-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+      "updated": "2026-12-03T01:00:04.495781944Z"
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Login Firebase autenticado con identidades sintéticas separadas",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Consulta de estado tenant autenticada",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Rules niegan lectura directa del expediente privado",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Declaración, invalidación de aceptación sintética e idempotencia",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Aislamiento entre tenants",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Listado privado de Backoffice con facultad específica",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Verificación independiente y creación del snapshot con huella SHA-256",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Smoke UI Backoffice: login real, abrir fichas y leer snapshot verificado",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Backoffice restringe el módulo a operadores con facultad específica",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Revocación preserva historial y actualiza control legal sintético",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Sin excepciones JavaScript en las rutas autenticadas",
+      "result": "PASS",
+      "detail": null
+    },
+    {
+      "name": "Limpieza de usuarios, tenants, expedientes y auditoría sintética verificada",
+      "result": "PASS",
+      "detail": null
+    }
+  ],
+  "browser": {
+    "consoleErrors": 0,
+    "route": "/backoffice/anexos-tenant",
+    "screenshots": [
+      "backoffice-verified.png"
+    ]
+  },
+  "syntheticDataCleanupVerified": true,
+  "productionTouched": false,
+  "realAcceptanceCreated": false,
+  "documentsPublished": false,
+  "realExportPerformed": false,
+  "emailsSent": false,
+  "storageChanged": false
+}

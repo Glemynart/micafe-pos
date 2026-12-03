@@ -18,12 +18,32 @@ import { tramitarEntradaPublicaPrivacidad } from "../../functions/src/legal/publ
 import { exigirTenantActivo } from "../../functions/src/tenant-configuration/authority";
 import { resolverExigibilidadLegalTenant } from "../../functions/src/legal/enforcement-functions";
 import { consultarExigibilidadLegalTenantSaas as ejecutarConsultarExigibilidadLegalTenantSaas, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
+import {
+  consultarDeclaracionAnexoTenant as ejecutarConsultarDeclaracionAnexoTenant,
+  declararAnexoTenant as ejecutarDeclararAnexoTenant,
+  listarDeclaracionesAnexoPendientes as ejecutarListarDeclaracionesAnexoPendientes,
+  revocarVerificacionAnexoTenant as ejecutarRevocarVerificacionAnexoTenant,
+  verificarAnexoTenant as ejecutarVerificarAnexoTenant,
+} from "../../functions/src/legal/tenant-annex-workflow";
 import type { TokenPlataforma } from "../../functions/src/platform/authorization";
 
 if (!getApps().length) initializeApp();
 
 const serviceAccount = obtenerCuentaRuntimeLegal(process.env.GCLOUD_PROJECT);
 const publicPrivacyHmacSecret = defineSecret("PUBLIC_PRIVACY_INTAKE_HMAC_SECRET");
+
+async function autenticarOperadorLegal(request: {
+  auth?: { uid: string };
+  rawRequest: { get(name: string): string | undefined };
+}) {
+  const bearer = request.rawRequest.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1];
+  if (!request.auth || !bearer) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+  const token = await getAuth().verifyIdToken(bearer, true).catch(() => {
+    throw new HttpsError("unauthenticated", "Autenticación requerida.");
+  });
+  if (token.uid !== request.auth.uid) throw new HttpsError("unauthenticated", "Autenticación requerida.");
+  return { uid: token.uid, token: { saas: token.saas } as TokenPlataforma };
+}
 
 export const consultarEstadoLegalTenant = onCall(
   { region: "us-central1", invoker: "public", serviceAccount },
@@ -63,6 +83,40 @@ export const consultarExigibilidadLegalTenantSaas = onCall(
     return ejecutarConsultarExigibilidadLegalTenantSaas(
       getFirestore(), request.auth.uid, request.auth.token as TokenPlataforma,
     );
+  },
+);
+
+export const consultarDeclaracionAnexoTenant = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => ejecutarConsultarDeclaracionAnexoTenant(request, { db: getFirestore() }),
+);
+
+export const declararAnexoTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => ejecutarDeclararAnexoTenant(request, { db: getFirestore() }),
+);
+
+export const listarDeclaracionesAnexoTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    const actor = await autenticarOperadorLegal(request);
+    return ejecutarListarDeclaracionesAnexoPendientes(getFirestore(), actor.uid, actor.token);
+  },
+);
+
+export const verificarAnexoTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    const actor = await autenticarOperadorLegal(request);
+    return ejecutarVerificarAnexoTenant(getFirestore(), actor.uid, actor.token, request.data);
+  },
+);
+
+export const revocarVerificacionAnexoTenantSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async (request) => {
+    const actor = await autenticarOperadorLegal(request);
+    return ejecutarRevocarVerificacionAnexoTenant(getFirestore(), actor.uid, actor.token, request.data);
   },
 );
 
