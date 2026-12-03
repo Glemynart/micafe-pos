@@ -48,7 +48,7 @@ La prueba integral **12/12 PASS** en [SMOKE-ANEXO-STAGING-2026-12-03](SMOKE-ANEX
 
 ## Dictamen
 
-CI del HEAD actual de #709 está verde y el frontend/Functions/Rules de staging se cotejaron. El smoke genérico de privacidad pasó 5/5 y el smoke integral del anexo pasó 11/11 escenarios. La cobertura de staging para ADR-SAAS-116 quedó satisfecha; no hace falta repetirla salvo que cambie el código de ejecución, Rules o Functions. El merge sigue bloqueado: promovería automáticamente App Hosting a producción antes de alinear Functions/Rules; los documentos siguen en borrador y #709 no tiene review registrada. El dictamen **NO APROBADO PARA MERGE** no rechaza ADR-SAAS-116 ni el cambio funcional; mantiene el bloqueo de release productivo y la revisión pendiente.
+El CI completado en verde y documentado arriba corresponde a `1da6637` (run `47103252230`), no al HEAD posterior. Al cierre de esta versión, el check del HEAD `f4b6dab` está pendiente (run `47109256788`); la CI actual debe consultarse en el PR. El frontend/Functions/Rules de staging se cotejaron. El smoke genérico de privacidad pasó 5/5 y el smoke integral del anexo pasó 11/11 escenarios. La cobertura de staging para ADR-SAAS-116 quedó satisfecha; no hace falta repetirla salvo que cambie el código de ejecución, Rules o Functions. El merge sigue bloqueado: promovería automáticamente App Hosting a producción antes de alinear Functions/Rules; los documentos siguen en borrador y #709 no tiene review registrada. El dictamen **NO APROBADO PARA MERGE** no rechaza ADR-SAAS-116 ni el cambio funcional; mantiene el bloqueo de release productivo y la revisión pendiente.
 
 ## Smoke integral actual de ADR-SAAS-116 — 2026-12-03
 
