@@ -185,6 +185,7 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
         id: "contact-synthetic", version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO",
         designacionRef: "REF-DESIGNACION-QA", pruebaCanalRef: "REF-CANAL-QA", designadoEn: designatedAt,
         verificadoEn: "2026-11-28T15:30:00.000Z",
+        iniciadoPorUid: verifierUid, verificadoPorUid: tenantUid, metodoVerificacion: "SESION_ADMIN_TENANT",
       },
     });
     await designationRef.set({
