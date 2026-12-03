@@ -1,8 +1,11 @@
 # Smoke autenticado de anexo tenant en staging — 2026-12-03
 
-**Entorno:** `micafe-pos-staging` (solo datos sintéticos)  
-**Fecha local:** 2026-12-02, America/Bogota  
-**Candidato:** PR #709, commit `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`  
+**Entorno:** `micafe-pos-staging` (solo datos sintéticos)
+
+**Fecha local:** 2026-12-02, America/Bogota
+
+**Candidato:** PR #709, commit `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`
+
 **Resultado:** 12/12 PASS; 0 errores de consola; limpieza sintética verificada.
 
 ## Identidad del corte
@@ -48,4 +51,3 @@
 - El corte desplegado y probado fue el commit de código `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`.
 - El commit `d3a18784743f49e3e251cecf8d6bb7163a261e9c` solo añade esta evidencia y actualiza la revisión legal; no modifica código, Rules o Functions ni fue objeto de ese despliegue.
 - Al registrar esta nota, el check `Tipos y pruebas` del nuevo HEAD estaba pendiente (run `47014345687`). Por tanto, el PASS previo de CI corresponde al commit probado antes del cambio documental.
-
