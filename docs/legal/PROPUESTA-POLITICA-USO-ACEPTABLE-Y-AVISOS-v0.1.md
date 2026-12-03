@@ -118,7 +118,27 @@ Hasta cerrar estos puntos, la política no debe publicarse como vigente y los
 términos no deben afirmar que Dusema recibe, revisa o resuelve avisos mediante
 un proceso operativo.
 
-## 6. Fuentes
+## 6. Texto propuesto para la siguiente versión de términos
+
+> El negocio no usará ni permitirá que sus usuarios utilicen Dusema POS para
+> registrar o facilitar actividades ilegales, fraude, suplantación, infracción
+> de derechos de terceros, distribución de archivos maliciosos, acceso no
+> autorizado, interferencia con el servicio o envío de comunicaciones masivas no
+> solicitadas. El negocio solo registrará bienes y servicios cuya oferta pueda
+> realizar legalmente. Si ofrece bebidas alcohólicas, debe impedir su expendio a
+> menores de edad; Dusema POS no verifica la edad ni certifica licencias o
+> procedencia. Dusema podrá revisar un aviso y, si resulta razonable según la ley
+> aplicable, la seguridad y las circunstancias, pedir información, solicitar
+> una corrección o restringir o retirar el contenido afectado. Cuando sea
+> posible, informará al negocio y le permitirá responder o solicitar revisión.
+> El canal público y el trámite de avisos se identificarán en una política
+> accesible que solo se publicará cuando el canal esté probado y atendido.
+
+Este texto no se incorpora a v0.17 y no debe copiarse a un documento exigible
+hasta verificar el canal público, el canal monitoreado de Google y el proceso de
+atención.
+
+## 7. Fuentes
 
 - [Google Cloud Platform Terms of Service](https://cloud.google.com/terms/),
   §3.6, obligación condicional de política, método público de aviso y respuesta.
