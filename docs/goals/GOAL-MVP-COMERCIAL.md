@@ -200,7 +200,8 @@
   `18f9888`. El GET público de `/terminos` confirma v0.17 como `Borrador · no
   exigible`. El rollout solo actualizó App Hosting: no desplegó Rules ni
   Functions, no creó control de exigibilidad y no registró aceptación.
-- **Estado legal vigente:** los cuatro documentos siguen `BORRADOR`, el bundle
+- **Estado legal al cierre de #708 (2026-12-02):** los cuatro documentos
+  siguen `BORRADOR`, el bundle
   sigue `PREPARACION` y no hay recibo de aceptación de Diana. La ficha/anexo
   tenant y la autoridad de contacto verificada siguen pendientes; exportación,
   supresión y restauración reales no están certificadas; el plan IAM de
@@ -229,6 +230,33 @@
   creó una aceptación. Se registra como desviación del límite de ADR-SAAS-118;
   no se cambió tráfico ni se hizo rollback. Evidencia read-only:
   [rollout posterior a #714](../legal/evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).
+- **Checkpoint post-merge PR #709 — corte técnico legal autorizado —
+  2026-12-03:** #709 quedó integrado por squash en
+  `main@4e7250e21c8aa6460bc45d2309bd1d20f7cbab54`. El check del PR
+  `47119627195` terminó `SUCCESS`; la CI post-merge `47126833219` estaba
+  `in_progress` al registrar este checkpoint. Con autorización operativa
+  específica y preflight, se desplegaron las Rules de #709: ruleset
+  `370653b1-26f6-48c7-a0fa-baed674c54ef`, hash fuente activo
+  `b34520f83b2355d0de076ce1180f062feb18f8fce93c91406402ada2b7d751c7`.
+  También se desplegó únicamente el codebase `saas-legal`: 16/16 Functions
+  `ACTIVE`, Node.js 22, `us-central1`, con la identidad dedicada
+  `saas-legal-runtime@micafe-pos.iam.gserviceaccount.com`. La cuenta Compute y
+  su binding `roles/editor` permanecen intactos; los demás codebases no se
+  desplegaron. El smoke de producción fue anónimo y de solo lectura: las
+  callables protegidas rechazaron con 401 y el ingreso público respondió 503
+  (deshabilitado). No se crearon documentos, controles, tenants ni recibos, y
+  no hubo escrituras de datos de negocio. App Hosting completó el rollout
+  `rollout-2026-12-03-002` / `build-2026-12-03-002`, fuente exacta del merge y
+  100% del tráfico. `/terminos`, `/anexo-tratamiento` y `/privacidad` responden
+  200 y siguen mostrando `Borrador · no exigible`. Este corte técnico no publica
+  los documentos ni activa su aceptación. Evidencia de integración y release:
+  [PR #709](https://github.com/Glemynart/micafe-pos/pull/709).
+  Permanecen pendientes la declaración verificada de Diana, la asignación de
+  `LEGAL_TENANT_ANNEX_VERIFY` a un operador designado, la revisión final del
+  contenido legal y la certificación de exportación/supresión/restauración
+  reales. El endpoint público de recepción de reclamos sigue deshabilitado
+  (`503`). El runtime dedicado cubre `saas-legal`; la migración de mínimo
+  privilegio de los demás codebases no forma parte de este corte.
 - Provisionamiento reproducible de un tenant de referencia.
 - Onboarding DEMO como ruta inicial recomendada cuando el cliente no requiera fiscalidad real.
 - Materialización de capacidades del Plan en la configuración efectiva del tenant.
