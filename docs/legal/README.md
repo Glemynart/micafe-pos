@@ -468,3 +468,6 @@ avisos que se monitoree y atención oportuna si corresponde. El contacto Gmail
 manual no se probó y no se afirma recepción verificada. Véase la
 [revalidación v0.17](REVISION-V0.17-2026-12-02.md). La publicación y aceptación
 siguen desactivadas; esta nota no modifica los documentos públicos ni producción.
+## Revalidación de producción posterior a PR #714 — 2026-12-03
+
+PR #714 llevó App Hosting a `main@2b6c24acffb45813d3c5960efe90744a00d7d4cb` mediante el rollout automático `rollout-2026-12-03-001`; no desplegó Functions o Rules. La revalidación read-only actualizó la fotografía inicial: producción sigue sin las Functions de exigibilidad y del anexo, y mantiene Rules anteriores que no coinciden con el código versionado. Las rutas públicas responden 200, pero términos, privacidad y anexo muestran `Borrador · no exigible`; la ruta de solicitudes de privacidad informa que el canal está temporalmente no disponible. No publicar ni aceptar con ese corte. Ver [preflight posterior a #714](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md) y [evidencia del rollout](evidence/ROLLOUT-PRODUCCION-LEGAL-PR714-2026-12-03.md).
