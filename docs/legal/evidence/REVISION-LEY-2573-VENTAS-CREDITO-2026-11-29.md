@@ -221,6 +221,36 @@ o civil. No automatizar la calificación legal ni inferir el resultado penal.
 Hasta que exista ese corte, la guía manual es el control disponible; no se
 afirma que la capacidad ya exista.
 
+## Revalidación de conceptos oficiales — 2026-12-02
+
+La [SFC, Boletín Jurídico 123, Concepto 2026124048-004 del 21-07-2026](https://www.superfinanciera.gov.co/publicaciones/10116246/boletin-juridico-no-123/)
+aclara, para entidades financieras o crediticias dentro de su competencia, que
+la suspensión inmediata del cobro ante el reporte de posible suplantación no
+depende de que se aporte primero una denuncia. La persona dispone de veinte días
+hábiles para denunciar y entregar soportes; el reporte visible de “víctima de
+falsedad personal” sí requiere denuncia. La entidad no puede declarar por sí
+misma que no hubo suplantación, decisión reservada a las autoridades judiciales.
+La misma fuente describe el concepto como respuesta general y abstracta, no como
+decisión de un caso particular.
+
+El [Boletín Jurídico 124, Concepto 2026159628-004 del 01-09-2026](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/)
+confirma que la ley no define ni enumera los “demás establecimientos
+comerciales con esta competencia” y trasladó esa pregunta general a la SIC.
+Para los artículos 7 y 8 considera jurídicamente relevante si el sujeto es
+fuente de información respecto de la obligación debatida. Esto no resuelve el
+alcance para una distribuidora que venda a crédito a tiendas y no acredita si
+Diana transmite o reporta datos de obligaciones.
+
+La reconsulta oficial al 2026-12-02 no identificó un protocolo conjunto general
+posterior al plazo de seis meses. Sí se identificó la Circular 77 de la SFC del
+18-11-2026, cuyo ámbito no se extiende por inferencia a un comercio no vigilado.
+La búsqueda no prueba que no exista otra publicación. Se mantiene la conclusión
+condicional: el POS registra cartera pero no decide la cobertura de Diana. Si
+una obligación está comprendida, la pausa inmediata del cobro discutido es un
+deber legal; mientras se clasifica una alegación real, el negocio puede aplicar
+esa misma pausa como precaución sin presentarla como obligación universal. No
+se reanuda por reloj automático ni sin revisión humana del caso.
+
 ## Fuentes oficiales consultadas — 2026-11-29
 
 - [Ley Estatutaria 2573 de 2026, Diario Oficial 53.496 — Rama Judicial](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), artículos 1, 5–10 y 13.

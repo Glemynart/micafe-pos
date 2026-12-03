@@ -75,6 +75,12 @@
 - Evidencia read-only y hashes: [PREFLIGHT-LEGAL-PRODUCCION-2026-12-02](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-02.md). No hubo escrituras ni despliegues.
 - Esto confirma que la publicación de App Hosting por sí sola no habilita la aceptación contractual de Diana. El gate productivo requiere un corte coordinado de App Hosting, Functions y Rules, además de los gates de ADR-SAAS-115.
 
+## Revalidación del alcance de Ley 2573 — 2026-12-02
+
+- El Concepto 2026124048-004 de la SFC precisa que, para entidades financieras/crediticias bajo su competencia, la suspensión inicial del cobro por una posible suplantación no depende de una denuncia previa; también aclara el plazo de veinte días y que la entidad no declara por sí misma la inexistencia de suplantación.
+- El Concepto 2026159628-004 de la SFC indica que no está definida la expresión “demás establecimientos comerciales con esta competencia” y que la calidad de fuente es relevante para los artículos 7 y 8. No resuelve si Diana está cubierta ni si comunica datos de cartera a un operador.
+- La posición sigue condicional y el POS no automatiza la clasificación ni los plazos. Detalle y fuentes: [revisión de Ley 2573 aplicada a ventas a crédito](evidence/REVISION-LEY-2573-VENTAS-CREDITO-2026-11-29.md).
+
 ## Dictamen
 
 La revisión corrige errores e inconsistencias materiales y deja los cuatro documentos más fieles a los hechos y al estado del producto. **No los apruebo para publicación o aceptación contractual.** Aunque #709 ya pasó el smoke autenticado sintético en staging, esa capacidad no está integrada/desplegada en producción y no contiene la ficha real declarada y verificada por Diana. Además, el contacto manual no se ha probado, la cobertura e instrumentos de proveedores no están cerrados y la salida/supresión y seguridad productiva no están certificadas. #708 tiene frontend en producción, pero no se desplegaron allí sus Rules y Functions ni se habilitó el control para Diana. Los documentos permanecen `BORRADOR`; el bundle permanece `PREPARACION`. Esto no impide revisar e integrar cambios técnicos aprobados, pero sí impide declarar la relación legal lista para aceptar.
