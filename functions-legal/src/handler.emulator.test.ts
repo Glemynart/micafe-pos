@@ -47,7 +47,7 @@ const annexAuthority = {
   contacto: { id: `contact-${runId}`, version: 1, designacionVersion: 1, canal: "EMAIL_VERIFICADO", designacionRef: `designation:${runId}`, pruebaCanalRef: `channel:${runId}`, designadoEn: "2026-11-27T15:00:00.000Z", verificadoEn: "2026-11-27T15:05:00.000Z", iniciadoPorUid: `operator-${runId}`, verificadoPorUid: uid, metodoVerificacion: "SESION_ADMIN_TENANT" },
 };
 const annexRecord = {
-  schemaVersion: 1, empresaId, revision: 1, estado: "VERIFICADO",
+  schemaVersion: 1, empresaId, revision: 1, declaracionRevision: 1, estado: "VERIFICADO",
   perfil: { referenciaVerificacion: `profile:${runId}`, nombreComercial: "Empresa sintética", tipoPersona: "NATURAL", estado: "VERIFICADO", verificadoEn: "2026-11-27T15:00:00.000Z" },
   representante: { referenciaDesignacion: `representative:${runId}`, estado: "VERIFICADO", designadoEn: "2026-11-27T15:00:00.000Z" }, capacidades: ["sell"],
   instrucciones: { referencia: `instruction:${runId}`, estado: "CONFIRMADAS", confirmadasPorAdmin: uid, confirmadasEn: "2026-11-27T15:10:00.000Z", titulares: ["CLIENTES"], categoriasDatos: ["TRANSACCIONES_COMERCIALES"], finalidades: ["OPERAR_EL_POS"], instruccionSalida: "DEVOLVER_Y_SUPRIMIR_SEGUN_RETENCIONES" },

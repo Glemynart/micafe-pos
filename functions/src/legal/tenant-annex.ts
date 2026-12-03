@@ -44,6 +44,7 @@ export type TenantAnnexSnapshot = {
   schemaVersion: 1;
   empresaId: string;
   revision: number;
+  declaracionRevision: number;
   perfil: {
     referenciaVerificacion: string;
     nombreComercial: string;
@@ -170,8 +171,9 @@ export function crearSnapshotAnexoTenant(input: {
   if (!record(input.annexRecord)) return { disponible: false, faltantes: [...missing, "ficha de tratamiento del tenant"] };
 
   const raw = input.annexRecord;
-  if (!onlyKeys(raw, ["schemaVersion", "empresaId", "revision", "estado", "perfil", "representante", "capacidades", "instrucciones", "subencargados", "conservacion", "seguridad"])
-    || raw.schemaVersion !== 1 || raw.empresaId !== input.empresaId || !validVersion(raw.revision) || raw.estado !== "VERIFICADO") missing.add("identidad y versión de la ficha");
+  if (!onlyKeys(raw, ["schemaVersion", "empresaId", "revision", "declaracionRevision", "estado", "perfil", "representante", "capacidades", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || raw.schemaVersion !== 1 || raw.empresaId !== input.empresaId || !validVersion(raw.revision)
+    || !validVersion(raw.declaracionRevision) || raw.estado !== "VERIFICADO") missing.add("identidad y versión de la ficha");
   const perfil = record(raw.perfil) ? raw.perfil : {};
   if (!onlyKeys(perfil, ["referenciaVerificacion", "nombreComercial", "tipoPersona", "estado", "verificadoEn"])
     || !validRef(perfil.referenciaVerificacion) || !validString(perfil.nombreComercial, 160)
@@ -228,6 +230,7 @@ export function crearSnapshotAnexoTenant(input: {
     schemaVersion: 1,
     empresaId: input.empresaId,
     revision: raw.revision as number,
+    declaracionRevision: raw.declaracionRevision as number,
     perfil: {
       referenciaVerificacion: perfil.referenciaVerificacion as string,
       nombreComercial: (perfil.nombreComercial as string).trim(),
@@ -270,7 +273,8 @@ export function crearSnapshotAnexoTenant(input: {
 export function validarSnapshotAnexoPersistido(value: unknown, expectedEmpresaId: string, expectedSha256: string): value is TenantAnnexSnapshot {
   if (!record(value) || value.schemaVersion !== 1 || value.empresaId !== expectedEmpresaId
     || !validVersion(value.revision) || !digestPattern.test(expectedSha256)
-    || !onlyKeys(value, ["schemaVersion", "empresaId", "revision", "perfil", "representante", "capacidades", "contactoPrivacidad", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || !onlyKeys(value, ["schemaVersion", "empresaId", "revision", "declaracionRevision", "perfil", "representante", "capacidades", "contactoPrivacidad", "instrucciones", "subencargados", "conservacion", "seguridad"])
+    || !validVersion(value.declaracionRevision)
     || !record(value.perfil) || !onlyKeys(value.perfil, ["referenciaVerificacion", "nombreComercial", "tipoPersona", "verificadoEn"])
     || !validRef(value.perfil.referenciaVerificacion) || !validString(value.perfil.nombreComercial, 160)
     || !["NATURAL", "JURIDICA"].includes(String(value.perfil.tipoPersona)) || !validDate(value.perfil.verificadoEn)

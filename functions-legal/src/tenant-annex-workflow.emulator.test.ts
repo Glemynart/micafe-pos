@@ -205,9 +205,21 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
     await assert.rejects(verificarAnexoTenant(db, verifierUid, platformToken, {
       ...verification({ requestId: randomUUID(), empresaId, expectedRevision: 1 }), referenciaRepresentacion: "REF-DESIGNACION-DISTINTA",
     }, dependencies), /LEGAL_ANNEX_REPRESENTATION_MISMATCH/);
+    const annexRecordRef = db.collection(TENANT_ANNEX_COLLECTION).doc(empresaId);
+    const declarationRecordRef = db.collection(TENANT_ANNEX_DECLARATIONS_COLLECTION).doc(empresaId);
+    const badAnnexLink = verification({ requestId: randomUUID(), empresaId, expectedRevision: 1 }); commandIds.push(badAnnexLink.requestId);
+    await annexRecordRef.update({ declaracionRevision: 2 });
+    await assert.rejects(verificarAnexoTenant(db, verifierUid, platformToken, badAnnexLink, dependencies), /LEGAL_ANNEX_SOURCE_MISMATCH/);
+    await annexRecordRef.update({ declaracionRevision: 1 });
+    const badDeclarationLink = verification({ requestId: randomUUID(), empresaId, expectedRevision: 1 }); commandIds.push(badDeclarationLink.requestId);
+    await declarationRecordRef.update({ revisionAnexo: 2 });
+    await assert.rejects(verificarAnexoTenant(db, verifierUid, platformToken, badDeclarationLink, dependencies), /LEGAL_ANNEX_SOURCE_MISMATCH/);
+    await declarationRecordRef.update({ revisionAnexo: 1 });
+    assert.equal((await db.collection(TENANT_ANNEX_COLLECTION).doc(empresaId).collection("versions").get()).size, 0, "una fuente cruzada no crea snapshots");
     const verified = await verificarAnexoTenant(db, verifierUid, platformToken, verifyInput, dependencies);
     assert.equal(verified.estado, "VERIFICADO");
     assert.equal(verified.revisionAnexo, 2);
+    assert.equal((await annexRecordRef.get()).data()?.declaracionRevision, 1);
     assert.match(verified.sha256Anexo, /^[a-f0-9]{64}$/);
     assert.equal((await control.get()).data()?.revision, 6);
     assert.equal((await db.collection(TENANT_ANNEX_COLLECTION).doc(empresaId).collection("versions").doc("v000001").get()).exists, true);
@@ -216,6 +228,10 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
     assert.equal(verifiedReplay.idempotente, true);
     assert.equal((await db.collection(TENANT_ANNEX_COLLECTION).doc(empresaId).collection("versions").get()).size, 2);
 
+    const badRevokeLink = { requestId: randomUUID(), empresaId, expectedRevision: 2, motivoCodigo: "INSTRUCCION_REEMPLAZADA" } as const; commandIds.push(badRevokeLink.requestId);
+    await annexRecordRef.update({ declaracionRevision: 99 });
+    await assert.rejects(revocarVerificacionAnexoTenant(db, verifierUid, platformToken, badRevokeLink, dependencies), /LEGAL_ANNEX_SOURCE_MISMATCH/);
+    await annexRecordRef.update({ declaracionRevision: 1 });
     const revokeInput = { requestId: randomUUID(), empresaId, expectedRevision: 2, motivoCodigo: "INSTRUCCION_REEMPLAZADA" } as const; commandIds.push(revokeInput.requestId);
     const revoked = await revocarVerificacionAnexoTenant(db, verifierUid, platformToken, revokeInput, dependencies);
     assert.equal(revoked.estado, "REVOCADO");
@@ -223,6 +239,7 @@ test("Emulator ADR-SAAS-116: declaración, verificación separada, revisión, re
     assert.equal((await control.get()).data()?.revision, 7);
     assert.equal((await acceptance.get()).exists, true);
     const revokedAnnex = (await db.collection(TENANT_ANNEX_COLLECTION).doc(empresaId).get()).data();
+    assert.equal(revokedAnnex?.declaracionRevision, 1);
     assert.equal(crearSnapshotAnexoTenant({
       empresaId, projectId, authority: (await authorityRef.get()).data(),
       annexRecord: revokedAnnex, capacidadesContrato: ["BODEGA"],

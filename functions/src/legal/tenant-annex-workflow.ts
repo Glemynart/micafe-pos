@@ -435,6 +435,10 @@ export async function verificarAnexoTenant(db: Firestore, uid: string, token: To
     if (!annexCurrent || annexCurrent.estado !== "PENDIENTE_VERIFICACION" || !safeRevision(annexCurrent.revision)) {
       fail("failed-precondition", "LEGAL_ANNEX_SOURCE_NOT_PENDING");
     }
+    if (declarationRecord.revisionAnexo !== annexCurrent.revision
+      || annexCurrent.declaracionRevision !== declarationRecord.revision) {
+      fail("data-loss", "LEGAL_ANNEX_SOURCE_MISMATCH");
+    }
     const currentAnnexRevision = annexCurrent.revision as number;
     const nextAnnexRevision = currentAnnexRevision + 1;
     const archiveRef = annexRef.collection("versions").doc(versionId(currentAnnexRevision));
@@ -465,7 +469,8 @@ export async function verificarAnexoTenant(db: Firestore, uid: string, token: To
     const providerEntries = parsed.verification.subencargados;
     const registryHash = sha256SubencargadosRegistry(providerEntries);
     const annexRecord = {
-      schemaVersion: 1, empresaId: parsed.empresaId, revision: nextAnnexRevision, estado: "VERIFICADO",
+      schemaVersion: 1, empresaId: parsed.empresaId, revision: nextAnnexRevision,
+      declaracionRevision: declarationRecord.revision, estado: "VERIFICADO",
       perfil: {
         referenciaVerificacion: parsed.verification.referenciaIdentidad,
         nombreComercial: declared.perfil.nombreComercial, tipoPersona: declared.perfil.tipoPersona,
@@ -575,6 +580,9 @@ export async function revocarVerificacionAnexoTenant(db: Firestore, uid: string,
     if (!companySnap.exists || !declarationSnap.exists || declaration.empresaId !== companyId
       || declaration.estado !== "VERIFICADO" || !annexSnap.exists || annex.empresaId !== companyId
       || annex.estado !== "VERIFICADO" || annex.revision !== expectedRevision) fail("failed-precondition", "LEGAL_ANNEX_NOT_REVOCABLE");
+    if (declaration.revisionAnexo !== annex.revision || annex.declaracionRevision !== declaration.revision) {
+      fail("data-loss", "LEGAL_ANNEX_SOURCE_MISMATCH");
+    }
     const nextRevision = annex.revision + 1;
     const archiveRef = annexRef.collection("versions").doc(versionId(annex.revision));
     const nextVersionRef = annexRef.collection("versions").doc(versionId(nextRevision));
@@ -594,7 +602,10 @@ export async function revocarVerificacionAnexoTenant(db: Firestore, uid: string,
       record: { schemaVersion: 1, empresaId: companyId, revision: nextRevision, estado: "REVOCADO" },
       archivadaEn: timestamp,
     });
-    tx.set(annexRef, { schemaVersion: 1, empresaId: companyId, revision: nextRevision, estado: "REVOCADO" });
+    tx.set(annexRef, {
+      schemaVersion: 1, empresaId: companyId, revision: nextRevision,
+      declaracionRevision: declaration.revision, estado: "REVOCADO",
+    });
     tx.update(declarationRef, { estado: "REVOCADO", revocadaPorUid: uid, revocadaEn: timestamp, revisionAnexo: nextRevision });
     obligationId = createAudit(db, tx, {
       tipo: "ANEXO_LEGAL_TENANT_REVOCADO", empresaId: companyId, uid, actorTipo: "OPERADOR",
