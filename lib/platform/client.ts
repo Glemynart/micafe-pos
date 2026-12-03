@@ -109,6 +109,8 @@ export interface ReclamoPrivacidad {
   motivosActivos: string[];
   vencimientoAnotacion: string;
   vencimientoRespuesta: string;
+  vencimientoRespuestaOrientativo?: string;
+  plazoRespuestaVersion?: "RECIBO_INICIAL_V2" | "RECIBO_COMPLETO_V1" | "RECIBO_INICIAL_LEGACY";
   respuestaDocumentada: boolean;
   respuestaRef?: string | null;
 }

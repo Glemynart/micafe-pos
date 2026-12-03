@@ -161,6 +161,18 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     const legacyPendingData = (await legacyPendingRef.get()).data()!;
     assert.equal(legacyPendingData.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
     assert.equal(legacyPendingData.vencimientoRespuesta, sumarHabiles(subsanacionTardia, 15, PRIVACY_CALENDAR_V2));
+    const legacyCompletedView = await run(legacyPending.casoId, "CONSULTAR");
+    assert.equal(legacyCompletedView.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
+    assert.equal(legacyCompletedView.vencimientoRespuestaOrientativo, sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2));
+    process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL = "false";
+    try {
+      const rollbackCase = await send({ accion: "RECIBIR", consecutivo: `rollback-${suffix}`, empresaId: "empresa-a", recibido: hoy });
+      assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
+      assert.equal((await run(casoTardio.casoId, "CONSULTAR")).plazoRespuestaVersion, "RECIBO_INICIAL_V2");
+      assert.equal((await run(casoTardio.casoId, "CONSULTAR")).vencimientoRespuesta, vencimientoTrasSubsanacion);
+    } finally {
+      delete process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL;
+    }
     await send({ casoId: legacyPending.casoId, accion: "DOCUMENTAR_RESPUESTA", respuestaRef: "respuesta-legacy", resultado: "Atendida" });
     await run(legacyPending.casoId, "CERRAR", "respuesta-legacy");
 

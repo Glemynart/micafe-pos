@@ -10,6 +10,9 @@ import {
 const FACULTAD = "PRIVACIDAD_RECLAMOS_TRAMITAR";
 const PLAZO_RESPUESTA_COMPLETO = "RECIBO_COMPLETO_V1" as const;
 const PLAZO_RESPUESTA_VERSION = "RECIBO_INICIAL_V2" as const;
+// La reversión solo cambia la escritura: el lector sigue aceptando ambas versiones.
+const versionParaNuevoReclamo = () => process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL === "false"
+  ? PLAZO_RESPUESTA_COMPLETO : PLAZO_RESPUESTA_VERSION;
 const ID = /^[a-zA-Z0-9_-]{1,120}$/;
 const ACCIONES = ["ABRIR", "CONSULTAR", "CERRAR", "DOCUMENTAR_RESPUESTA", "PRORROGAR"] as const;
 type Accion = (typeof ACCIONES)[number];
@@ -278,7 +281,7 @@ async function recibir(db: Firestore, actor: Actor, data: Record<string, unknown
     tx.create(casoRef, {
       consecutivo: radicado, empresaId: tenant, operadorUid: actor.uid,
       estado: "RECIBIDO", recibidoEn, radicadoEn: FieldValue.serverTimestamp(),
-      plazoRespuestaVersion: PLAZO_RESPUESTA_VERSION,
+      plazoRespuestaVersion: versionParaNuevoReclamo(),
       vencimientoRequerimiento: sumarHabiles(fechaBogota(recibidoEn.toMillis()), 5, PRIVACY_CALENDAR_VERSION),
       calendarioVersion: PRIVACY_CALENDAR_VERSION,
     });
@@ -360,7 +363,7 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
     const anotacionRef = fichaRef.collection("anotaciones_privacidad").doc(casoId);
     if ((await tx.get(anotacionRef)).exists) throw new HttpsError("failed-precondition", "RECLAMO_ANOTACION_INCONSISTENTE");
     const vencimientoAnotacion = sumarHabiles(fechaBogota(completoEn.toMillis()), 2, calendarioVersion);
-    const plazoVersion = anterior ? (anterior.plazoRespuestaVersion ?? PLAZO_RESPUESTA_COMPLETO) : PLAZO_RESPUESTA_VERSION;
+    const plazoVersion = anterior ? (anterior.plazoRespuestaVersion ?? PLAZO_RESPUESTA_COMPLETO) : versionParaNuevoReclamo();
     if (plazoVersion !== PLAZO_RESPUESTA_VERSION && plazoVersion !== PLAZO_RESPUESTA_COMPLETO) {
       throw new HttpsError("failed-precondition", "RECLAMO_PLAZO_VERSION_INVALIDA");
     }
@@ -501,6 +504,8 @@ export async function tramitarReclamoPrivacidad(
         subsanacionRecibida,
         vencimientoAnotacion: vencimientos.vencimientoAnotacion,
         vencimientoRespuesta: vencimientos.vencimientoRespuesta,
+        vencimientoRespuestaOrientativo: sumarHabiles(fechaBogota(caso.recibidoEn.toMillis()), 15, calendarioVersion),
+        plazoRespuestaVersion: caso.plazoRespuestaVersion ?? "RECIBO_INICIAL_LEGACY",
         respuestaDocumentada: typeof caso.respuestaVerificadaRef === "string",
         respuestaRef: typeof caso.respuestaVerificadaRef === "string" ? caso.respuestaVerificadaRef : null,
       };
