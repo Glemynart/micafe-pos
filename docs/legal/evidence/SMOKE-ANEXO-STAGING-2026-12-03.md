@@ -43,3 +43,9 @@
 - No se tocó producción; no se creó una aceptación real, no se publicaron documentos, no se hizo exportación real, no se enviaron correos y no se cambió Storage.
 - El resultado acredita integración técnica de este recorrido en staging. No verifica los datos, representación o instrucciones de Diana; no constituye aprobación jurídica de los documentos ni habilita su aceptación contractual.
 
+## Estado de la rama después del smoke
+
+- El corte desplegado y probado fue el commit de código `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63`.
+- El commit `d3a18784743f49e3e251cecf8d6bb7163a261e9c` solo añade esta evidencia y actualiza la revisión legal; no modifica código, Rules o Functions ni fue objeto de ese despliegue.
+- Al registrar esta nota, el check `Tipos y pruebas` del nuevo HEAD estaba pendiente (run `47014345687`). Por tanto, el PASS previo de CI corresponde al commit probado antes del cambio documental.
+
