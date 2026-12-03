@@ -62,6 +62,9 @@
 - Evidencia: [SMOKE-ANEXO-STAGING-2026-12-03](evidence/SMOKE-ANEXO-STAGING-2026-12-03.md).
 - Esto corrige el estado técnico de #709 descrito arriba, pero no resuelve la ficha de Diana, la prueba del canal de contacto, los proveedores/ubicaciones/retenciones, la certificación de salida real, ni los hallazgos operativos de IAM/Storage. La aceptación de documentos permanece deshabilitada y v0.17 permanece `BORRADOR`.
 
+## Revalidación read-only de producción — 2026-12-03
+
+La fotografía del 2026-12-02 se confirmó contra el SHA actual de `main` (`18f9888`). App Hosting sigue sirviendo v0.17 como borrador desde el build `build-2026-12-02-006`; en Functions solo están activas las funciones de aceptación y consulta de estado, y las Rules productivas no coinciden con `main` ni incluyen `tenantLegalOperable`/las rutas privadas del control legal. Esta verificación fue de solo lectura y no habilita el release. Detalle y hashes: [preflight legal read-only 2026-12-03](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-03.md).
 ## Revalidación de canal público en producción — 2026-12-02
 
 - Una solicitud HTTP GET anónima y de solo lectura a `https://pos.dusema.com/privacidad/solicitudes` devolvió `200` y el encabezado “Canal de solicitudes temporalmente no disponible”. La página instruye no ingresar ni enviar datos personales allí.
