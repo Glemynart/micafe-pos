@@ -68,6 +68,13 @@
 - El código mantiene el formulario cerrado salvo que `DUSEMA_PUBLIC_PRIVACY_INTAKE_ENABLED=1`; la comprobación no inspeccionó secretos ni modificó configuración.
 - Por tanto, el formulario público no sustituye hoy el correo manual como canal de contacto. Tampoco se validó la recepción del correo. No se hizo una escritura de prueba ni se cambió producción.
 
+## Preflight de control legal en producción — 2026-12-02
+
+- La lectura actual de Firebase CLI encontró 117 Functions productivas; de las legales, solo `aceptarDocumentosLegalesTenant` y `consultarEstadoLegalTenant` están activas. No están desplegadas las Functions de exigibilidad ni las cinco Functions de captura/verificación de anexo de #709.
+- La release activa de Firestore Rules sigue en el ruleset `23b49a84-6282-4df1-9c97-60513697c5d7`, actualizado el 2026-11-25. Su hash difiere de `main`; conserva denegación por defecto, pero no incluye `tenantLegalOperable` ni las rutas del control de aceptación/anexo.
+- Evidencia read-only y hashes: [PREFLIGHT-LEGAL-PRODUCCION-2026-12-02](evidence/PREFLIGHT-LEGAL-PRODUCCION-2026-12-02.md). No hubo escrituras ni despliegues.
+- Esto confirma que la publicación de App Hosting por sí sola no habilita la aceptación contractual de Diana. El gate productivo requiere un corte coordinado de App Hosting, Functions y Rules, además de los gates de ADR-SAAS-115.
+
 ## Dictamen
 
 La revisión corrige errores e inconsistencias materiales y deja los cuatro documentos más fieles a los hechos y al estado del producto. **No los apruebo para publicación o aceptación contractual.** Aunque #709 ya pasó el smoke autenticado sintético en staging, esa capacidad no está integrada/desplegada en producción y no contiene la ficha real declarada y verificada por Diana. Además, el contacto manual no se ha probado, la cobertura e instrumentos de proveedores no están cerrados y la salida/supresión y seguridad productiva no están certificadas. #708 tiene frontend en producción, pero no se desplegaron allí sus Rules y Functions ni se habilitó el control para Diana. Los documentos permanecen `BORRADOR`; el bundle permanece `PREPARACION`. Esto no impide revisar e integrar cambios técnicos aprobados, pero sí impide declarar la relación legal lista para aceptar.
