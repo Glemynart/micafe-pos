@@ -181,11 +181,14 @@
   `Tipos y pruebas` terminó `SUCCESS` en el run `46936441094`. App Hosting de
   producción completó `rollout-2026-12-02-004` / `build-2026-12-02-005` desde
   ese SHA. `/terminos` sirve v0.17 como `Borrador · no exigible`.
-- **ADR-SAAS-116 / anexo por tenant — 2026-12-01:** alternativa A aceptada para
-  implementación local y Emulator con datos sintéticos. El admin del tenant
+- **ADR-SAAS-116 / anexo por tenant — 2026-12-01; alcance de staging aprobado
+  2026-12-02:** alternativa A aceptada para implementación local y Emulator con
+  datos sintéticos. Tras el preflight, el responsable autorizó además desplegar
+  #709 solo en staging sintético. El smoke autenticado pasó 12/12, cotejó
+  frontend, cinco Functions y Rules, y verificó limpieza. El admin del tenant
   declara identidad e instrucciones; un verificador independiente registra
-  referencias opacas y promueve la fuente verificada. No autoriza staging,
-  publicación legal, aceptación real ni producción.
+  referencias opacas y promueve la fuente verificada. La excepción no autoriza
+  producción, datos reales, publicación legal ni aceptación contractual.
 - **PR #708 / ADR-SAAS-115 — 2026-12-02:** #708 quedó fusionado por squash en
   `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. El CI del PR `46950055464`
   y la CI post-merge `46986787918` terminaron `SUCCESS`. En staging, App Hosting sirve el SHA exacto del

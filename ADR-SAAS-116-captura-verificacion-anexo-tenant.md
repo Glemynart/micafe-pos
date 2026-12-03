@@ -2,9 +2,9 @@
 
 ## Estado
 
-**Aceptado — 2026-12-01 por aprobación expresa del responsable.**
+**Aceptado — 2026-12-01 por aprobación expresa del responsable; alcance operativo de staging ampliado el 2026-12-02 por aprobación expresa, solo para datos sintéticos.**
 
-Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-108 y ADR-SAAS-115. La aprobación autoriza implementación local y pruebas Emulator con datos sintéticos; no autoriza staging, producción, publicación de documentos, captura de datos reales ni aceptación contractual.
+Goal: `G-SAAS-02 → M2 → E2.2`. Complementa ADR-SAAS-108 y ADR-SAAS-115. La aprobación inicial autorizó implementación local y pruebas Emulator con datos sintéticos. El 2026-12-02 se autorizó además un corte limitado a staging sintético para validar este PR; no autoriza producción, publicación de documentos, captura de datos reales ni aceptación contractual.
 
 ## Contexto
 
@@ -98,17 +98,20 @@ una escritura privilegiada sin flujo auditable por el tenant. No recomendada.
    e invalida la exigibilidad; reintentos no duplican auditoría ni versiones.
 6. Cambio o revocación de la fuente hace fallar el snapshot/hash y preserva
    recibos existentes.
-7. Emulator/Rules/E2E usa solo tenants y datos sintéticos; el smoke de staging,
-   si se autoriza tras el preflight, usa fixtures sintéticos.
+7. Emulator/Rules/E2E usa solo tenants y datos sintéticos. Todo smoke de staging
+   requiere autorización operativa separada, cotejo de SHA/frontend/Functions/
+   Rules y verificación de limpieza de sus datos sintéticos.
 8. Se demuestra que otros tenants, contrato, oferta y Trial no cambian.
 
 ## Límites
 
-La aprobación permite implementar y probar con datos sintéticos en Emulator conforme a los gates existentes. No validaría la identidad de Diana,
-no llenaría su ficha, no publicaría los documentos, no permitiría su aceptación
-ni autorizaría un despliegue productivo. Para producción siguen aplicando todos
-los gates de ADR-SAAS-115.
+La aprobación permite implementar y probar con datos sintéticos en Emulator.
+La autorización operativa del 2026-12-02 permitió también desplegar el candidato
+#709 solo en `micafe-pos-staging` y ejecutar allí el smoke sintético documentado.
+Eso no valida la identidad de Diana ni llena su ficha; tampoco publica los
+documentos, permite su aceptación, autoriza datos reales o permite un despliegue
+productivo. Para producción siguen aplicando todos los gates de ADR-SAAS-115.
 
 ## Aprobación
 
-Aceptado el 2026-12-01: alternativa **A**, declaración del tenant y verificación separada por Dusema. El alcance autorizado es local/Emulator con datos sintéticos; staging y producción quedan fuera.
+Aceptado el 2026-12-01: alternativa **A**, declaración del tenant y verificación separada por Dusema. El 2026-12-02, después del preflight, el responsable autorizó extender el alcance operativo de #709 a staging sintético únicamente. No se alteran la decisión de arquitectura ni los límites de producción.

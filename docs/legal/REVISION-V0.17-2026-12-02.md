@@ -26,7 +26,7 @@
 
 ## Bloqueos para publicar o exigir los documentos
 
-1. **Contacto real:** verificar acceso, monitoreo y recepción del buzón manual, así como el modo seguro de verificar identidad y trasladar un caso al expediente restringido. La prueba no se hizo porque no se autorizó conectar Gmail; no afirmar que existe una recepción integrada.
+1. **Canal real de solicitudes:** un GET público de solo lectura a `/privacidad/solicitudes` en producción devolvió HTTP 200, pero muestra “Canal de solicitudes temporalmente no disponible”; el formulario no está operativo. El prestador designó un buzón Gmail manual, pero su recepción desde un tercero, monitoreo y procedimiento seguro de traslado no se han probado porque no se autorizó conectar Gmail. Hasta habilitar un canal real y verificar su recepción, la política no debe presentar el formulario ni el buzón como recepción integrada.
 2. **Ficha de Diana:** completar y verificar la identidad del negocio y representante, persona/área de privacidad, instrucciones, categorías, finalidades, subencargados, ubicaciones, medidas y salida del tratamiento. Una ficha incompleta no es un anexo aceptable.
 3. **Aceptación y cumplimiento server-side:** #708 (exigibilidad versionada por tenant) se fusionó en `main@18f9888b4ecc7eb4e35e7099970fa8b7467fdb0a`. Su CI del PR quedó verde y el smoke autenticado sintético de staging pasó 5/5, con frontend, Rules y Functions cotejadas. El rollout automático de App Hosting a producción quedó `SUCCEEDED` con build `READY` desde ese SHA; el GET de `/terminos` confirma v0.17 como borrador. Ese rollout no desplegó Functions ni Rules a producción y no creó un control para Diana. #709 implementa por separado la ficha del tenant; está en staging en el commit `3e1b97090f5bbfdfbd8da5d2882bc44264e03b63` y su smoke autenticado sintético pasó 12/12 con frontend, Rules y cinco Functions cotejadas. La ficha real de Diana aún no está declarada ni verificada. La aceptación contractual sigue desactivada porque los documentos continúan en borrador.
 4. **Proveedores/contratos:** el prestador declaró cuenta Gmail personal y aceptación online de términos Google, sin contrato aparte. Falta vincular independientemente la cuenta contratante, entidad/versión aplicable y cobertura por producto; confirmar flujos runtime opcionales; cerrar el alcance de Vercel separado y el riesgo de artefactos históricos. El informe interno no acredita contratos.
@@ -61,6 +61,12 @@
 - El smoke autenticado de Backoffice pasó 12/12; aislamiento, facultad específica, revocación, invalidación atómica y limpieza sintética quedaron verificados. Cero errores de consola.
 - Evidencia: [SMOKE-ANEXO-STAGING-2026-12-03](evidence/SMOKE-ANEXO-STAGING-2026-12-03.md).
 - Esto corrige el estado técnico de #709 descrito arriba, pero no resuelve la ficha de Diana, la prueba del canal de contacto, los proveedores/ubicaciones/retenciones, la certificación de salida real, ni los hallazgos operativos de IAM/Storage. La aceptación de documentos permanece deshabilitada y v0.17 permanece `BORRADOR`.
+
+## Revalidación de canal público en producción — 2026-12-02
+
+- Una solicitud HTTP GET anónima y de solo lectura a `https://pos.dusema.com/privacidad/solicitudes` devolvió `200` y el encabezado “Canal de solicitudes temporalmente no disponible”. La página instruye no ingresar ni enviar datos personales allí.
+- El código mantiene el formulario cerrado salvo que `DUSEMA_PUBLIC_PRIVACY_INTAKE_ENABLED=1`; la comprobación no inspeccionó secretos ni modificó configuración.
+- Por tanto, el formulario público no sustituye hoy el correo manual como canal de contacto. Tampoco se validó la recepción del correo. No se hizo una escritura de prueba ni se cambió producción.
 
 ## Dictamen
 
