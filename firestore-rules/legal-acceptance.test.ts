@@ -313,11 +313,14 @@ test("ADR-SAAS-119: el control de transición es privado frente a clientes", asy
   await clearRulesData();
   const path = "controles_release_privacidad/plazo_reclamos";
   await seedDocument(path, { modo: "PAUSADO" });
+  await seedDocument(`${path}/transiciones/fixture`, { modo: "PAUSADO" });
   for (const fixture of [fixtures.tenantA.admin, fixtures.tenantA.vendedor, fixtures.tenantB.admin, fixtures.anonimo]) {
     const db = (await contextFor(fixture)).firestore();
     await expectDenied(db.doc(path).get());
     await expectDenied(db.doc(path).set({ modo: "INICIAL" }));
     await expectDenied(db.doc(path).delete());
+    await expectDenied(db.doc(`${path}/transiciones/fixture`).get());
+    await expectDenied(db.doc(`${path}/transiciones/fixture`).set({ modo: "INICIAL" }));
     await expectDenied(db.collection("controles_release_privacidad").get());
   }
 });

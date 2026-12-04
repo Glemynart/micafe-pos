@@ -19,6 +19,15 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
   const app = initializeApp({ projectId: "demo-legal-acceptance" }, "public-intake-" + suffix);
   const db = getFirestore(app);
   const releaseControl = db.collection("controles_release_privacidad").doc("plazo_reclamos");
+  const setMode = async (modo: string) => {
+    const commandId = "fixture_control", actorUid = "fixture_actor", evidenciaRef = "fixture";
+    const fingerprint = createHash("sha256").update(JSON.stringify([actorUid, commandId, 0, modo, evidenciaRef])).digest("hex");
+    await db.runTransaction(async tx => {
+      tx.set(releaseControl, { schemaVersion: 1, modo, revision: 1, ultimoComandoId: commandId, actualizadoPorUid: actorUid });
+      tx.set(releaseControl.collection("transiciones").doc(commandId), { schemaVersion: 1, commandId, fingerprint, actorUid,
+        facultad: "LEGAL_RELEASE_GOBERNAR", origen: modo === "PAUSADO" ? "COMPLETO" : "PAUSADO", destino: modo, revisionAnterior: 0, revision: 1, evidenciaRef, creadoEn: Timestamp.now() });
+    });
+  };
   const uid = "operador-" + suffix;
   const empresaId = "empresa-" + suffix;
   const clienteId = "cliente-" + suffix;
@@ -47,7 +56,7 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
   const promote = (folio: string, data: Record<string, unknown>) => tramitarEntradaPublicaPrivacidad(db, actor,
     { accion: "PROMOVER", folio, commandId: randomUUID(), ...data }, hmacSecret);
   try {
-    await releaseControl.set({ modo: "INICIAL" });
+    await setMode("INICIAL");
     await Promise.all([
       operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: [FACULTAD_ENTRADAS_PUBLICAS] }),
       empresa.set({ estado: "activa" }),
@@ -195,10 +204,10 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
       verificacionConfirmada: true,
     };
     const claimInput = { accion: "PROMOVER", folio: claim.receipt!.folio, commandId: "concurrente-" + suffix, ...claimData };
-    await releaseControl.set({ modo: "PAUSADO" });
+    await setMode("PAUSADO");
     await assert.rejects(tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", claim.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
-    await releaseControl.set({ modo: "INICIAL" });
+    await setMode("INICIAL");
     const [claimFirst, claimRetry] = await Promise.all([
       tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret),
       tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret),
@@ -274,12 +283,12 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     assert.equal((await ficha.collection("anotaciones_privacidad").doc(rollbackCaseId).get()).exists, false);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", rollbackEntry.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
-    await releaseControl.set({ modo: "COMPLETO" });
+    await setMode("COMPLETO");
     let recovered: { caseId: string; estado: string; idempotente?: boolean };
     try {
       recovered = await tramitarEntradaPublicaPrivacidad(db, actor, rollbackInput, hmacSecret) as typeof recovered;
     } finally {
-      await releaseControl.set({ modo: "INICIAL" });
+      await setMode("INICIAL");
     }
     assert.equal(recovered.estado, "PROMOVIDA");
     assert.equal(recovered.caseId, rollbackCaseId);
@@ -301,7 +310,7 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     assert.equal(persisted.solicitante.contacto, "sintetico@example.invalid");
     assert.equal((await db.collection(CUOTAS_ENTRADA_COLLECTION).get()).docs.some(doc => JSON.stringify(doc.data()).includes(syntheticOrigin)), false);
   } finally {
-    await releaseControl.delete();
+    await db.recursiveDelete(releaseControl);
     await deleteApp(app);
   }
 });

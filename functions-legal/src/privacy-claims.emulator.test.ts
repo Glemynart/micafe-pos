@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import test from "node:test";
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { FieldValue, getFirestore, Timestamp } from "firebase-admin/firestore";
 import { tramitarReclamoPrivacidad } from "../../functions/src/legal/privacy-claims";
+import { transicionarPlazoReclamos } from "../../functions/src/legal/claim-release-control";
 import {
   fechaBogota, PRIVACY_CALENDAR_V1, PRIVACY_CALENDAR_V2, sumarHabiles, vencimientoDosMeses,
 } from "../../functions/src/legal/privacy-calendar";
@@ -15,6 +16,15 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
   const app = initializeApp({ projectId: "demo-legal-acceptance" }, suffix);
   const db = getFirestore(app);
   const releaseControl = db.collection("controles_release_privacidad").doc("plazo_reclamos");
+  const setMode = async (modo: string) => {
+    const commandId = "fixture_control", actorUid = "fixture_actor", evidenciaRef = "fixture";
+    const fingerprint = createHash("sha256").update(JSON.stringify([actorUid, commandId, 0, modo, evidenciaRef])).digest("hex");
+    await db.runTransaction(async tx => {
+      tx.set(releaseControl, { schemaVersion: 1, modo, revision: 1, ultimoComandoId: commandId, actualizadoPorUid: actorUid });
+      tx.set(releaseControl.collection("transiciones").doc(commandId), { schemaVersion: 1, commandId, fingerprint, actorUid,
+        facultad: "LEGAL_RELEASE_GOBERNAR", origen: modo === "PAUSADO" ? "COMPLETO" : "PAUSADO", destino: modo, revisionAnterior: 0, revision: 1, evidenciaRef, creadoEn: Timestamp.now() });
+    });
+  };
   const uid = `operador-${suffix}`;
   const operator = db.collection("saas_operadores").doc(uid);
   const ficha = db.collection("clientes").doc(`cliente-${suffix}`);
@@ -34,7 +44,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     db, actor, { casoId, accion, ...(respuestaRef ? { respuestaRef } : {}) },
   );
   try {
-    await releaseControl.set({ modo: "INICIAL" });
+    await setMode("INICIAL");
     await Promise.all([
       operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["CONSERVACION_GOBERNAR"] }),
       db.collection("empresas").doc("empresa-a").set({ estado: "activa" }),
@@ -81,12 +91,15 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await releaseControl.delete();
     const defaultCase = await send({ accion: "RECIBIR", consecutivo: `default-${suffix}`, empresaId: "empresa-a", recibido: hoy });
     assert.equal((await db.collection("privacidad_reclamos").doc(defaultCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
-    await releaseControl.set({ modo: "PAUSADO" });
+    await setMode("PAUSADO");
     await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
     assert.equal((await run(a.id, "CONSULTAR")).estado, "RESUELTO");
     await releaseControl.set({ modo: "INVALIDO" });
     await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /CONTROL_PLAZO_INVALIDO/);
-    await releaseControl.set({ modo: "INICIAL" });
+    await setMode("INICIAL");
+    await releaseControl.collection("transiciones").doc("fixture_control").update({ fingerprint: "alterada" });
+    await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /CONTROL_PLAZO_INVALIDO/);
+    await setMode("INICIAL");
     const radicado = await send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy });
     assert.equal(radicado.estado, "RECIBIDO");
     assert.equal((await run(radicado.casoId, "CONSULTAR")).vencimientoRespuestaOrientativo, sumarHabiles(hoy, 15));
@@ -175,14 +188,14 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     const legacyCompletedView = await run(legacyPending.casoId, "CONSULTAR");
     assert.equal(legacyCompletedView.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
     assert.equal(legacyCompletedView.vencimientoRespuestaOrientativo, sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2));
-    await releaseControl.set({ modo: "COMPLETO" });
+    await setMode("COMPLETO");
     try {
       const rollbackCase = await send({ accion: "RECIBIR", consecutivo: `rollback-${suffix}`, empresaId: "empresa-a", recibido: hoy });
       assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
       assert.equal((await run(casoTardio.casoId, "CONSULTAR")).plazoRespuestaVersion, "RECIBO_INICIAL_V2");
       assert.equal((await run(casoTardio.casoId, "CONSULTAR")).vencimientoRespuesta, vencimientoTrasSubsanacion);
     } finally {
-      await releaseControl.set({ modo: "INICIAL" });
+      await setMode("INICIAL");
     }
     await send({ casoId: legacyPending.casoId, accion: "DOCUMENTAR_RESPUESTA", respuestaRef: "respuesta-legacy", resultado: "Atendida" });
     await run(legacyPending.casoId, "CERRAR", "respuesta-legacy");
@@ -235,7 +248,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await operator.update({ estado: "REVOCADO", versionAutorizacion: 2 });
     await assert.rejects(run(sinRespuesta.id, "CONSULTAR"), /PLATFORM_ACCESS_DENIED/);
   } finally {
-    await releaseControl.delete();
+    await db.recursiveDelete(releaseControl);
     await deleteApp(app);
   }
 });
@@ -276,19 +289,21 @@ test("el cambio a pausa se serializa con una recepción en curso", { skip: !host
   const input = { accion: "RECIBIR", empresaId, consecutivo: `race-${suffix}`, recibido: fechaBogota(Date.now()) };
   try {
     await Promise.all([
-      control.set({ modo: "INICIAL" }), db.collection("empresas").doc(empresaId).set({ estado: "activa" }),
-      db.collection("saas_operadores").doc(uid).set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["PRIVACIDAD_RECLAMOS_TRAMITAR"] }),
+      db.collection("empresas").doc(empresaId).set({ estado: "activa" }),
+      db.collection("saas_operadores").doc(uid).set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["PRIVACIDAD_RECLAMOS_TRAMITAR", "LEGAL_RELEASE_GOBERNAR"] }),
     ]);
+    await transicionarPlazoReclamos(db, actor, { commandId: `prep-pause-${suffix}`, expectedRevision: 0, destino: "PAUSADO", evidenciaRef: "fixture" });
+    await transicionarPlazoReclamos(db, actor, { commandId: `prep-active-${suffix}`, expectedRevision: 1, destino: "INICIAL", evidenciaRef: "fixture" });
     const creation = tramitarReclamoPrivacidad(wrappedDb as typeof db, actor, input);
     await controlRead;
-    const pause = control.set({ modo: "PAUSADO" });
+    const pause = transicionarPlazoReclamos(db, actor, { commandId: `pause-${suffix}`, expectedRevision: 2, destino: "PAUSADO", evidenciaRef: "fixture" });
     unlock();
     const [created] = await Promise.all([creation, pause]);
     assert.equal((await db.collection("privacidad_reclamos").doc(created.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
     await assert.rejects(tramitarReclamoPrivacidad(db, actor, { ...input, consecutivo: `blocked-${suffix}` }), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
   } finally {
     unlock();
-    await control.delete();
+    await db.recursiveDelete(control);
     await deleteApp(app);
   }
 });

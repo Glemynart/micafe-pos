@@ -205,7 +205,15 @@ test("Backoffice sigue el plazo desde la recepción inicial tras subsanar", asyn
   const assertNoIntegrationErrors = monitorearIntegracion(page);
   const demoControl = projectId === "demo-operator-portal"
     ? db.collection("controles_release_privacidad").doc("plazo_reclamos") : null;
-  if (demoControl) await demoControl.set({ modo: "INICIAL" });
+  if (demoControl) {
+    const actorUid = "fixture_actor", commandId = "fixture_control", evidenciaRef = "fixture", modo = "INICIAL";
+    const fingerprint = createHash("sha256").update(JSON.stringify([actorUid, commandId, 0, modo, evidenciaRef])).digest("hex");
+    await db.runTransaction(async tx => {
+      tx.set(demoControl, { schemaVersion: 1, modo, revision: 1, ultimoComandoId: commandId, actualizadoPorUid: actorUid });
+      tx.set(demoControl.collection("transiciones").doc(commandId), { schemaVersion: 1, commandId, fingerprint, actorUid,
+        facultad: "LEGAL_RELEASE_GOBERNAR", origen: "PAUSADO", destino: modo, revisionAnterior: 0, revision: 1, evidenciaRef, creadoEn: Timestamp.now() });
+    });
+  }
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
   const operatorUid = `operator_priv_complete_${suffix}`;
@@ -267,7 +275,7 @@ test("Backoffice sigue el plazo desde la recepción inicial tras subsanar", asyn
     await page.screenshot({ path: testInfo.outputPath("privacy-claims-complete-after-amendment.png"), fullPage: true });
     assertNoIntegrationErrors();
   } finally {
-    if (demoControl) await demoControl.delete();
+    if (demoControl) await db.recursiveDelete(demoControl);
     await Promise.all([
       db.collection("privacidad_reclamos").doc(caso).delete(),
       fixture.cleanup(),

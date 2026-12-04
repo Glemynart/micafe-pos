@@ -39,8 +39,18 @@ y las lecturas siguen disponibles. Un valor inválido falla cerrado.
 Los expedientes ya recibidos conservan su versión incluso si se completan
 después; no se vuelve a una revisión que no pueda leer `RECIBO_INICIAL_V2`.
 
-El control está denegado a clientes en Rules; su cambio requiere autoridad de
-infraestructura y trazabilidad administrativa. Antes de activarlo se debe demostrar la
+El control está denegado a clientes en Rules. `transicionarPlazoReclamosSaas`
+revalida la facultad `LEGAL_RELEASE_GOBERNAR` en la transacción, exige revisión
+esperada y referencia de evidencia, fuerza el paso por pausa y crea una
+actuación por comando junto al cambio. La lectura del control exige que su
+última actuación coincida; una alteración sin esa evidencia falla cerrada. La
+referencia identifica evidencia declarada por el operador; no verifica por sí
+misma el estado del despliegue. Firestore IAM actúa a nivel de base de datos:
+una identidad de servidor con escritura amplia todavía podría alterar tanto el
+control como las actuaciones. Este registro no sustituye un IAM mínimo ni prueba
+de integridad frente a una identidad de infraestructura comprometida.
+
+Antes de activarlo se debe demostrar la
 serialización frente a transacciones en curso, controlar el primer despliegue
 y la coexistencia con revisiones antiguas, ajustar Rules e inventario y probar
 las dos rutas y rollback en Emulator y staging. La decisión no autoriza por sí

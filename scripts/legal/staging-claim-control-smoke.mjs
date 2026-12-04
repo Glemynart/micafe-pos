@@ -34,6 +34,7 @@ if (emulator) {
 }
 const claim = httpsCallable(functions, "tramitarReclamoPrivacidadSaas");
 const intake = httpsCallable(functions, "tramitarEntradaPublicaPrivacidadSaas");
+const transition = httpsCallable(functions, "transicionarPlazoReclamosSaas");
 const control = db.collection("controles_release_privacidad").doc("plazo_reclamos");
 const operator = db.collection("saas_operadores").doc(uid);
 const company = db.collection("empresas").doc(tenant);
@@ -42,9 +43,9 @@ const entries = [];
 const cases = new Set();
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const original = await control.get();
-const originalData = original.data();
-if (original.exists && originalData?.modo !== "COMPLETO") throw new Error("El control ya está activo; no se modifica");
-let ownsControl = false;
+if (original.exists) throw new Error("Ya existe el control; el smoke no lo modifica");
+let controlRevision = 0;
+const commands = [];
 let userCreated = false;
 let operatorCreated = false;
 let companyCreated = false;
@@ -52,14 +53,11 @@ let customerCreated = false;
 let completed = false;
 
 async function setMode(mode) {
-  await db.runTransaction(async tx => {
-    const snap = await tx.get(control);
-    if (ownsControl ? snap.data()?.smokeRunId !== runId : (snap.exists !== original.exists || (snap.exists && !snap.updateTime.isEqual(original.updateTime)))) {
-      throw new Error("Control modificado por otro actor; se detiene la prueba");
-    }
-    tx.set(control, { modo: mode, smokeRunId: runId });
-  });
-  ownsControl = true;
+  const commandId = `${uid}-transition-${commands.length}`;
+  commands.push(commandId);
+  const result = (await transition({ commandId, expectedRevision: controlRevision, destino: mode, evidenciaRef: "staging_synthetic" })).data;
+  assert.equal(result.revision, controlRevision + 1);
+  controlRevision = result.revision;
 }
 
 async function entry(suffix) {
@@ -89,7 +87,7 @@ async function promote(folio, suffix) {
 try {
   await adminAuth.createUser({ uid, email, password, displayName: "Operador sintético de transición" });
   userCreated = true;
-  const faculties = ["PRIVACIDAD_RECLAMOS_TRAMITAR", "PRIVACIDAD_ENTRADAS_PUBLICAS_TRAMITAR"];
+  const faculties = ["PRIVACIDAD_RECLAMOS_TRAMITAR", "PRIVACIDAD_ENTRADAS_PUBLICAS_TRAMITAR", "LEGAL_RELEASE_GOBERNAR"];
   await adminAuth.setCustomUserClaims(uid, { saas: { operador: true, versionAutorizacion: 1, facultades: faculties } });
   await operator.create({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: faculties });
   operatorCreated = true;
@@ -98,7 +96,6 @@ try {
   await clientDoc.create({ empresaId: tenant, creadoEn: Timestamp.now(), reclamosPrivacidadAbiertos: 0 });
   customerCreated = true;
   await signInWithEmailAndPassword(clientAuth, email, password);
-  await setMode("COMPLETO");
   const oldCase = await receive("before");
   assert.equal((await db.collection("privacidad_reclamos").doc(oldCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
   const pendingFolio = await entry("pending");
@@ -111,6 +108,7 @@ try {
   const promoted = await promote(pendingFolio, "initial-promotion");
   assert.equal((await db.collection("privacidad_reclamos").doc(newCase).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
   assert.equal((await db.collection("privacidad_reclamos").doc(promoted.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+  await setMode("PAUSADO");
   await setMode("COMPLETO");
   const rollbackCase = await receive("rollback");
   const rollbackFolio = await entry("rollback");
@@ -121,10 +119,12 @@ try {
   completed = true;
 } finally {
   try {
-    if (ownsControl) await db.runTransaction(async tx => {
+    if (commands.length) await db.runTransaction(async tx => {
       const snap = await tx.get(control);
-      if (snap.data()?.smokeRunId !== runId) throw new Error("Control cambió externamente; restauración omitida");
-      if (original.exists) tx.set(control, originalData); else tx.delete(control);
+      if (!snap.exists) return;
+      if (snap.data()?.actualizadoPorUid !== uid || snap.data()?.revision > commands.length) throw new Error("Control cambió externamente; restauración omitida");
+      for (const commandId of commands) tx.delete(control.collection("transiciones").doc(commandId));
+      tx.delete(control);
     });
   } finally {
     for (const caseId of cases) await db.recursiveDelete(db.collection("privacidad_reclamos").doc(caseId));
@@ -136,7 +136,6 @@ try {
     if (userCreated) await assert.rejects(adminAuth.getUser(uid), error => error?.code === "auth/user-not-found");
     const restored = await control.get();
     assert.equal(restored.exists, original.exists, "No se restauró la existencia original del control");
-    if (original.exists) assert.deepEqual(restored.data(), originalData, "No se restauró el control original");
     await Promise.all([deleteClientApp(client), deleteAdminApp(admin)]);
   }
 }
