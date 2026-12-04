@@ -506,3 +506,12 @@ predeterminada con `roles/editor`; además, seis jobs de Scheduler usan esa mism
 cuenta. No se retiró `roles/editor`. Detalle: [inventario IAM actual](evidence/IAM-RUNTIME-PRODUCCION-READONLY-2026-12-03.md).
 Las conclusiones de contenido, hechos pendientes y límites de publicación están
 en la [reconciliación v0.17](RECONCILIACION-LEGAL-V0.17-2026-12-03.md).
+
+### Verificación posterior al merge de PR #718 — 2026-12-04
+
+La lectura de App Hosting confirma que el merge de #718 activó su rollout
+automático: `build-2026-12-04-001` terminó `READY` con fuente
+`main@1ab86be3e33f065ce29f0e884e49f528becb72cb`; la revisión
+`micafe-pos-build-2026-12-04-001` sirve el 100 % del tráfico. No se desplegaron
+Functions ni Rules en ese corte. La publicación jurídica permanece desactivada:
+los documentos visibles siguen identificados como `Borrador · no exigible`.
