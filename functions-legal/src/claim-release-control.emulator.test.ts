@@ -41,6 +41,10 @@ test("release de reclamos exige facultad, pausa y deja evidencia idempotente", {
     await lastEvent.update({ fingerprint: "alterada" });
     await assert.rejects(transicionarPlazoReclamos(db, actor, { commandId: `tampered-${suffix}`, expectedRevision: 4, destino: "PAUSADO", evidenciaRef: "fixture" }), /CONTROL_PLAZO_INVALIDO/);
     await lastEvent.update({ fingerprint });
+    const savedControl = (await control.get()).data()!;
+    await control.delete();
+    await assert.rejects(transicionarPlazoReclamos(db, actor, { commandId: `missing-${suffix}`, expectedRevision: 0, destino: "PAUSADO", evidenciaRef: "fixture" }), /CONTROL_PLAZO_INVALIDO/);
+    await control.set(savedControl);
     await operator.update({ estado: "REVOCADO", versionAutorizacion: 2 });
     await assert.rejects(transicionarPlazoReclamos(db, actor, { commandId: `denied-${suffix}`, expectedRevision: 4, destino: "PAUSADO", evidenciaRef: "revocado" }), /PLATFORM_ACCESS_DENIED/);
   } finally {

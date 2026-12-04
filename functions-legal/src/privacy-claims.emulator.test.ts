@@ -88,11 +88,14 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     const send = (data: unknown) => tramitarReclamoPrivacidad(db, actor, data);
     await assert.rejects(send({ ...entrada, empresaId: "empresa-b" }), /RECLAMO_NO_AUTORIZADO/);
     await assert.rejects(send({ ...entrada, verificacionConfirmada: false }), /RECLAMO_ENTRADA_INVALIDA/);
-    await releaseControl.delete();
+    await db.recursiveDelete(releaseControl);
     const defaultCase = await send({ accion: "RECIBIR", consecutivo: `default-${suffix}`, empresaId: "empresa-a", recibido: hoy });
     assert.equal((await db.collection("privacidad_reclamos").doc(defaultCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
     await setMode("PAUSADO");
     await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
+    await releaseControl.delete();
+    await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /CONTROL_PLAZO_INVALIDO/);
+    await setMode("PAUSADO");
     assert.equal((await run(a.id, "CONSULTAR")).estado, "RESUELTO");
     await releaseControl.set({ modo: "INVALIDO" });
     await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /CONTROL_PLAZO_INVALIDO/);

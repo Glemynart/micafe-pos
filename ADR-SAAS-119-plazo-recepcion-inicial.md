@@ -50,6 +50,11 @@ una identidad de servidor con escritura amplia todavía podría alterar tanto el
 control como las actuaciones. Este registro no sustituye un IAM mínimo ni prueba
 de integridad frente a una identidad de infraestructura comprometida.
 
+Si no existe el control, la transacción comprueba que tampoco existan actuaciones
+históricas antes de aplicar el valor inicial `COMPLETO`; de lo contrario falla
+cerrado. Esto detecta la eliminación aislada del control, pero no impide que
+una identidad privilegiada elimine tanto el control como todas las actuaciones.
+
 Antes de activarlo se debe demostrar la
 serialización frente a transacciones en curso, controlar el primer despliegue
 y la coexistencia con revisiones antiguas, ajustar Rules e inventario y probar

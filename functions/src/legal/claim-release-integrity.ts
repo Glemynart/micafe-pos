@@ -10,7 +10,13 @@ const ID = /^[A-Za-z0-9_-]{1,120}$/;
 export async function leerControlPlazo(tx: Transaction, db: Firestore) {
   const ref = db.collection("controles_release_privacidad").doc("plazo_reclamos");
   const snapshot = await tx.get(ref);
-  if (!snapshot.exists) return { ref, modo: "COMPLETO" as ModoPlazo, revision: 0 };
+  if (!snapshot.exists) {
+    // Una instalación nueva no tiene historial; si el control fue borrado,
+    // las actuaciones huérfanas impiden volver silenciosamente al valor inicial.
+    const history = await tx.get(ref.collection("transiciones").limit(1));
+    if (!history.empty) throw new HttpsError("failed-precondition", "CONTROL_PLAZO_INVALIDO");
+    return { ref, modo: "COMPLETO" as ModoPlazo, revision: 0 };
+  }
   const control = snapshot.data()!;
   if (control.schemaVersion !== 1 || !Number.isSafeInteger(control.revision) || control.revision < 1
     || !MODOS_PLAZO.includes(control.modo) || typeof control.ultimoComandoId !== "string" || !ID.test(control.ultimoComandoId)
