@@ -43,6 +43,26 @@
   diagnóstico de evidencia inválida. Esto valida la proyección de Backoffice;
   no sustituye una comprobación de acceso con la cuenta del tenant.
 
+### Seguimiento versionado de reclamos — 2026-12-04
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- ADR-SAAS-119 fue aceptado el 2026-12-03 y sustituye ADR-SAAS-110 solo para
+  reclamos nuevos: seguimiento de quince días hábiles desde el día siguiente a
+  la recepción inicial; los vencimientos y versiones de expedientes históricos
+  se preservan. ADR-SAAS-120 fue aceptado para implementación y pruebas
+  sintéticas: el modo de Firestore debe coincidir con la configuración de la
+  revisión; una discrepancia bloquea nuevas recepciones. Este control no evita
+  escrituras directas de identidades con permisos amplios.
+- El commit de implementación `1814d55` de PR #718 implementa el cambio
+  versionado y la transición coordinada. Su CI y smoke sintético completo en
+  `micafe-pos-staging` terminaron en `SUCCESS`/`PASS`; la evidencia del recorrido tiene ID
+  `claim-policy-transition-bbeadda0-0ae2-4eef-8a5d-d8d62f464683`. La rama sigue
+  abierta y en draft, y el dictamen de integración debe verificarse contra su
+  HEAD final. No se modificó producción ni se activó la aceptación contractual.
+- Los documentos candidatos v0.18 continúan como borradores fuera del bundle
+  exigible. El riesgo IAM de las identidades productivas y los gates para una
+  activación legal en producción siguen pendientes; E2.2 permanece en curso.
+
 ### Preparación legal y salida de datos — 2026-11-23
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
