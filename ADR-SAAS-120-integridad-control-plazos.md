@@ -1,6 +1,6 @@
 # ADR-SAAS-120 — Integridad del control de plazos ante identidades privilegiadas
 
-**Estado: Propuesto.** Goal G-SAAS-02 → M2 → E2.2. No autoriza cambios de infraestructura ni implementación.
+**Estado: Aceptado para implementación y pruebas locales**, 2026-12-04, por decisión técnica delegada por el responsable. Goal G-SAAS-02 → M2 → E2.2. El despliegue requiere preflight y verificación específica; la aceptación no acredita seguridad integral ni modifica producción.
 
 ## Problema
 
@@ -13,10 +13,17 @@ Firestore permite limitar IAM por base de datos; las bibliotecas de servidor no 
 1. **Conservar el diseño y añadir observabilidad independiente.** Activar Data Access `DATA_WRITE`, proteger su acceso y retención, definir alerta y procedimiento de respuesta. No impide escrituras privilegiadas ni acredita integridad histórica; es mitigación, no cierre del riesgo.
 2. **Autoridad de control separada de los escritores.** Mantener la coordinación transaccional para las rutas existentes, pero diseñar una autoridad independiente que autentique por sí misma al operador, verifique facultades y publique una evidencia criptográfica y un estado de control resistentes a manipulación por el runtime de reclamos. Debe detectar ausencia, regresión y replay; proteger sus claves y estado contra el runtime; definir un protocolo de pausa, drenaje y recuperación que no prometa atomicidad entre servicios; y fallar cerrado ante indisponibilidad o inconsistencias. Requiere especificación detallada, análisis de carreras, migración y pruebas de fallos antes de implementar.
 3. **Separar todo el dominio de reclamos y control en otra base/servicio.** Permite una frontera IAM por base, pero exige resolver los accesos a clientes y facultades, la consistencia entre bases y la migración de expedientes. Tiene mayor alcance y riesgo operativo.
+4. **Límite independiente en la configuración de cada revisión.** Las recepciones exigen que el modo en Firestore coincida con `DUSEMA_RECLAMOS_MODO_AUTORIZADO` de la revisión (`COMPLETO`, `INICIAL` o `PAUSADO`). Sin configuración válida o ante discrepancia no crean reclamos. El runtime de datos no debe tener permiso para cambiar la configuración de las Functions o Cloud Run. El control transaccional y sus actuaciones permanecen; el valor de despliegue limita los modos que una alteración de Firestore puede activar.
 
 ## Recomendación
 
-Evaluar la alternativa 2 como diseño de corrección, utilizando la 1 como detección complementaria. Antes de aceptarla hay que especificar la fuente de autoridad y su estado duradero, la separación de credenciales y permisos, la forma de validar usuario y facultades sin confiar en afirmaciones del runtime, comportamiento con estado ausente, defensa frente a rollback/replay, consistencia en pausas, disponibilidad, observabilidad, costos, migración y rollback. No se declara que una firma por sí sola resuelva la eliminación o regresión del control.
+Se acepta la alternativa 4 para implementación y pruebas, con la 1 como detección complementaria. La alternativa 2 queda sin implementar: sus propiedades de consistencia y disponibilidad aún no están especificadas. El límite por revisión evita que cambiar o borrar el control haga que una Function correcta cambie a un modo distinto al autorizado; no impide que una identidad con escritura directa cree o altere expedientes saltándose la Function. Tampoco protege contra comprometer el proceso, el despliegue o una identidad administradora. La auditoría y la separación de despliegue siguen siendo necesarias.
+
+### Transición, migración y recuperación
+
+Antes de desplegar este código se fija el valor de ambas Functions en el modo vigente y se comprueban configuración, identidad efectiva, timeout máximo y 100 % del tráfico. Una revisión sin valor válido bloquea creaciones; las consultas de casos no dependen de este límite. Para cambiar entre `COMPLETO` e `INICIAL`: desplegar ambas con `PAUSADO`, confirmar 100 % de tráfico y esperar al menos el timeout máximo de las revisiones anteriores; cambiar el control a `PAUSADO` con el comando autorizado; desplegar ambas con el modo destino manteniendo el control pausado; confirmar tráfico y drenaje; cambiar el control al modo destino. Una falta de coincidencia bloquea temporalmente las creaciones. El rollback sigue el mismo orden inverso y debe conservar soporte para expedientes `RECIBO_INICIAL_V2`. Si no se prueba el drenaje o aparecen revisiones antiguas capaces de recibir tráfico, detener el corte. No se presume atomicidad entre despliegues.
+
+El valor ausente solo se admite en un proceso de prueba `demo-` que usa Firestore Emulator en loopback; nunca se considera válido en staging o producción. Antes de activar se deben verificar también permisos IAM heredados e impersonación del runtime, restricciones de edición y despliegue, timeout efectivo, reversión, auditoría y pruebas sintéticas de ambas rutas. No se atribuye integridad a los eventos por el hash actual.
 
 ## Prueba preliminar de observabilidad — 2026-12-04
 

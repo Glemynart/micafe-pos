@@ -2,7 +2,7 @@ import { FieldValue, Timestamp, type Firestore, type Transaction } from "firebas
 import { HttpsError } from "firebase-functions/v2/https";
 import { autorizarPlataforma, type TokenPlataforma } from "../platform/authorization";
 import { createHash } from "node:crypto";
-import { leerControlPlazo } from "./claim-release-integrity";
+import { exigirModoDespliegue, leerControlPlazo } from "./claim-release-integrity";
 import {
   fechaBogota, PRIVACY_CALENDAR_V1, PRIVACY_CALENDAR_VERSION, sumarHabiles,
   vencimientoDosMeses, type PrivacyCalendarVersion,
@@ -14,6 +14,7 @@ const PLAZO_RESPUESTA_VERSION = "RECIBO_INICIAL_V2" as const;
 // La lectura transaccional serializa el cambio de política con las creaciones.
 async function versionParaNuevoReclamo(tx: Transaction, db: Firestore) {
   const { modo } = await leerControlPlazo(tx, db);
+  exigirModoDespliegue(modo);
   if (modo === "COMPLETO") return PLAZO_RESPUESTA_COMPLETO;
   if (modo === "INICIAL") return PLAZO_RESPUESTA_VERSION;
   if (modo === "PAUSADO") throw new HttpsError("unavailable", "RECLAMOS_TEMPORALMENTE_PAUSADOS");

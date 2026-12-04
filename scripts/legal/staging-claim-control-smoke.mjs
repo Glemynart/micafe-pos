@@ -8,8 +8,9 @@ import { connectAuthEmulator, getAuth as getClientAuth, signInWithEmailAndPasswo
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 
 // Exactly two fixed targets: explicit staging or local emulators; never production.
-if (process.argv.length !== 3 || !["--staging-synthetic", "--emulator-synthetic"].includes(process.argv[2])) throw new Error("Objetivo sintético requerido");
-const emulator = process.argv[2] === "--emulator-synthetic";
+if (process.argv.length !== 3 || !["--staging-synthetic", "--staging-fence-synthetic", "--emulator-synthetic", "--emulator-fence-synthetic"].includes(process.argv[2])) throw new Error("Objetivo sintético requerido");
+const emulator = process.argv[2].startsWith("--emulator-");
+const fence = process.argv[2].includes("-fence-");
 if (emulator && (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8085" || process.env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099")) throw new Error("Emuladores requeridos");
 if (!emulator && (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST || process.env.FUNCTIONS_EMULATOR_HOST)) throw new Error("Entorno mezclado con emuladores");
 const projectId = emulator ? "demo-legal-transition" : "micafe-pos-staging";
@@ -104,10 +105,16 @@ try {
   await assert.rejects(promote(pendingFolio, "blocked-promotion"), error => error?.code === "functions/unavailable");
   assert.equal((await claim({ accion: "CONSULTAR", casoId: oldCase })).data.estado, "RECIBIDO");
   await setMode("INICIAL");
-  const newCase = await receive("initial");
-  const promoted = await promote(pendingFolio, "initial-promotion");
-  assert.equal((await db.collection("privacidad_reclamos").doc(newCase).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
-  assert.equal((await db.collection("privacidad_reclamos").doc(promoted.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+  let newCase;
+  if (fence) {
+    await assert.rejects(receive("fenced"), error => error?.code === "functions/failed-precondition");
+    await assert.rejects(promote(pendingFolio, "fenced-promotion"), error => error?.code === "functions/failed-precondition");
+  } else {
+    newCase = await receive("initial");
+    const promoted = await promote(pendingFolio, "initial-promotion");
+    assert.equal((await db.collection("privacidad_reclamos").doc(newCase).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+    assert.equal((await db.collection("privacidad_reclamos").doc(promoted.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+  }
   await setMode("PAUSADO");
   await setMode("COMPLETO");
   const rollbackCase = await receive("rollback");
@@ -115,7 +122,7 @@ try {
   const rollbackPromotion = await promote(rollbackFolio, "rollback-promotion");
   assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
   assert.equal((await db.collection("privacidad_reclamos").doc(rollbackPromotion.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
-  assert.equal((await claim({ accion: "CONSULTAR", casoId: newCase })).data.estado, "RECIBIDO");
+  if (newCase) assert.equal((await claim({ accion: "CONSULTAR", casoId: newCase })).data.estado, "RECIBIDO");
   completed = true;
 } finally {
   try {
@@ -139,4 +146,4 @@ try {
     await Promise.all([deleteClientApp(client), deleteAdminApp(admin)]);
   }
 }
-if (completed) console.log(JSON.stringify({ projectId, runId, result: "PASS", cleanup: "PASS", scenarios: ["pause-both", "read-during-pause", "initial-both", "rollback-both", "read-v2-after-rollback"] }));
+if (completed) console.log(JSON.stringify({ projectId, runId, result: "PASS", cleanup: "PASS", scenarios: fence ? ["pause-both", "read-during-pause", "fenced-initial-both", "rollback-both"] : ["pause-both", "read-during-pause", "initial-both", "rollback-both", "read-v2-after-rollback"] }));

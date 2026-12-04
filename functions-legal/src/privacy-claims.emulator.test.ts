@@ -89,6 +89,12 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await assert.rejects(send({ ...entrada, empresaId: "empresa-b" }), /RECLAMO_NO_AUTORIZADO/);
     await assert.rejects(send({ ...entrada, verificacionConfirmada: false }), /RECLAMO_ENTRADA_INVALIDA/);
     await db.recursiveDelete(releaseControl);
+    process.env.DUSEMA_RECLAMOS_MODO_AUTORIZADO = "INICIAL";
+    try {
+      await assert.rejects(send({ accion: "RECIBIR", consecutivo: `fenced-${suffix}`, empresaId: "empresa-a", recibido: hoy }), /CONTROL_DESPLIEGUE_NO_COINCIDE/);
+    } finally {
+      delete process.env.DUSEMA_RECLAMOS_MODO_AUTORIZADO;
+    }
     const defaultCase = await send({ accion: "RECIBIR", consecutivo: `default-${suffix}`, empresaId: "empresa-a", recibido: hoy });
     assert.equal((await db.collection("privacidad_reclamos").doc(defaultCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
     await setMode("PAUSADO");

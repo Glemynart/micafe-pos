@@ -62,6 +62,8 @@ No se usa Espacio como frontera de seguridad ni se introduce una Sede técnica p
 
 ## Respuesta a incidentes
 
+ADR-SAAS-120 añade para el plazo de reclamos un límite de modo por revisión de despliegue, separado del control de Firestore. No protege los expedientes frente a escrituras directas de una identidad con permisos amplios; el corte requiere comprobar IAM, configuración, drenaje y rollback antes de activarlo.
+
 P0/P1 exige contener, reproducir, corregir mediante PR, probar, fusionar, desplegar, verificar y registrar. No se ocultan incidentes ni se reinicia artificialmente el Trial.
 
 Una corrección financiera no elimina silenciosamente el hecho original ni modifica directamente cuentas o ledger. Debe utilizar un command backend canónico o permanecer escalada como dependencia.

@@ -27,6 +27,8 @@ operativamente antes de confiar en una fecha posterior a esa referencia.
 
 ## Coordinación adicional — 2026-12-04
 
+El límite por revisión de despliegue de ADR-SAAS-120 complementa esta coordinación: una revisión sin modo autorizado válido bloquea nuevas recepciones y el despliegue inicial exige configuración explícita.
+
 Estado: **aceptada para implementar y probar sintéticamente**, por la delegación
 del responsable y su instrucción de resolver y probar la transición. El
 control por variable de entorno en dos Functions no permite cambiar las dos

@@ -208,6 +208,12 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     await assert.rejects(tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", claim.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
     await setMode("INICIAL");
+    process.env.DUSEMA_RECLAMOS_MODO_AUTORIZADO = "COMPLETO";
+    try {
+      await assert.rejects(tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret), /CONTROL_DESPLIEGUE_NO_COINCIDE/);
+    } finally {
+      delete process.env.DUSEMA_RECLAMOS_MODO_AUTORIZADO;
+    }
     const [claimFirst, claimRetry] = await Promise.all([
       tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret),
       tramitarEntradaPublicaPrivacidad(db, actor, claimInput, hmacSecret),

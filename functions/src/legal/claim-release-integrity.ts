@@ -6,6 +6,21 @@ export const MODOS_PLAZO = ["COMPLETO", "PAUSADO", "INICIAL"] as const;
 export type ModoPlazo = typeof MODOS_PLAZO[number];
 const ID = /^[A-Za-z0-9_-]{1,120}$/;
 
+/** Fences data-plane changes with a deployment-controlled value. */
+export function exigirModoDespliegue(modo: ModoPlazo, env: NodeJS.ProcessEnv = process.env): void {
+  const permitted = env.DUSEMA_RECLAMOS_MODO_AUTORIZADO;
+  const localDemo = /^demo-/.test(env.GCLOUD_PROJECT ?? "")
+    && /^127\.0\.0\.1:\d+$/.test(env.FIRESTORE_EMULATOR_HOST ?? "");
+  if (permitted === undefined && localDemo) return;
+  if (permitted !== "COMPLETO" && permitted !== "INICIAL" && permitted !== "PAUSADO") {
+    throw new HttpsError("failed-precondition", "CONTROL_DESPLIEGUE_INVALIDO");
+  }
+  if (modo === "PAUSADO" || permitted === "PAUSADO") {
+    throw new HttpsError("unavailable", "RECLAMOS_TEMPORALMENTE_PAUSADOS");
+  }
+  if (modo !== permitted) throw new HttpsError("failed-precondition", "CONTROL_DESPLIEGUE_NO_COINCIDE");
+}
+
 /** El documento y su última actuación se leen en la misma transacción. */
 export async function leerControlPlazo(tx: Transaction, db: Firestore) {
   const ref = db.collection("controles_release_privacidad").doc("plazo_reclamos");
