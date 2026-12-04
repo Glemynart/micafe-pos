@@ -61,4 +61,3 @@ La decisión operativa sobre vigencia se mantiene: ninguna aceptación futura se
 - [Ley 527 de 1999](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276): mensajes de datos y evidencia electrónica.
 - [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306), modificada por la [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116): aplicación según exista relación de consumo y contratación electrónica.
 - [Términos actuales de Firebase](https://firebase.google.com/terms) y [Cloud Data Processing Addendum de Google](https://cloud.google.com/terms/data-processing-addendum): instrumentos públicos actuales; no prueban qué cuenta los aceptó ni qué versión rige el proyecto.
-

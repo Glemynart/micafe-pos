@@ -53,4 +53,3 @@ gcloud functions list --v2 --regions=us-central1 --project=micafe-pos --format='
 gcloud scheduler jobs list --location=us-central1 --project=micafe-pos --format=json
 gcloud projects get-iam-policy micafe-pos --format='json(bindings)'
 ```
-
