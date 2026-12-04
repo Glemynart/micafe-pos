@@ -203,6 +203,7 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     const claimCase = (await claimCaseRef.get()).data()!;
     const annotationRef = ficha.collection("anotaciones_privacidad").doc(claimFirst.caseId);
     assert.equal(claimCase.origenEntradaPublica, claim.receipt!.folio);
+    assert.equal(claimCase.plazoRespuestaVersion, "RECIBO_INICIAL_V2");
     assert.equal((await annotationRef.get()).exists, true);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal(claimCase.vencimientoRespuesta, sumarHabiles(completeToday, 15));
@@ -267,10 +268,17 @@ test("public privacy intake: E1-E6, E8-E15, idempotency and transaction rollback
     assert.equal((await ficha.collection("anotaciones_privacidad").doc(rollbackCaseId).get()).exists, false);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 1);
     assert.equal((await db.collection(ENTRADAS_PUBLICAS_COLLECTION).where("folio", "==", rollbackEntry.receipt!.folio).get()).docs[0]!.get("estado"), "RECIBIDA_PENDIENTE_VERIFICACION");
-    const recovered = await tramitarEntradaPublicaPrivacidad(db, actor, rollbackInput, hmacSecret) as { caseId: string; estado: string; idempotente?: boolean };
+    process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL = "false";
+    let recovered: { caseId: string; estado: string; idempotente?: boolean };
+    try {
+      recovered = await tramitarEntradaPublicaPrivacidad(db, actor, rollbackInput, hmacSecret) as typeof recovered;
+    } finally {
+      delete process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL;
+    }
     assert.equal(recovered.estado, "PROMOVIDA");
     assert.equal(recovered.caseId, rollbackCaseId);
     assert.equal(recovered.idempotente, false);
+    assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCaseId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
     assert.equal((await db.collection("privacidad_reclamos").where("origenEntradaPublica", "==", rollbackEntry.receipt!.folio).get()).size, 1);
     assert.equal((await ficha.collection("anotaciones_privacidad").doc(rollbackCaseId).get()).exists, true);
     assert.equal((await ficha.get()).get("reclamosPrivacidadAbiertos"), 2);

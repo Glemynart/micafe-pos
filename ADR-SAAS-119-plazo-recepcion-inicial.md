@@ -26,12 +26,17 @@ migración silenciosa ni se modifican casos reales. Los abiertos deben revisarse
 operativamente antes de confiar en una fecha posterior a esa referencia.
 
 El rollback despliega el mismo lector compatible con ambas versiones y fija
-`PRIVACIDAD_PLAZO_RECEPCION_INICIAL=false` en la Function de reclamos; esto
+`PRIVACIDAD_PLAZO_RECEPCION_INICIAL=false` tanto en
+`tramitarReclamoPrivacidadSaas` como en `tramitarEntradaPublicaPrivacidadSaas`;
+ambas Functions crean reclamos, la segunda al promover entradas públicas. Esto
 hace que las recepciones nuevas usen `RECIBO_COMPLETO_V1`. Los expedientes
 ya recibidos conservan su versión anterior, incluso si se completan después.
 No se debe volver a una revisión anterior que desconozca `RECIBO_INICIAL_V2`.
-El procedimiento requiere verificar en staging la configuración real, la
-propagación entre instancias y la lectura de ambas versiones antes de aplicarlo.
+El procedimiento requiere verificar en staging la configuración real en ambas
+Functions, la propagación entre revisiones e instancias y la lectura de ambas
+versiones antes de aplicarlo. Durante la transición se debe suspender la creación
+por ambas rutas hasta que ambas revisiones tengan la misma configuración; después
+se habilita el tráfico y se comprueban las dos rutas con datos sintéticos.
 Las pruebas deben cubrir fechas de recepción y subsanación distintas, versión
 anterior, idempotencia, permisos y aislamiento; el despliegue requiere un
 corte coordinado de Functions y pantalla, verificación de staging y preflight

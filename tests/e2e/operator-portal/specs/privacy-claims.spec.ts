@@ -201,7 +201,7 @@ test("Backoffice tramita un reclamo sintético de principio a fin y preserva el 
   }
 });
 
-test("Backoffice calcula la respuesta desde la recepción verificable de la subsanación", async ({ page }, testInfo) => {
+test("Backoffice sigue el plazo desde la recepción inicial tras subsanar", async ({ page }, testInfo) => {
   const assertNoIntegrationErrors = monitorearIntegracion(page);
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
@@ -213,7 +213,7 @@ test("Backoffice calcula la respuesta desde la recepción verificable de la subs
   const recibido = moverFecha(fechaBogota(), -4);
   const fechaEnvio = moverFecha(recibido, 1);
   const completo = fechaBogota();
-  const vencimientoEsperado = sumarHabiles(completo, 15, PRIVACY_CALENDAR_VERSION);
+  const vencimientoEsperado = sumarHabiles(recibido, 15, PRIVACY_CALENDAR_VERSION);
   let createdUser = false;
 
   try {
@@ -253,12 +253,12 @@ test("Backoffice calcula la respuesta desde la recepción verificable de la subs
     await expect(page.locator('p[role="status"]')).toContainText("Reclamo registrado");
     await expect(page.getByText("Plazo de respuesta", { exact: true })).toBeVisible();
     await expect(page.getByText("Referencia interna provisional de respuesta", { exact: true })).toHaveCount(0);
-    await expect(page.getByRole("note")).toContainText("desde el día siguiente a la recepción verificable del reclamo completo");
-    await expect(page.getByText(vencimientoEsperado, { exact: true })).toBeVisible();
-    expect(vencimientoEsperado).not.toBe(sumarHabiles(recibido, 15, PRIVACY_CALENDAR_VERSION));
+    await expect(page.getByRole("note")).toContainText("desde la recepción inicial");
+    await expect(page.getByText(vencimientoEsperado, { exact: true }).first()).toBeVisible();
+    expect(vencimientoEsperado).not.toBe(sumarHabiles(completo, 15, PRIVACY_CALENDAR_VERSION));
 
     const expediente = (await db.collection("privacidad_reclamos").doc(caso).get()).data();
-    expect(expediente?.plazoRespuestaVersion).toBe("RECIBO_COMPLETO_V1");
+    expect(expediente?.plazoRespuestaVersion).toBe("RECIBO_INICIAL_V2");
     expect(expediente?.vencimientoRespuesta).toBe(vencimientoEsperado);
     expect(expediente?.subsanacionRecibidaRef).toBe(`amendment-${suffix}`);
     await page.screenshot({ path: testInfo.outputPath("privacy-claims-complete-after-amendment.png"), fullPage: true });
