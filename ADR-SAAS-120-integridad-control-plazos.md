@@ -22,6 +22,8 @@ Evaluar la alternativa 2 como diseño de corrección, utilizando la 1 como detec
 
 En `micafe-pos-staging` se habilitó temporalmente `DATA_WRITE` para `datastore.googleapis.com`, se esperó la propagación y se creó y eliminó un documento sintético. Se observó un evento `google.firestore.v1.Firestore.Commit` que identificaba el documento sintético y tenía identidad del principal. Después se restauró la configuración anterior y se confirmó que no quedaba una entrada específica de auditoría para ese servicio. Una primera prueba sin espera no produjo evidencia visible. Esta muestra confirma un evento de escritura, no la cobertura de todas las operaciones, la existencia de alertas ni la resistencia al borrado de logs. No se activó auditoría en producción.
 
+El analizador local `scripts/legal/claim-control-audit.mjs` acepta por stdin una lista JSON de eventos de Data Access y resume exclusivamente escrituras cuya ruta en `request.writes` corresponda al control o sus actuaciones. No imprime los documentos ni el correo del principal; emite una huella del principal, método, fecha y número de operaciones para investigación. Un evento identificado no demuestra abuso. La ausencia de coincidencias no demuestra ausencia de escrituras: el registro puede no estar activado, el evento puede llegar tarde o no contener esa ruta, y el analizador no configura alertas ni protege la retención. El análisis es una mitigación de observabilidad, no una autoridad independiente ni sustituto de mínimo privilegio.
+
 ## Criterios mínimos para una propuesta implementable
 
 - Demostrar que el runtime de reclamos no puede generar ni alterar evidencia válida, ni restaurar un estado anterior sin detección.
