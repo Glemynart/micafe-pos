@@ -10,9 +10,16 @@ import {
 const FACULTAD = "PRIVACIDAD_RECLAMOS_TRAMITAR";
 const PLAZO_RESPUESTA_COMPLETO = "RECIBO_COMPLETO_V1" as const;
 const PLAZO_RESPUESTA_VERSION = "RECIBO_INICIAL_V2" as const;
-// La reversión solo cambia la escritura: el lector sigue aceptando ambas versiones.
-const versionParaNuevoReclamo = () => process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL === "false"
-  ? PLAZO_RESPUESTA_COMPLETO : PLAZO_RESPUESTA_VERSION;
+// La lectura transaccional serializa el cambio de política con las creaciones.
+async function versionParaNuevoReclamo(tx: Transaction, db: Firestore) {
+  const snapshot = await tx.get(db.collection("controles_release_privacidad").doc("plazo_reclamos"));
+  if (!snapshot.exists) return PLAZO_RESPUESTA_COMPLETO;
+  const modo = snapshot.data()?.modo;
+  if (modo === "COMPLETO") return PLAZO_RESPUESTA_COMPLETO;
+  if (modo === "INICIAL") return PLAZO_RESPUESTA_VERSION;
+  if (modo === "PAUSADO") throw new HttpsError("unavailable", "RECLAMOS_TEMPORALMENTE_PAUSADOS");
+  throw new HttpsError("failed-precondition", "CONTROL_PLAZO_INVALIDO");
+}
 const ID = /^[a-zA-Z0-9_-]{1,120}$/;
 const ACCIONES = ["ABRIR", "CONSULTAR", "CERRAR", "DOCUMENTAR_RESPUESTA", "PRORROGAR"] as const;
 type Accion = (typeof ACCIONES)[number];
@@ -278,10 +285,11 @@ async function recibir(db: Firestore, actor: Actor, data: Record<string, unknown
       return { casoId, estado: existente.estado as string };
     }
     if (!(await tx.get(db.collection("empresas").doc(tenant))).exists) denegar();
+    const plazoVersion = await versionParaNuevoReclamo(tx, db);
     tx.create(casoRef, {
       consecutivo: radicado, empresaId: tenant, operadorUid: actor.uid,
       estado: "RECIBIDO", recibidoEn, radicadoEn: FieldValue.serverTimestamp(),
-      plazoRespuestaVersion: versionParaNuevoReclamo(),
+      plazoRespuestaVersion: plazoVersion,
       vencimientoRequerimiento: sumarHabiles(fechaBogota(recibidoEn.toMillis()), 5, PRIVACY_CALENDAR_VERSION),
       calendarioVersion: PRIVACY_CALENDAR_VERSION,
     });
@@ -363,7 +371,8 @@ async function registrar(db: Firestore, actor: Actor, data: Record<string, unkno
     const anotacionRef = fichaRef.collection("anotaciones_privacidad").doc(casoId);
     if ((await tx.get(anotacionRef)).exists) throw new HttpsError("failed-precondition", "RECLAMO_ANOTACION_INCONSISTENTE");
     const vencimientoAnotacion = sumarHabiles(fechaBogota(completoEn.toMillis()), 2, calendarioVersion);
-    const plazoVersion = anterior ? (anterior.plazoRespuestaVersion ?? PLAZO_RESPUESTA_COMPLETO) : versionParaNuevoReclamo();
+    const versionActual = await versionParaNuevoReclamo(tx, db);
+    const plazoVersion = anterior ? (anterior.plazoRespuestaVersion ?? PLAZO_RESPUESTA_COMPLETO) : versionActual;
     if (plazoVersion !== PLAZO_RESPUESTA_VERSION && plazoVersion !== PLAZO_RESPUESTA_COMPLETO) {
       throw new HttpsError("failed-precondition", "RECLAMO_PLAZO_VERSION_INVALIDA");
     }

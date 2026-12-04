@@ -16,9 +16,11 @@ La política aclara los campos exigidos por el alta de vendedor Bodega.
 - La ficha e instrucciones del tenant deben declararse y verificarse mediante
   el flujo previsto; la sesión admin por sí sola no demuestra representación.
 - ADR-SAAS-119 adopta para casos nuevos un seguimiento conservador desde la
-  recepción inicial, conserva los vencimientos históricos y requiere revisar
-  los casos abiertos antes del despliegue. Falta integrar y desplegar la regla;
-  la corrección candidata no describe todavía el comportamiento productivo.
+  recepción inicial una vez activado el control compartido en modo `INICIAL`.
+  La ausencia del control conserva la regla anterior; los vencimientos
+  históricos no cambian. Deben revisarse los casos abiertos y validar el corte
+  antes del despliegue. Esta corrección candidata no describe el comportamiento
+  productivo actual.
 - Deben vincularse los términos efectivos del proveedor cloud y confirmar las
   integraciones opcionales realmente activas. Exportación, supresión y
   restauración reales siguen sin certificación integral; no prometer capacidades

@@ -25,18 +25,27 @@ anterior al completarse y muestran la fecha orientativa inicial. No se hace
 migración silenciosa ni se modifican casos reales. Los abiertos deben revisarse
 operativamente antes de confiar en una fecha posterior a esa referencia.
 
-El rollback despliega el mismo lector compatible con ambas versiones y fija
-`PRIVACIDAD_PLAZO_RECEPCION_INICIAL=false` tanto en
-`tramitarReclamoPrivacidadSaas` como en `tramitarEntradaPublicaPrivacidadSaas`;
-ambas Functions crean reclamos, la segunda al promover entradas públicas. Esto
-hace que las recepciones nuevas usen `RECIBO_COMPLETO_V1`. Los expedientes
-ya recibidos conservan su versión anterior, incluso si se completan después.
-No se debe volver a una revisión anterior que desconozca `RECIBO_INICIAL_V2`.
-El procedimiento requiere verificar en staging la configuración real en ambas
-Functions, la propagación entre revisiones e instancias y la lectura de ambas
-versiones antes de aplicarlo. Durante la transición se debe suspender la creación
-por ambas rutas hasta que ambas revisiones tengan la misma configuración; después
-se habilita el tráfico y se comprueban las dos rutas con datos sintéticos.
+## Coordinación adicional — 2026-12-04
+
+Estado: **aceptada para implementar y probar sintéticamente**, por la delegación
+del responsable y su instrucción de resolver y probar la transición. El
+control por variable de entorno en dos Functions no permite cambiar las dos
+rutas atómicamente. Se adopta un documento privado compartido de Firestore,
+leído dentro de cada transacción de creación, con estados `COMPLETO`, `INICIAL`
+y `PAUSADO`. La ausencia del documento usa `COMPLETO` para que el despliegue
+inicial sea compatible con las revisiones anteriores. Un cambio transaccional
+del documento coordina ambas rutas; `PAUSADO` rechaza nuevas escrituras
+y las lecturas siguen disponibles. Un valor inválido falla cerrado.
+Los expedientes ya recibidos conservan su versión incluso si se completan
+después; no se vuelve a una revisión que no pueda leer `RECIBO_INICIAL_V2`.
+
+El control está denegado a clientes en Rules; su cambio requiere autoridad de
+infraestructura y trazabilidad administrativa. Antes de activarlo se debe demostrar la
+serialización frente a transacciones en curso, controlar el primer despliegue
+y la coexistencia con revisiones antiguas, ajustar Rules e inventario y probar
+las dos rutas y rollback en Emulator y staging. La decisión no autoriza por sí
+sola escrituras reales ni despliegues. El procedimiento actual no se considera
+verificado para producción.
 Las pruebas deben cubrir fechas de recepción y subsanación distintas, versión
 anterior, idempotencia, permisos y aislamiento; el despliegue requiere un
 corte coordinado de Functions y pantalla, verificación de staging y preflight

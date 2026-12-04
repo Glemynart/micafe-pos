@@ -203,6 +203,9 @@ test("Backoffice tramita un reclamo sintético de principio a fin y preserva el 
 
 test("Backoffice sigue el plazo desde la recepción inicial tras subsanar", async ({ page }, testInfo) => {
   const assertNoIntegrationErrors = monitorearIntegracion(page);
+  const demoControl = projectId === "demo-operator-portal"
+    ? db.collection("controles_release_privacidad").doc("plazo_reclamos") : null;
+  if (demoControl) await demoControl.set({ modo: "INICIAL" });
   const fixture = await crearFixture();
   const suffix = `${Date.now()}`;
   const operatorUid = `operator_priv_complete_${suffix}`;
@@ -264,6 +267,7 @@ test("Backoffice sigue el plazo desde la recepción inicial tras subsanar", asyn
     await page.screenshot({ path: testInfo.outputPath("privacy-claims-complete-after-amendment.png"), fullPage: true });
     assertNoIntegrationErrors();
   } finally {
+    if (demoControl) await demoControl.delete();
     await Promise.all([
       db.collection("privacidad_reclamos").doc(caso).delete(),
       fixture.cleanup(),

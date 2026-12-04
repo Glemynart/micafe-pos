@@ -14,6 +14,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
   const suffix = randomUUID();
   const app = initializeApp({ projectId: "demo-legal-acceptance" }, suffix);
   const db = getFirestore(app);
+  const releaseControl = db.collection("controles_release_privacidad").doc("plazo_reclamos");
   const uid = `operador-${suffix}`;
   const operator = db.collection("saas_operadores").doc(uid);
   const ficha = db.collection("clientes").doc(`cliente-${suffix}`);
@@ -33,6 +34,7 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     db, actor, { casoId, accion, ...(respuestaRef ? { respuestaRef } : {}) },
   );
   try {
+    await releaseControl.set({ modo: "INICIAL" });
     await Promise.all([
       operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["CONSERVACION_GOBERNAR"] }),
       db.collection("empresas").doc("empresa-a").set({ estado: "activa" }),
@@ -76,6 +78,15 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     const send = (data: unknown) => tramitarReclamoPrivacidad(db, actor, data);
     await assert.rejects(send({ ...entrada, empresaId: "empresa-b" }), /RECLAMO_NO_AUTORIZADO/);
     await assert.rejects(send({ ...entrada, verificacionConfirmada: false }), /RECLAMO_ENTRADA_INVALIDA/);
+    await releaseControl.delete();
+    const defaultCase = await send({ accion: "RECIBIR", consecutivo: `default-${suffix}`, empresaId: "empresa-a", recibido: hoy });
+    assert.equal((await db.collection("privacidad_reclamos").doc(defaultCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
+    await releaseControl.set({ modo: "PAUSADO" });
+    await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
+    assert.equal((await run(a.id, "CONSULTAR")).estado, "RESUELTO");
+    await releaseControl.set({ modo: "INVALIDO" });
+    await assert.rejects(send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy }), /CONTROL_PLAZO_INVALIDO/);
+    await releaseControl.set({ modo: "INICIAL" });
     const radicado = await send({ accion: "RECIBIR", consecutivo: entrada.consecutivo, empresaId: "empresa-a", recibido: hoy });
     assert.equal(radicado.estado, "RECIBIDO");
     assert.equal((await run(radicado.casoId, "CONSULTAR")).vencimientoRespuestaOrientativo, sumarHabiles(hoy, 15));
@@ -164,14 +175,14 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     const legacyCompletedView = await run(legacyPending.casoId, "CONSULTAR");
     assert.equal(legacyCompletedView.plazoRespuestaVersion, "RECIBO_COMPLETO_V1");
     assert.equal(legacyCompletedView.vencimientoRespuestaOrientativo, sumarHabiles(recibidoIncompleto, 15, PRIVACY_CALENDAR_V2));
-    process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL = "false";
+    await releaseControl.set({ modo: "COMPLETO" });
     try {
       const rollbackCase = await send({ accion: "RECIBIR", consecutivo: `rollback-${suffix}`, empresaId: "empresa-a", recibido: hoy });
       assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
       assert.equal((await run(casoTardio.casoId, "CONSULTAR")).plazoRespuestaVersion, "RECIBO_INICIAL_V2");
       assert.equal((await run(casoTardio.casoId, "CONSULTAR")).vencimientoRespuesta, vencimientoTrasSubsanacion);
     } finally {
-      delete process.env.PRIVACIDAD_PLAZO_RECEPCION_INICIAL;
+      await releaseControl.set({ modo: "INICIAL" });
     }
     await send({ casoId: legacyPending.casoId, accion: "DOCUMENTAR_RESPUESTA", respuestaRef: "respuesta-legacy", resultado: "Atendida" });
     await run(legacyPending.casoId, "CERRAR", "respuesta-legacy");
@@ -224,6 +235,60 @@ test("Reclamos: autoridad, concurrencia, cierre parcial y aislamiento", { skip: 
     await operator.update({ estado: "REVOCADO", versionAutorizacion: 2 });
     await assert.rejects(run(sinRespuesta.id, "CONSULTAR"), /PLATFORM_ACCESS_DENIED/);
   } finally {
+    await releaseControl.delete();
+    await deleteApp(app);
+  }
+});
+
+test("el cambio a pausa se serializa con una recepción en curso", { skip: !host, timeout: 30_000 }, async () => {
+  const suffix = randomUUID();
+  const app = initializeApp({ projectId: "demo-legal-acceptance" }, `release-race-${suffix}`);
+  const db = getFirestore(app);
+  const control = db.collection("controles_release_privacidad").doc("plazo_reclamos");
+  const uid = `operador-race-${suffix}`;
+  const empresaId = `tenant-race-${suffix}`;
+  const actor = { uid, token: { saas: { operador: true, versionAutorizacion: 1 } } };
+  let unlock!: () => void;
+  let signal!: () => void;
+  const gate = new Promise<void>(resolve => { unlock = resolve; });
+  const controlRead = new Promise<void>(resolve => { signal = resolve; });
+  let captured = false;
+  const wrappedDb = new Proxy(db, {
+    get(target, key) {
+      if (key === "runTransaction") return (callback: (tx: FirebaseFirestore.Transaction) => unknown) => target.runTransaction(tx => {
+        const wrappedTx = new Proxy(tx, {
+          get(transaction, member) {
+            if (member === "get") return async (ref: FirebaseFirestore.DocumentReference) => {
+              const snap = await transaction.get(ref);
+              if (ref.path === control.path && !captured) { captured = true; signal(); await gate; }
+              return snap;
+            };
+            const value = Reflect.get(transaction, member, transaction);
+            return typeof value === "function" ? value.bind(transaction) : value;
+          },
+        });
+        return callback(wrappedTx as FirebaseFirestore.Transaction);
+      });
+      const value = Reflect.get(target, key, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const input = { accion: "RECIBIR", empresaId, consecutivo: `race-${suffix}`, recibido: fechaBogota(Date.now()) };
+  try {
+    await Promise.all([
+      control.set({ modo: "INICIAL" }), db.collection("empresas").doc(empresaId).set({ estado: "activa" }),
+      db.collection("saas_operadores").doc(uid).set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["PRIVACIDAD_RECLAMOS_TRAMITAR"] }),
+    ]);
+    const creation = tramitarReclamoPrivacidad(wrappedDb as typeof db, actor, input);
+    await controlRead;
+    const pause = control.set({ modo: "PAUSADO" });
+    unlock();
+    const [created] = await Promise.all([creation, pause]);
+    assert.equal((await db.collection("privacidad_reclamos").doc(created.casoId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+    await assert.rejects(tramitarReclamoPrivacidad(db, actor, { ...input, consecutivo: `blocked-${suffix}` }), /RECLAMOS_TEMPORALMENTE_PAUSADOS/);
+  } finally {
+    unlock();
+    await control.delete();
     await deleteApp(app);
   }
 });

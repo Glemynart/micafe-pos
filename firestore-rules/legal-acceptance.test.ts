@@ -309,6 +309,19 @@ test("ADR-SAAS-102: el expediente y el indicador quedan bajo autoridad de servid
   }));
 });
 
+test("ADR-SAAS-119: el control de transición es privado frente a clientes", async () => {
+  await clearRulesData();
+  const path = "controles_release_privacidad/plazo_reclamos";
+  await seedDocument(path, { modo: "PAUSADO" });
+  for (const fixture of [fixtures.tenantA.admin, fixtures.tenantA.vendedor, fixtures.tenantB.admin, fixtures.anonimo]) {
+    const db = (await contextFor(fixture)).firestore();
+    await expectDenied(db.doc(path).get());
+    await expectDenied(db.doc(path).set({ modo: "INICIAL" }));
+    await expectDenied(db.doc(path).delete());
+    await expectDenied(db.collection("controles_release_privacidad").get());
+  }
+});
+
 test("ADR-SAAS-114: la recepción pública, sus actuaciones y las cuotas son privadas frente a clientes", async () => {
   await clearRulesData();
   const suffix = randomUUID();
