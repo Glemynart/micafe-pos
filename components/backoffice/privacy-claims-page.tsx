@@ -194,6 +194,7 @@ export function PrivacyClaimsPage() {
       {casoIncompleto && <div className="space-y-3 border-t pt-4 text-sm">
         <p className="font-medium">Recibido. Falta completar el reclamo.</p>
         <p>Plazo para solicitar la información faltante: {casoIncompleto.vencimientoRequerimiento}</p>
+        {casoIncompleto.vencimientoRespuestaOrientativo && <p>Fecha de seguimiento desde la recepción inicial: {casoIncompleto.vencimientoRespuestaOrientativo}. Revisa el caso oportunamente mientras se subsana.</p>}
         {casoIncompleto.fechaRequerimiento
           ? <>
             <p>Requerimiento enviado: {casoIncompleto.fechaRequerimiento} · referencia {casoIncompleto.requerimientoRef}</p>
@@ -228,9 +229,10 @@ export function PrivacyClaimsPage() {
         <dl className="grid gap-3 text-sm sm:grid-cols-2">
           <div><dt className="text-muted-foreground">Plazo de anotación</dt><dd>{reclamo.vencimientoAnotacion}</dd></div>
           <div><dt className="text-muted-foreground">Plazo de respuesta</dt><dd>{reclamo.vencimientoRespuesta}</dd></div>
+          {reclamo.vencimientoRespuestaOrientativo && <div><dt className="text-muted-foreground">Seguimiento desde la recepción inicial</dt><dd>{reclamo.vencimientoRespuestaOrientativo}</dd></div>}
         </dl>
         {reclamo.subsanacionRecibida && <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-50 p-3 text-sm text-amber-950">
-          El plazo de respuesta se calcula desde el día siguiente a la recepción verificable del reclamo completo. Si hubo subsanación, se usa la fecha documentada en que se recibió. El plazo para solicitar información faltante sigue contado desde la recepción inicial.
+          {reclamo.plazoRespuestaVersion === "RECIBO_COMPLETO_V1" ? "Este expediente conserva su plazo anterior, calculado desde la recepción completa. Revisa también la fecha de seguimiento desde la recepción inicial." : reclamo.plazoRespuestaVersion ? "El seguimiento se calcula desde la recepción inicial. La fecha de subsanación se conserva por separado." : "La versión del plazo no está disponible. Actualiza la vista o consulta a soporte antes de usar este dato."}
         </p>}
         {reclamo.estado === "ABIERTO" && (reclamo.respuestaDocumentada
           ? <Button type="button" disabled={ocupado || !reclamo.respuestaRef} onClick={() => void cerrar()}>Cerrar reclamo</Button>

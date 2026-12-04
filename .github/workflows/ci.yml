@@ -330,7 +330,7 @@ jobs:
         run: npm run test:legal-bundle
 
       - name: Aislamiento y protección de herramientas de salida de datos
-        run: node --test scripts/legal/legal-tools.test.mjs scripts/legal/tenant-export-cli.test.mjs scripts/legal/export-authorization.test.mjs scripts/legal/export-approval-link.test.mjs
+        run: node --test scripts/legal/legal-tools.test.mjs scripts/legal/tenant-export-cli.test.mjs scripts/legal/export-authorization.test.mjs scripts/legal/export-approval-link.test.mjs scripts/legal/claim-control-audit.test.mjs
 
       - name: Supresión sintética y conservación en Firestore Emulator
         run: npx firebase --project demo-dusema-erasure emulators:exec --only firestore "node --test scripts/legal/emulator-erasure.test.mjs"

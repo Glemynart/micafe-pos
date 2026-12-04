@@ -1,5 +1,7 @@
 # ADR-SAAS-110 — Inicio del término de respuesta a reclamos incompletos
 
+**Sustituido para expedientes nuevos por ADR-SAAS-119; sus reglas históricas se conservan para expedientes existentes.**
+
 Estado: **Aceptado para implementación y validación sintética/staging**, 2026-11-28.
 Goal: `G-SAAS-02 → M2 → E2.2`.
 

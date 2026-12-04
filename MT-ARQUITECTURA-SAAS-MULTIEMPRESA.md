@@ -575,3 +575,6 @@ en Emulator, dentro de `G-SAAS-02 / M2 / E2.2`. La herramienta admite solo
 `demo-dusema-erasure` y fixtures locales. Ledger, evidencia contractual, holds e
 identidades compartidas permanecen bloqueados; no se habilita destrucción remota,
 persistencia productiva de supresiones ni excepciones al ledger operacional.
+# Control de despliegue del plazo de reclamos
+
+ADR-SAAS-120 complementa ADR-SAAS-119: las recepciones requieren que el modo transaccional de Firestore coincida con el modo autorizado en la revisión desplegada. Sin configuración válida o ante discrepancia se bloquean nuevas recepciones. La transición usa pausa y drenaje; no presupone transacciones entre servicios ni evita escrituras directas de una identidad con IAM amplio.
