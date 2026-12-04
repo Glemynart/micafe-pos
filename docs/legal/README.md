@@ -491,8 +491,12 @@ aceptación registrada de Diana y no se habilitó la recepción pública real de
 reclamos. La habilitación técnica no vuelve vigentes los textos.
 
 El smoke integral de ADR-SAAS-116 en staging pasó 11/11 escenarios con fixtures
-sintéticos, versiones exactas de frontend/Rules/Functions y limpieza comprobada.
-No es evidencia de un smoke autenticado de producción. El backend
+sintéticos el 2026-12-03 sobre el candidato `9e6bd872f412c44941df2f69fb2ab1e11b5f3400`.
+Es evidencia histórica: PR #718 cambió después las Functions de reclamos. El
+smoke de transición de #718 pasó con fixtures y limpieza comprobada; cubrió
+recepción directa y promoción en los modos de política, pero no repitió los
+once escenarios de ADR-SAAS-116. Ninguno es un smoke autenticado de producción.
+El backend
 `cambiarFacultadesOperadorSaas` se actualizó de forma puntual para admitir la
 nueva facultad; todavía no se asignó a ningún operador.
 
