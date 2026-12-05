@@ -36,3 +36,53 @@ vincular el tenant, el actor, la ficha y el texto aceptado.
 Fuentes: [Ley 1581 de 2012, artículos 14 y 15](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981),
 [Decreto 1377 de 2013, contrato de transmisión](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=53646),
 [Ley 527 de 1999](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4276).
+
+## Revalidación operativa y decisión interna — 2026-12-04
+
+- Producción responde HTTP 200 en `/terminos`, `/privacidad` y
+  `/anexo-tratamiento`; las tres páginas declaran `Borrador · no exigible`.
+  `/privacidad/solicitudes` informa que el canal está temporalmente no
+  disponible. No se enviaron formularios ni se escribieron datos.
+- La consulta read-only de Cloud Functions encontró 131 Functions v2 activas en
+  `us-central1`: 16 usan `saas-legal-runtime` y 115 usan la cuenta Compute
+  predeterminada, que mantiene `roles/editor`. No se modificó IAM.
+- Las dos Functions productivas de recepción de reclamos están activas bajo la
+  cuenta dedicada, pero no tienen `DUSEMA_RECLAMOS_MODO_AUTORIZADO` configurado.
+  Sus revisiones fueron actualizadas el 2026-12-03, antes de la integración de
+  #718 y ADR-SAAS-120; por tanto, no se afirma que el código con la nueva valla
+  esté desplegado allí. El endpoint público sigue apagado y no se enviaron
+  POST. Antes de desplegar la valla se requiere un corte coordinado y preflight
+  específico; no se cambia esa configuración en esta revisión.
+- En `micafe-pos-staging`, ambas Functions de reclamos tienen el modo
+  `COMPLETO`, cuenta runtime dedicada y timeout de 60 segundos. El smoke del
+  modo actual pasó 3/3 escenarios sintéticos, sin modificar el control. La
+  transición a `INICIAL` no está certificada: el intento previo falló cerrado
+  al detectar que la configuración y el control no coincidían. No se ejecutó
+  otra transición ni se usaron datos reales.
+- La evaluación de la política de uso aceptable se actualizó por separado en
+  [`PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2`](../PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2.md).
+  Solo se aprueba como borrador interno; no se incorpora al bundle 0.18 ni se
+  publica como regla vigente. La sección 3.6 de los términos de Google Cloud
+  depende del uso principal del servicio, supuesto que aún no está resuelto.
+
+### Dictamen
+
+**NO APROBADO PARA PUBLICACIÓN NI PARA EXIGIR ACEPTACIÓN CONTRACTUAL.** Los
+textos 0.18 continúan siendo borradores. Antes de reabrir el gate se requiere:
+1. que el tenant declare su ficha e instrucciones y que el verificador designado
+   contraste las referencias desde el flujo previsto;
+2. completar y probar el procedimiento de atención, incluyendo recepción y
+   registro por un canal que realmente se monitoree; el endpoint público de
+   privacidad permanece apagado;
+3. conciliar proveedores, términos/versión de la cuenta cloud y ubicaciones;
+4. validar el cambio de modo de reclamos primero en staging, incluyendo casos
+   abiertos y rollback;
+5. cerrar la certificación real de exportación/supresión/restauración y el plan
+   IAM/Storage productivo, o limitar los compromisos publicados a capacidades
+   efectivamente verificadas;
+6. publicar el paquete y habilitar la aceptación solo después de una revisión
+   factual/jurídica y hacer que Diana acepte desde su propia sesión. El pago del
+   2026-11-07 no equivale a aceptación de una versión posterior.
+
+La lectura de producción y staging fue de solo lectura. No se modificaron
+Functions, Rules, App Hosting, Storage, IAM, expedientes ni aceptación legal.

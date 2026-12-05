@@ -1,6 +1,6 @@
 # Propuesta interna — Política de uso aceptable y avisos
 
-**Versión de trabajo 0.1 · 2026-12-03 · NO PUBLICAR · NO VIGENTE**
+**Versión de trabajo 0.2 · 2026-12-04 · NO PUBLICAR · NO VIGENTE**
 
 Este documento es una propuesta interna para complementar los términos del
 servicio. No forma parte del bundle legal vigente, no habilita aceptación
@@ -31,9 +31,14 @@ No se permite usar Dusema POS para registrar, almacenar, promover o facilitar:
 - fraude, suplantación, estafa, falsificación, comercio de bienes robados o
   infracciones a derechos de autor, marca u otros derechos de terceros;
 - explotación sexual, abuso de menores, amenazas de violencia o material que
-  facilite daño grave a personas;
+  facilite daño grave a personas, incluida la creación o distribución de
+  imágenes íntimas no consentidas;
 - archivos maliciosos, intentos de acceso no autorizado, alteración o
-  interferencia con el servicio, evasión de controles o spam no solicitado;
+  interferencia con el servicio, pruebas de seguridad o ingeniería inversa no
+  autorizadas para descubrir vulnerabilidades o límites, evasión de controles
+  o spam no solicitado;
+- suplantación, phishing, difamación, acoso, esquemas fraudulentos o piramidales
+  e infracciones de derechos de terceros;
 - datos personales o información confidencial de terceros cuando el negocio no
   tenga una finalidad y fundamento legítimos para registrarlos, o cuando se
   exceda lo necesario para la operación.
@@ -141,12 +146,34 @@ atención.
 ## 7. Fuentes
 
 - [Google Cloud Platform Terms of Service](https://cloud.google.com/terms/),
-  §3.6, obligación condicional de política, método público de aviso y respuesta.
+  §3.6, que condiciona las obligaciones de publicar políticas, mantener un
+  método público de aviso y atenderlo a que el uso principal de GCP sea alojar
+  contenido de terceros o facilitar ventas entre terceros en una plataforma.
 - [Google Cloud Acceptable Use Policy](https://cloud.google.com/terms/aup),
-  restricciones de actividades ilegales, invasivas, infractoras o fraudulentas,
-  archivos destructivos y acceso no autorizado.
+  restricciones para el cliente y sus usuarios finales, incluidas actividades
+  ilegales, invasivas, infractoras, difamatorias o fraudulentas, contenido
+  destructivo, acceso o interferencia no autorizados, spam y pruebas o ingeniería
+  inversa no autorizadas para encontrar vulnerabilidades o evadir filtros. La
+  página consultada indica que la versión vigente fue modificada el 12-oct-2026.
 - [Ley 124 de 1994](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=291),
   art. 1, prohibición de expendio de bebidas embriagantes a menores.
 
 La revisión de fuentes y el presente texto son una evaluación interna; no son
 concepto jurídico profesional ni certificación de cumplimiento.
+
+## Revalidación de fuentes — 2026-12-04
+
+Se consultaron las páginas vigentes de Google Cloud. El apartado 3.6 conserva
+una condición expresa sobre el uso principal de GCP; el hecho de que Dusema sea
+un POS SaaS no demuestra por sí solo si satisface esa condición. Por eso esta
+política se conserva como medida prudente de preparación y no se afirma que
+Google exija a Dusema publicarla sobre la base de una clasificación ya resuelta.
+La AUP sí se formula para el cliente y los usuarios finales, y el borrador ahora
+incluye las categorías relevantes de pruebas no autorizadas, phishing,
+difamación, acoso e imágenes íntimas no consentidas.
+
+Esta revisión aprueba el texto únicamente como **propuesta interna no vigente**.
+No aprueba publicarlo, incorporarlo al bundle que aceptará Diana ni declarar
+operativo un proceso de avisos. Esos pasos siguen bloqueados hasta verificar la
+clasificación de uso, el canal público, el canal de avisos monitoreado por
+Google y el procedimiento de recepción, análisis, respuesta y conservación.
