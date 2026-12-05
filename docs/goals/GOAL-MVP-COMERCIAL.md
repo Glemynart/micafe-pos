@@ -67,9 +67,9 @@
   exacta `main@1ab86be3e33f065ce29f0e884e49f528becb72cb`.
 - **Checkpoint post-merge PR #717 — 2026-12-05:** #717 quedó integrado por
   squash en `main@2e54120a98f9808596efb4f825276908dc32bb7c`. CI del PR
-  `47448083407` terminó `SUCCESS`; la CI post-merge `47451066161` seguía en
-  ejecución al preparar este checkpoint. App Hosting de producción sirve
-  `build-2026-12-04-002`, `READY`, al 100 % desde ese commit. Las rutas públicas
+  `47448083407` y la CI post-merge `47451066161` terminaron `SUCCESS`. App
+  Hosting de producción sirve `build-2026-12-04-002`, `READY`, al 100 % desde
+  ese commit. Las rutas públicas
   legales continúan mostrando el borrador v0.17, sin exigibilidad ni aceptación.
   En staging se activaron Ruleset
   `b9d07c01-f332-4747-8ad5-9a30f5838d6f` y App Hosting
