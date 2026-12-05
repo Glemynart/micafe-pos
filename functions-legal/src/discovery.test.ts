@@ -36,6 +36,7 @@ test("saas-legal descubre únicamente sus endpoints y secreto declarados", async
     "consultarEstadoLegalTenant",
     "consultarExigibilidadLegalTenant",
     "consultarExigibilidadLegalTenantSaas",
+    "consultarPlazoReclamosSaas",
     "declararAnexoTenantSaas",
     "gestionarEntradaPublicaPrivacidad",
     "listarDeclaracionesAnexoTenantSaas",

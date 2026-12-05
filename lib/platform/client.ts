@@ -184,6 +184,24 @@ export const consultarExigibilidadLegalTenantSaas = () =>
 export const transicionarExigibilidadLegalTenantSaas = (data: Record<string, unknown>) =>
   invocar<Record<string, unknown>>("transicionarExigibilidadLegalTenantSaas", data);
 
+export type ModoPlazoReclamos = "COMPLETO" | "PAUSADO" | "INICIAL";
+export type EstadoPlazoReclamos = {
+  modo: ModoPlazoReclamos;
+  revision: number;
+  controlConfigurado: boolean;
+};
+export const consultarPlazoReclamos = () =>
+  invocar<EstadoPlazoReclamos>("consultarPlazoReclamosSaas");
+export const transicionarPlazoReclamos = (data: {
+  commandId: string;
+  expectedRevision: number;
+  destino: ModoPlazoReclamos;
+  evidenciaRef: string;
+}) => invocar<{ modo: ModoPlazoReclamos; revision: number; idempotente: boolean }>(
+  "transicionarPlazoReclamosSaas",
+  data,
+);
+
 export const listarRecursos = (
   recurso: RecursoPlataforma,
   opciones: { limite?: number; estado?: string; empresaId?: string; cursor?: string } = {},

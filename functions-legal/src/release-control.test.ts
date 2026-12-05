@@ -3,6 +3,7 @@ import test from "node:test";
 import { HttpsError } from "firebase-functions/v2/https";
 import { readinessComercial } from "../../lib/suscripciones/contrato";
 import { fechasComercialesVigentes, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
+import { puedeGobernarPlazosEnEntorno } from "../../functions/src/legal/claim-release-control";
 
 type RecordData = Record<string, any>;
 
@@ -51,6 +52,14 @@ const operator = {
 };
 const token = { saas: { operador: true, versionAutorizacion: 3, facultades: ["LEGAL_RELEASE_GOBERNAR"] } };
 const company = { empresaId: "distribuidora-las-jimenez", estado: "trial" };
+
+test("el cambio de modo de reclamos solo se permite en staging o Emulator sintético local", () => {
+  assert.equal(puedeGobernarPlazosEnEntorno("micafe-pos-staging", undefined), true);
+  assert.equal(puedeGobernarPlazosEnEntorno("demo-legal-acceptance", "127.0.0.1:8085"), true);
+  assert.equal(puedeGobernarPlazosEnEntorno("demo-legal-acceptance", "firestore.googleapis.com"), false);
+  assert.equal(puedeGobernarPlazosEnEntorno("micafe-pos", undefined), false);
+  assert.equal(puedeGobernarPlazosEnEntorno(undefined, "127.0.0.1:8085"), false);
+});
 
 function command(destino: string, expectedRevision = 0) {
   const suffix = `cmd-${destino.toLowerCase()}-${expectedRevision}`;

@@ -31,6 +31,64 @@ En `micafe-pos-staging` se habilitó temporalmente `DATA_WRITE` para `datastore.
 
 El analizador local `scripts/legal/claim-control-audit.mjs` acepta por stdin una lista JSON de eventos de Data Access y resume exclusivamente escrituras cuya ruta en `request.writes` corresponda al control o sus actuaciones. No imprime los documentos ni el correo del principal; emite una huella del principal, método, fecha y número de operaciones para investigación. Un evento identificado no demuestra abuso. La ausencia de coincidencias no demuestra ausencia de escrituras: el registro puede no estar activado, el evento puede llegar tarde o no contener esa ruta, y el analizador no configura alertas ni protege la retención. El análisis es una mitigación de observabilidad, no una autoridad independiente ni sustituto de mínimo privilegio.
 
+## Interfaz operativa para staging — 2026-12-05
+
+La ruta protegida de Backoffice `/backoffice/plazos-reclamos` consulta una proyección
+mínima mediante una callable autenticada y exige la misma facultad
+`LEGAL_RELEASE_GOBERNAR` para leer o transicionar. No entrega el documento privado
+ni escribe Firestore desde el navegador. La navegación oculta la ruta fuera de
+staging/Emulator y el acceso directo tampoco consulta el control en producción.
+Las callables de consulta y transición rechazan también invocaciones directas
+fuera de `micafe-pos-staging` o de un proyecto `demo-*` con Firestore Emulator
+local; el servidor conserva la autoridad final. Esto mantiene el alcance
+aprobado fuera de producción.
+
+La pantalla no despliega Functions ni comprueba por sí misma el tráfico o el
+drenaje. Antes de cada paso, un operador declara una referencia de evidencia y
+confirma la revisión de ambas rutas, el 100 % del tráfico y el timeout máximo de
+las revisiones anteriores. La referencia se registra, pero no se verifica de
+forma independiente; esta limitación se comunica en la interfaz. El procedimiento
+se conserva en dos etapas: ambas rutas en `PAUSADO`, confirmación auditada del
+control, ambas rutas en el modo destino, y confirmación auditada final. La lectura
+del control comprueba que la última actuación coincida y falla cerrada ante
+inconsistencias. Tras completar el preflight, la interfaz registra la transición
+server-side mediante la callable; no despliega Functions ni valida de forma
+independiente el contenido de la referencia declarada.
+
+## Corte sintético en staging — 2026-12-05
+
+El candidato `1b901bb5679e2a9ff67f490457672bba9129dc70` se publicó únicamente en
+`micafe-pos-staging`. App Hosting backend `micafe-pos` terminó `READY` con el
+rollout `micafe-pos-build-2026-12-05-002` y 100 % de tráfico. Producción no se
+modificó.
+
+La secuencia se completó en dos fases. Primero, las recepciones quedaron al
+100 % en `PAUSADO` (`tramitarReclamoPrivacidadSaas-00029-nuk` y
+`tramitarEntradaPublicaPrivacidadSaas-00019-mim`); tras verificar los 60 s de
+timeout/drain, la callable registró el control `PAUSADO`, revisión 1, con
+referencia `ADR120_STG_00029_00019_DRAIN60_20261205`. Luego se desplegaron las
+revisiones destino `INICIAL` (`tramitarReclamoPrivacidadSaas-00031-sad` y
+`tramitarEntradaPublicaPrivacidadSaas-00021-hey`), cada una `Ready=True` y con
+100 % de tráfico. Tras verificar el timeout/drain de 60 s, la misma interfaz
+registró `INICIAL`, revisión 2, con referencia
+`ADR120_STG_00031_00021_DRAIN60_20261205`. Las callables de lectura y control
+quedaron disponibles en `consultarplazoreclamossaas-00001-dol` y
+`transicionarplazoreclamossaas-00017-qah`.
+
+Observación operativa: en este despliegue, Firebase CLI actualizó las
+revisiones de Functions pero dejó asignado el 100 % de tráfico a las revisiones
+anteriores. Antes de cambiar el control se inspeccionó Cloud Run y se asignó
+tráfico explícitamente a cada revisión destino; el preflight debe verificar el
+tráfico observado, no inferirlo del mensaje de éxito del deploy.
+
+El smoke autenticado sintético `claim-smoke-17ad9675-4ad6-4b4b-99f3-195d1ec0d9da`
+terminó `PASS`, `cleanup=PASS`, con modo `INICIAL`: recepción en modo actual,
+promoción de entrada pública y control sin cambios durante el smoke. Solo se
+usaron identidades y fixtures sintéticos; el smoke eliminó sus fixtures. No se
+cambiaron Rules o Storage ni se activaron documentos legales o aceptación
+contractual. Este resultado no certifica producción ni el tratamiento de casos
+reales.
+
 ## Criterios mínimos para una propuesta implementable
 
 - Demostrar que el runtime de reclamos no puede generar ni alterar evidencia válida, ni restaurar un estado anterior sin detección.
