@@ -97,6 +97,16 @@
   de los documentos y los gates de activación en producción. No se tocaron
   producción, Storage ni datos reales. La CI post-merge `47473662618` seguía en
   ejecución al registrar este checkpoint.
+- **Checkpoint post-merge PR #722 — 2026-12-05:** PR #722 quedó integrado por
+  squash en `main@bcab0b2ae6c7fa89dc4e5873ec2a6b3aabe24b26`; el check requerido
+  `Tipos y pruebas` (`47482008463`) terminó `SUCCESS` para
+  `aeccd1ac2622a3c1423b3d4ae008f6eb5e2d8846`. El alcance fue solo documental:
+  propuesta interna de uso aceptable y revalidación de los gates de publicación
+  legal. El dictamen autoriza integrar esos documentos internos, pero mantiene
+  los textos v0.18 y la propuesta de uso aceptable como no vigentes, no publicados
+  y no exigibles. No hubo cambios ni escrituras en producción o staging. La
+  transición de reclamos a `INICIAL`, la migración IAM de producción y la
+  certificación real de exportación/supresión siguen pendientes.
 
 ### Preparación legal y salida de datos — 2026-11-23
 
