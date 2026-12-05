@@ -82,6 +82,21 @@
 - Los documentos candidatos v0.18 continúan como borradores fuera del bundle
   exigible. El riesgo IAM de las identidades productivas y los gates para una
   activación legal en producción siguen pendientes; E2.2 permanece en curso.
+- **Checkpoint PR #720 — 2026-12-04 (hora Colombia):** #720 quedó fusionado
+  por squash en `main@87a897e4e71cd8597f2fd871a7cc8cc4e9d27fbf`; su CI
+  requerido `47471578691` terminó `SUCCESS`. El smoke de staging se corrigió
+  para probar el modo que está realmente desplegado, sin mutar el control: el
+  corte actual `COMPLETO` pasó recepción, promoción sintética y limpieza (3/3).
+  Las pruebas Emulator cubrieron la transición completa y el rechazo por
+  discrepancia de modo. Evidencia en
+  [smoke del modo vigente de reclamos](../legal/evidence/SMOKE-RECLAMO-MODO-ACTUAL-STAGING-2026-12-04.md).
+  El intento anterior de transición en staging falló cerrado al llegar a
+  `INICIAL` porque el control había cambiado sin desplegar Functions con modo
+  coincidente; no demuestra que la transición de staging esté lista. Siguen
+  pendientes el corte secuencial de ADR-SAAS-120 a `INICIAL`, la revisión final
+  de los documentos y los gates de activación en producción. No se tocaron
+  producción, Storage ni datos reales. La CI post-merge `47473662618` seguía en
+  ejecución al registrar este checkpoint.
 
 ### Preparación legal y salida de datos — 2026-11-23
 
