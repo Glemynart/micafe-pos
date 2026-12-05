@@ -15,7 +15,7 @@ import { createContactExportManager } from "./contact-export-manager";
 import { createTenantContactVerificationManager } from "./contact-tenant-verification";
 import { createPublicPrivacyHttpHandler, resolvePublicPrivacySecurity } from "./public-privacy-http";
 import { tramitarEntradaPublicaPrivacidad } from "../../functions/src/legal/public-privacy-intake";
-import { transicionarPlazoReclamos } from "../../functions/src/legal/claim-release-control";
+import { consultarPlazoReclamos, transicionarPlazoReclamos } from "../../functions/src/legal/claim-release-control";
 import { exigirTenantActivo } from "../../functions/src/tenant-configuration/authority";
 import { resolverExigibilidadLegalTenant } from "../../functions/src/legal/enforcement-functions";
 import { consultarExigibilidadLegalTenantSaas as ejecutarConsultarExigibilidadLegalTenantSaas, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
@@ -139,6 +139,14 @@ export const transicionarPlazoReclamosSaas = onCall(
   async request => {
     const actor = await autenticarOperadorLegal(request);
     return transicionarPlazoReclamos(getFirestore(), actor, request.data);
+  },
+);
+
+export const consultarPlazoReclamosSaas = onCall(
+  { region: "us-central1", invoker: "public", serviceAccount },
+  async request => {
+    const actor = await autenticarOperadorLegal(request);
+    return consultarPlazoReclamos(getFirestore(), actor);
   },
 );
 

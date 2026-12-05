@@ -31,6 +31,28 @@ En `micafe-pos-staging` se habilitó temporalmente `DATA_WRITE` para `datastore.
 
 El analizador local `scripts/legal/claim-control-audit.mjs` acepta por stdin una lista JSON de eventos de Data Access y resume exclusivamente escrituras cuya ruta en `request.writes` corresponda al control o sus actuaciones. No imprime los documentos ni el correo del principal; emite una huella del principal, método, fecha y número de operaciones para investigación. Un evento identificado no demuestra abuso. La ausencia de coincidencias no demuestra ausencia de escrituras: el registro puede no estar activado, el evento puede llegar tarde o no contener esa ruta, y el analizador no configura alertas ni protege la retención. El análisis es una mitigación de observabilidad, no una autoridad independiente ni sustituto de mínimo privilegio.
 
+## Interfaz operativa para staging — 2026-12-05
+
+La ruta protegida de Backoffice `/backoffice/plazos-reclamos` consulta una proyección
+mínima mediante una callable autenticada y exige la misma facultad
+`LEGAL_RELEASE_GOBERNAR` para leer o transicionar. No entrega el documento privado
+ni escribe Firestore desde el navegador. La navegación oculta la ruta fuera de
+staging/Emulator y el acceso directo tampoco consulta el control en producción.
+El endpoint de transición acepta cambios solo en `micafe-pos-staging` o en un
+proyecto `demo-*` con Firestore Emulator local; el servidor conserva la autoridad
+final. Esto mantiene el alcance aprobado fuera de producción.
+
+La pantalla no despliega Functions ni comprueba por sí misma el tráfico o el
+drenaje. Antes de cada paso, un operador declara una referencia de evidencia y
+confirma la revisión de ambas rutas, el 100 % del tráfico y el timeout máximo de
+las revisiones anteriores. La referencia se registra, pero no se verifica de
+forma independiente; esta limitación se comunica en la interfaz. El procedimiento
+se conserva en dos etapas: ambas rutas en `PAUSADO`, confirmación auditada del
+control, ambas rutas en el modo destino, y confirmación auditada final. La lectura
+del control comprueba que la última actuación coincida y falla cerrada ante
+inconsistencias. La nueva interfaz no ejecuta una transición ni cambia el modo
+vigente de staging; eso requiere completar el preflight de revisiones y drenaje.
+
 ## Criterios mínimos para una propuesta implementable
 
 - Demostrar que el runtime de reclamos no puede generar ni alterar evidencia válida, ni restaurar un estado anterior sin detección.

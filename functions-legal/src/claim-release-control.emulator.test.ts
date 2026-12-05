@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { transicionarPlazoReclamos } from "../../functions/src/legal/claim-release-control";
+import { consultarPlazoReclamos, transicionarPlazoReclamos } from "../../functions/src/legal/claim-release-control";
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 test("release de reclamos exige facultad, pausa y deja evidencia idempotente", { skip: !host }, async () => {
@@ -19,13 +19,16 @@ test("release de reclamos exige facultad, pausa y deja evidencia idempotente", {
   try {
     await operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["PRIVACIDAD_RECLAMOS_TRAMITAR"] });
     await assert.rejects(transicionarPlazoReclamos(db, actor, input), /PLATFORM_ACCESS_DENIED/);
+    await assert.rejects(consultarPlazoReclamos(db, actor), /PLATFORM_ACCESS_DENIED/);
     assert.equal((await control.get()).exists, false);
     await operator.update({ facultades: ["LEGAL_RELEASE_GOBERNAR"] });
+    assert.deepEqual(await consultarPlazoReclamos(db, actor), { modo: "COMPLETO", revision: 0, controlConfigurado: false });
     await assert.rejects(transicionarPlazoReclamos(db, actor, { ...input, destino: "INICIAL" }), /CONTROL_TRANSICION_INVALIDA/);
     const [first, replay] = await Promise.all([transicionarPlazoReclamos(db, actor, input), transicionarPlazoReclamos(db, actor, input)]);
     assert.deepEqual([first.idempotente, replay.idempotente].sort(), [false, true]);
     assert.equal((await control.get()).get("modo"), "PAUSADO");
     assert.equal((await control.collection("transiciones").get()).size, 1);
+    assert.deepEqual(await consultarPlazoReclamos(db, actor), { modo: "PAUSADO", revision: 1, controlConfigurado: true });
     await assert.rejects(transicionarPlazoReclamos(db, actor, { ...input, evidenciaRef: "otra" }), /CONTROL_COMANDO_DISTINTO/);
     await assert.rejects(transicionarPlazoReclamos(db, actor, { ...input, commandId: `stale-${suffix}`, destino: "INICIAL" }), /CONTROL_REVISION_CONFLICTO/);
     const active = await transicionarPlazoReclamos(db, actor, { commandId: `enable-${suffix}`, expectedRevision: 1, destino: "INICIAL", evidenciaRef: "release_sintetico" });
@@ -39,6 +42,7 @@ test("release de reclamos exige facultad, pausa y deja evidencia idempotente", {
     const lastEvent = control.collection("transiciones").doc(`rollback-${suffix}`);
     const fingerprint = (await lastEvent.get()).get("fingerprint");
     await lastEvent.update({ fingerprint: "alterada" });
+    await assert.rejects(consultarPlazoReclamos(db, actor), /CONTROL_PLAZO_INVALIDO/);
     await assert.rejects(transicionarPlazoReclamos(db, actor, { commandId: `tampered-${suffix}`, expectedRevision: 4, destino: "PAUSADO", evidenciaRef: "fixture" }), /CONTROL_PLAZO_INVALIDO/);
     await lastEvent.update({ fingerprint });
     const savedControl = (await control.get()).data()!;
