@@ -7,10 +7,14 @@ import { initializeApp as initializeClientApp, deleteApp as deleteClientApp } fr
 import { connectAuthEmulator, getAuth as getClientAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { connectFunctionsEmulator, getFunctions, httpsCallable } from "firebase/functions";
 
+// Staging tests only its deployed mode without changing the control. Full mode
+// transitions and deployment-fence mismatch tests run only against Emulator.
 // Exactly two fixed targets: explicit staging or local emulators; never production.
 if (process.argv.length !== 3 || !["--staging-synthetic", "--staging-fence-synthetic", "--emulator-synthetic", "--emulator-fence-synthetic"].includes(process.argv[2])) throw new Error("Objetivo sintético requerido");
 const emulator = process.argv[2].startsWith("--emulator-");
 const fence = process.argv[2].includes("-fence-");
+if (!emulator && fence) throw new Error("La valla ante discrepancia se prueba en Emulator; una transición de staging requiere despliegues coordinados por modo");
+if (emulator && fence && process.env.DUSEMA_RECLAMOS_MODO_AUTORIZADO !== "COMPLETO") throw new Error("El smoke de valla requiere configurar la revisión de Emulator en COMPLETO");
 if (emulator && (process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8085" || process.env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099")) throw new Error("Emuladores requeridos");
 if (!emulator && (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST || process.env.FUNCTIONS_EMULATOR_HOST)) throw new Error("Entorno mezclado con emuladores");
 const projectId = emulator ? "demo-legal-transition" : "micafe-pos-staging";
@@ -44,7 +48,19 @@ const entries = [];
 const cases = new Set();
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 const original = await control.get();
-if (original.exists) throw new Error("Ya existe el control; el smoke no lo modifica");
+const originalControl = original.exists ? original.data() : undefined;
+let stagingMode;
+if (emulator && original.exists) throw new Error("El Emulator debe iniciar sin control de plazo");
+if (!emulator) {
+  stagingMode = original.exists ? originalControl?.modo : "COMPLETO";
+  if (stagingMode !== "COMPLETO" && stagingMode !== "INICIAL") {
+    throw new Error(`Modo de staging no ejecutable por smoke: ${stagingMode ?? "inválido"}`);
+  }
+  if (!original.exists) {
+    const history = await control.collection("transiciones").limit(1).get();
+    if (!history.empty) throw new Error("Control ausente con historial de transiciones; staging debe fallar cerrado");
+  }
+}
 let controlRevision = 0;
 const commands = [];
 let userCreated = false;
@@ -97,32 +113,41 @@ try {
   await clientDoc.create({ empresaId: tenant, creadoEn: Timestamp.now(), reclamosPrivacidadAbiertos: 0 });
   customerCreated = true;
   await signInWithEmailAndPassword(clientAuth, email, password);
-  const oldCase = await receive("before");
-  assert.equal((await db.collection("privacidad_reclamos").doc(oldCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
-  const pendingFolio = await entry("pending");
-  await setMode("PAUSADO");
-  await assert.rejects(receive("blocked"), error => error?.code === "functions/unavailable");
-  await assert.rejects(promote(pendingFolio, "blocked-promotion"), error => error?.code === "functions/unavailable");
-  assert.equal((await claim({ accion: "CONSULTAR", casoId: oldCase })).data.estado, "RECIBIDO");
-  await setMode("INICIAL");
-  let newCase;
-  if (fence) {
-    await assert.rejects(receive("fenced"), error => error?.code === "functions/failed-precondition");
-    await assert.rejects(promote(pendingFolio, "fenced-promotion"), error => error?.code === "functions/failed-precondition");
+  if (emulator) {
+    const oldCase = await receive("before");
+    assert.equal((await db.collection("privacidad_reclamos").doc(oldCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
+    const pendingFolio = await entry("pending");
+    await setMode("PAUSADO");
+    await assert.rejects(receive("blocked"), error => error?.code === "functions/unavailable");
+    await assert.rejects(promote(pendingFolio, "blocked-promotion"), error => error?.code === "functions/unavailable");
+    assert.equal((await claim({ accion: "CONSULTAR", casoId: oldCase })).data.estado, "RECIBIDO");
+    await setMode("INICIAL");
+    let newCase;
+    if (fence) {
+      await assert.rejects(receive("fenced"), error => error?.code === "functions/failed-precondition");
+      await assert.rejects(promote(pendingFolio, "fenced-promotion"), error => error?.code === "functions/failed-precondition");
+    } else {
+      newCase = await receive("initial");
+      const promoted = await promote(pendingFolio, "initial-promotion");
+      assert.equal((await db.collection("privacidad_reclamos").doc(newCase).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+      assert.equal((await db.collection("privacidad_reclamos").doc(promoted.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+    }
+    await setMode("PAUSADO");
+    await setMode("COMPLETO");
+    const rollbackCase = await receive("rollback");
+    const rollbackFolio = await entry("rollback");
+    const rollbackPromotion = await promote(rollbackFolio, "rollback-promotion");
+    assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
+    assert.equal((await db.collection("privacidad_reclamos").doc(rollbackPromotion.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
+    if (newCase) assert.equal((await claim({ accion: "CONSULTAR", casoId: newCase })).data.estado, "RECIBIDO");
   } else {
-    newCase = await receive("initial");
-    const promoted = await promote(pendingFolio, "initial-promotion");
-    assert.equal((await db.collection("privacidad_reclamos").doc(newCase).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
-    assert.equal((await db.collection("privacidad_reclamos").doc(promoted.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_INICIAL_V2");
+    const expectedVersion = stagingMode === "INICIAL" ? "RECIBO_INICIAL_V2" : "RECIBO_COMPLETO_V1";
+    const currentCase = await receive("current-mode");
+    const folio = await entry("current-mode");
+    const promotion = await promote(folio, "current-mode-promotion");
+    assert.equal((await db.collection("privacidad_reclamos").doc(currentCase).get()).get("plazoRespuestaVersion"), expectedVersion);
+    assert.equal((await db.collection("privacidad_reclamos").doc(promotion.caseId).get()).get("plazoRespuestaVersion"), expectedVersion);
   }
-  await setMode("PAUSADO");
-  await setMode("COMPLETO");
-  const rollbackCase = await receive("rollback");
-  const rollbackFolio = await entry("rollback");
-  const rollbackPromotion = await promote(rollbackFolio, "rollback-promotion");
-  assert.equal((await db.collection("privacidad_reclamos").doc(rollbackCase).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
-  assert.equal((await db.collection("privacidad_reclamos").doc(rollbackPromotion.caseId).get()).get("plazoRespuestaVersion"), "RECIBO_COMPLETO_V1");
-  if (newCase) assert.equal((await claim({ accion: "CONSULTAR", casoId: newCase })).data.estado, "RECIBIDO");
   completed = true;
 } finally {
   try {
@@ -143,7 +168,8 @@ try {
     if (userCreated) await assert.rejects(adminAuth.getUser(uid), error => error?.code === "auth/user-not-found");
     const restored = await control.get();
     assert.equal(restored.exists, original.exists, "No se restauró la existencia original del control");
+    if (!emulator && original.exists) assert.deepEqual(restored.data(), originalControl, "El smoke no debe modificar el control vigente de staging");
     await Promise.all([deleteClientApp(client), deleteAdminApp(admin)]);
   }
 }
-if (completed) console.log(JSON.stringify({ projectId, runId, result: "PASS", cleanup: "PASS", scenarios: fence ? ["pause-both", "read-during-pause", "fenced-initial-both", "rollback-both"] : ["pause-both", "read-during-pause", "initial-both", "rollback-both", "read-v2-after-rollback"] }));
+if (completed) console.log(JSON.stringify({ projectId, runId, result: "PASS", cleanup: "PASS", mode: emulator ? undefined : stagingMode, scenarios: emulator ? (fence ? ["pause-both", "read-during-pause", "fenced-initial-both", "rollback-both"] : ["pause-both", "read-during-pause", "initial-both", "rollback-both", "read-v2-after-rollback"]) : ["current-mode-receipt", "public-intake-promotion", "control-unchanged"] }));
