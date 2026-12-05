@@ -56,8 +56,8 @@
 - PR #718 implementó el cambio versionado y la transición coordinada; quedó
   integrado por squash el 2026-12-04 en
   `main@1ab86be3e33f065ce29f0e884e49f528becb72cb`. El check requerido del PR
-  terminó `SUCCESS` (run `47439720640`) y el CI post-merge `47445805019` seguía
-  en curso al último sondeo. El smoke sintético completo en
+  terminó `SUCCESS` (run `47439720640`) y el CI post-merge `47445805019` también
+  terminó `SUCCESS`. El smoke sintético completo en
   `micafe-pos-staging` terminó `PASS` y limpió los fixtures (ID
   `claim-policy-transition-bbeadda0-0ae2-4eef-8a5d-d8d62f464683`). No se
   desplegaron Functions ni Rules a producción ni se activó la aceptación
@@ -65,6 +65,20 @@
   `build-2026-12-04-001`, `READY`, sirviendo 100 % del tráfico desde la revisión
   `micafe-pos-build-2026-12-04-001`; el recurso de build confirma como fuente
   exacta `main@1ab86be3e33f065ce29f0e884e49f528becb72cb`.
+- **Checkpoint post-merge PR #717 — 2026-12-05:** #717 quedó integrado por
+  squash en `main@2e54120a98f9808596efb4f825276908dc32bb7c`. CI del PR
+  `47448083407` y la CI post-merge `47451066161` terminaron `SUCCESS`. App
+  Hosting de producción sirve `build-2026-12-04-002`, `READY`, al 100 % desde
+  ese commit. Las rutas públicas
+  legales continúan mostrando el borrador v0.17, sin exigibilidad ni aceptación.
+  En staging se activaron Ruleset
+  `b9d07c01-f332-4747-8ad5-9a30f5838d6f` y App Hosting
+  `build-2026-12-05-001`, ambos para el mismo candidato; el smoke autenticado
+  sintético de ADR-SAAS-116 pasó 11/11 y confirmó limpieza de fixtures. Evidencia
+  reproducible y límites en
+  [smoke autenticado de staging posterior a #717](../legal/evidence/SMOKE-ANEXO-STAGING-2026-12-05.md).
+  No se tocaron Rules ni Functions de producción, no se creó aceptación real y
+  no se usaron datos reales.
 - Los documentos candidatos v0.18 continúan como borradores fuera del bundle
   exigible. El riesgo IAM de las identidades productivas y los gates para una
   activación legal en producción siguen pendientes; E2.2 permanece en curso.
