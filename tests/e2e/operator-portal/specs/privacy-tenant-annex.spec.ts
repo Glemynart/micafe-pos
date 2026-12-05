@@ -11,6 +11,11 @@ const expectedProjectId = "micafe-pos-staging";
 const stagingOrigin = "https://micafe-pos--micafe-pos-staging.us-central1.hosted.app";
 const functionsBaseUrl = process.env.OPERATOR_PORTAL_FUNCTIONS_BASE_URL
   ?? `https://us-central1-${expectedProjectId}.cloudfunctions.net`;
+const candidateCodeCommit = process.env.OPERATOR_PORTAL_CANDIDATE_COMMIT?.trim() ?? "";
+const stagingFrontendBuildId = process.env.OPERATOR_PORTAL_STAGING_FRONTEND_BUILD_ID?.trim() ?? "";
+const stagingRulesetName = process.env.OPERATOR_PORTAL_STAGING_RULESET_NAME?.trim() ?? "";
+const stagingAnnexFunctionHash = process.env.OPERATOR_PORTAL_STAGING_ANNEX_FUNCTION_HASH?.trim() ?? "";
+const stagingClaimsFunctionHash = process.env.OPERATOR_PORTAL_STAGING_CLAIMS_FUNCTION_HASH?.trim() ?? "";
 const firestoreRestBase = `https://firestore.googleapis.com/v1/projects/${expectedProjectId}/databases/(default)/documents`;
 const annexFaculty = "LEGAL_TENANT_ANNEX_VERIFY";
 
@@ -113,6 +118,11 @@ async function deleteMatching(query: FirebaseFirestore.Query): Promise<void> {
 test("ADR-SAAS-116: smoke autenticado de anexo tenant, aislado y reversible en staging", async ({ page, request, browser }, testInfo) => {
   test.skip(projectId !== expectedProjectId, "Este smoke solo puede escribir datos sintéticos en micafe-pos-staging.");
   expect(functionsBaseUrl).toBe(`https://us-central1-${expectedProjectId}.cloudfunctions.net`);
+  expect(candidateCodeCommit, "Indica el SHA exacto del commit de App Hosting que se está probando").toMatch(/^[a-f0-9]{40}$/i);
+  expect(stagingFrontendBuildId, "Indica el ID del build de App Hosting de staging").toMatch(/^build-\d{4}-\d{2}-\d{2}-\d{3}$/);
+  expect(stagingRulesetName, "Indica el Ruleset activo de micafe-pos-staging").toMatch(/^projects\/micafe-pos-staging\/rulesets\/[a-f0-9-]{36}$/i);
+  expect(stagingAnnexFunctionHash, "Indica el hash activo de las Functions de anexo tenant").toMatch(/^[a-f0-9]{40}$/i);
+  expect(stagingClaimsFunctionHash, "Indica el hash activo de las Functions de reclamos").toMatch(/^[a-f0-9]{40}$/i);
 
   const assertNoStagingErrors = monitorStagingErrors(page);
   const apiKey = await firebaseWebApiKey(request);
@@ -154,7 +164,13 @@ test("ADR-SAAS-116: smoke autenticado de anexo tenant, aislado y reversible en s
     projectId: expectedProjectId,
     frontendOrigin: stagingOrigin,
     functionsBaseUrl,
-    candidateCodeCommit: "9e6bd872f412c44941df2f69fb2ab1e11b5f3400",
+    candidateCodeCommit,
+    runtime: {
+      appHostingBuildId: stagingFrontendBuildId,
+      firestoreRulesetName: stagingRulesetName,
+      annexFunctionsHash: stagingAnnexFunctionHash,
+      claimsFunctionsHash: stagingClaimsFunctionHash,
+    },
     scenarios: [] as Array<{ name: string; result: "PASS" | "FAIL" }>,
     productionTouched: false,
     realAcceptanceCreated: false,
