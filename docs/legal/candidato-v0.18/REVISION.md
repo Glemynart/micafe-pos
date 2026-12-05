@@ -57,14 +57,20 @@ Fuentes: [Ley 1581 de 2012, artículos 14 y 15](https://www.funcionpublica.gov.c
   `COMPLETO`, cuenta runtime dedicada y timeout de 60 segundos. El smoke del
   modo actual pasó 3/3 escenarios sintéticos, sin modificar el control. La
   transición a `INICIAL` no está certificada: el intento previo falló cerrado
-  al detectar que la configuración y el control no coincidían. No se ejecutó
-  otra transición ni se usaron datos reales.
-- La primera vista de operadores mostró dos operadores activos sin
-  `LEGAL_RELEASE_GOBERNAR`. En la revalidación del 2026-12-04, ambos aparecen
-  activos y con esa facultad en Backoffice. No se cambió ninguna facultad en
-  esta revisión. El requisito de autoridad para el corte sintético de staging
-  queda satisfecho; aún falta ejecutar y verificar la transición secuencial de
-  ADR-SAAS-120.
+  al detectar que la configuración y el control no coincidían. El preflight
+  read-only del 2026-12-05 confirmó 100 % del tráfico en las últimas revisiones
+  (`tramitarreclamoprivacidadsaas-00027-wad` y
+  `tramitarentradapublicaprivacidadsaas-00017-lag`), con la variable de modo
+  `COMPLETO` y el runtime dedicado. El documento de control no existe y la
+  subcolección de transiciones está vacía, por lo que el modo efectivo inicial
+  sigue siendo `COMPLETO`. No se ejecutó la transición ni se usaron datos
+  reales.
+- La vista de producción de Backoffice (`pos.dusema.com`) muestra dos
+  operadores activos con `LEGAL_RELEASE_GOBERNAR`. La vista de staging
+  (`micafe-pos--micafe-pos-staging.us-central1.hosted.app`) muestra dos
+  operadores activos, pero ninguno tiene esa facultad. No se cambió ninguna
+  facultad en esta revisión. El requisito de autoridad para la transición
+  sintética en staging sigue pendiente.
 - La evaluación de la política de uso aceptable se actualizó por separado en
   [`PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2`](../PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2.md).
   Solo se aprueba como borrador interno; no se incorpora al bundle 0.18 ni se
