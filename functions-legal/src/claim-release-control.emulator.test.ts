@@ -17,6 +17,19 @@ test("release de reclamos exige facultad, pausa y deja evidencia idempotente", {
   const actor = { uid, token: { saas: { operador: true, versionAutorizacion: 1 } } };
   const input = { commandId: `pause-${suffix}`, expectedRevision: 0, destino: "PAUSADO", evidenciaRef: "preflight_sintetico" };
   try {
+    const previousProject = process.env.GCLOUD_PROJECT;
+    const previousFallbackProject = process.env.GCP_PROJECT;
+    process.env.GCLOUD_PROJECT = "micafe-pos";
+    delete process.env.GCP_PROJECT;
+    try {
+      await assert.rejects(consultarPlazoReclamos(db, actor), error => error?.code === "failed-precondition" && /CONTROL_RELEASE_SOLO_STAGING/.test(error.message));
+      await assert.rejects(transicionarPlazoReclamos(db, actor, input), error => error?.code === "failed-precondition" && /CONTROL_RELEASE_SOLO_STAGING/.test(error.message));
+    } finally {
+      if (previousProject === undefined) delete process.env.GCLOUD_PROJECT;
+      else process.env.GCLOUD_PROJECT = previousProject;
+      if (previousFallbackProject === undefined) delete process.env.GCP_PROJECT;
+      else process.env.GCP_PROJECT = previousFallbackProject;
+    }
     await operator.set({ uid, estado: "ACTIVO", versionAutorizacion: 1, facultades: ["PRIVACIDAD_RECLAMOS_TRAMITAR"] });
     await assert.rejects(transicionarPlazoReclamos(db, actor, input), /PLATFORM_ACCESS_DENIED/);
     await assert.rejects(consultarPlazoReclamos(db, actor), /PLATFORM_ACCESS_DENIED/);

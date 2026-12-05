@@ -38,9 +38,10 @@ mínima mediante una callable autenticada y exige la misma facultad
 `LEGAL_RELEASE_GOBERNAR` para leer o transicionar. No entrega el documento privado
 ni escribe Firestore desde el navegador. La navegación oculta la ruta fuera de
 staging/Emulator y el acceso directo tampoco consulta el control en producción.
-El endpoint de transición acepta cambios solo en `micafe-pos-staging` o en un
-proyecto `demo-*` con Firestore Emulator local; el servidor conserva la autoridad
-final. Esto mantiene el alcance aprobado fuera de producción.
+Las callables de consulta y transición rechazan también invocaciones directas
+fuera de `micafe-pos-staging` o de un proyecto `demo-*` con Firestore Emulator
+local; el servidor conserva la autoridad final. Esto mantiene el alcance
+aprobado fuera de producción.
 
 La pantalla no despliega Functions ni comprueba por sí misma el tráfico o el
 drenaje. Antes de cada paso, un operador declara una referencia de evidencia y

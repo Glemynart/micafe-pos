@@ -25,6 +25,7 @@ function mensajeError(error: unknown) {
   const message = error instanceof Error ? error.message : "";
   if (message.includes("PLATFORM_ACCESS_DENIED")) return "Tu operador no tiene la facultad vigente para esta acción.";
   if (message.includes("PLATFORM_CONTEXT_STALE")) return "La autorización del operador cambió. Actualiza la sesión.";
+  if (message.includes("CONTROL_RELEASE_SOLO_STAGING")) return "El control de plazos solo puede consultarse y cambiarse en staging o Emulator.";
   if (message.includes("CONTROL_REVISION_CONFLICTO")) return "El control cambió en otra sesión. Actualiza el estado antes de continuar.";
   if (message.includes("CONTROL_TRANSICION_INVALIDA")) return "La secuencia no permite ese cambio. Revisa el modo vigente.";
   if (message.includes("CONTROL_PLAZO_INVALIDO")) return "El control o su actuación no coinciden. Se bloqueó el cambio para proteger el historial.";

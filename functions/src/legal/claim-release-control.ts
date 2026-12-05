@@ -11,10 +11,10 @@ export function puedeGobernarPlazosEnEntorno(projectId: string | undefined, emul
     || (projectId?.startsWith("demo-") === true && /^127\.0\.0\.1:\d+$/.test(emulatorHost ?? ""));
 }
 
-function exigirEntornoStagingOSintetico(): void {
+function exigirEntornoControlStagingOSintetico(): void {
   const projectId = process.env.GCLOUD_PROJECT ?? process.env.GCP_PROJECT;
   if (!puedeGobernarPlazosEnEntorno(projectId, process.env.FIRESTORE_EMULATOR_HOST)) {
-    throw new HttpsError("failed-precondition", "CONTROL_TRANSICION_SOLO_STAGING");
+    throw new HttpsError("failed-precondition", "CONTROL_RELEASE_SOLO_STAGING");
   }
 }
 
@@ -23,6 +23,7 @@ export async function consultarPlazoReclamos(
   db: Firestore,
   actor: { uid: string; token: TokenPlataforma },
 ) {
+  exigirEntornoControlStagingOSintetico();
   return db.runTransaction(async tx => {
     await autorizarPlataforma(db, actor.uid, actor.token, "LEGAL_RELEASE_GOBERNAR", tx);
     const { modo, revision } = await leerControlPlazo(tx, db);
@@ -36,7 +37,7 @@ export async function transicionarPlazoReclamos(
   actor: { uid: string; token: TokenPlataforma },
   raw: unknown,
 ) {
-  exigirEntornoStagingOSintetico();
+  exigirEntornoControlStagingOSintetico();
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new HttpsError("invalid-argument", "CONTROL_ENTRADA_INVALIDA");
   const input = raw as Record<string, unknown>;
   if (Object.keys(input).some(k => !["commandId", "expectedRevision", "destino", "evidenciaRef"].includes(k))
