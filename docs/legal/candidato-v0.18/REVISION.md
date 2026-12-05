@@ -59,6 +59,10 @@ Fuentes: [Ley 1581 de 2012, artículos 14 y 15](https://www.funcionpublica.gov.c
   transición a `INICIAL` no está certificada: el intento previo falló cerrado
   al detectar que la configuración y el control no coincidían. No se ejecutó
   otra transición ni se usaron datos reales.
+- La vista autenticada de operadores de plataforma muestra dos operadores
+  activos; ninguno tiene `LEGAL_RELEASE_GOBERNAR`. No se asignó esa facultad:
+  falta designar al operador responsable. Sin ella, no se puede ejecutar la
+  transición de staging por la callable auditada.
 - La evaluación de la política de uso aceptable se actualizó por separado en
   [`PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2`](../PROPUESTA-POLITICA-USO-ACEPTABLE-Y-AVISOS-v0.2.md).
   Solo se aprueba como borrador interno; no se incorpora al bundle 0.18 ni se
