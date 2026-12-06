@@ -107,6 +107,23 @@
   y no exigibles. No hubo cambios ni escrituras en producción o staging. La
   transición de reclamos a `INICIAL`, la migración IAM de producción y la
   certificación real de exportación/supresión siguen pendientes.
+- **Checkpoint post-merge PR #724 — 2026-12-05:** #724 se integró por squash en
+  `main@782d2e017ac55ec77a7934e2558519650db14ad0`. Su CI de PR
+  (`47530356295`) terminó `SUCCESS`, 129/129 pasos. En staging, el control quedó
+  en `INICIAL` revisión 2 y el smoke autenticado sintético
+  `claim-smoke-17ad9675-4ad6-4b4b-99f3-195d1ec0d9da` pasó con limpieza; el
+  procedimiento y sus límites están en
+  [ADR-SAAS-120](../../ADR-SAAS-120-integridad-control-plazos.md). El preflight
+  autorizó solo publicar el frontend protegido: App Hosting de producción
+  completó `rollout-2026-12-05-006` / `build-2026-12-05-006`, `READY`, 100 % de
+  tráfico y fuente exacta el SHA de merge. La interfaz y las callables de
+  control siguen inoperables fuera de staging/Emulator; no se desplegaron
+  Functions ni se modificaron Rules, Storage o datos Firestore. Antes de un
+  despliegue operativo en producción siguen pendientes el inventario y la
+  reducción del acceso de impersonación IAM observado, y habilitar/verificar
+  auditoría Data Access de Firestore. La CI post-merge
+  [47577444435](https://github.com/Glemynart/micafe-pos/actions/runs/47577444435)
+  terminó `SUCCESS`.
 
 ### Preparación legal y salida de datos — 2026-11-23
 
@@ -560,7 +577,7 @@
 - **Checkpoint post-merge PR #663 — 2026-10-25:** PR #663 quedó integrado por squash en main @ 9d17e0f138bac0d70ccee9ab0f88a1e2ed59edb9; sus checks Tipos y pruebas, Vercel y Vercel Preview Comments terminaron SUCCESS. El CI post-merge run 40146241700 seguía in_progress a las 00:24 UTC. El cambio genera únicamente una propuesta local de catálogo, no una carga ni escrituras Firebase. La revisión local actual coincide con el origen, pero tiene 107/107 filas de tienda pendientes, 51 filas consumidor diferidas y cuatro coincidencias por confirmar; el comando terminó en código 3 y no creó archivo. M2/E2.2 y Gate I siguen incompletos.
 - **Checkpoint post-merge PR #665 — 2026-10-25:** PR #665 quedó integrado por squash en `main @ fee7a36683f81d0eb408e5aa5a7c9a6b4a67b86e`; los checks `Tipos y pruebas`, Vercel y Vercel Preview Comments pasaron para `226457fe4c483c7b88c1470b5e25b47fa2b656b1`. El CI post-merge [run 40150919543](https://github.com/Glemynart/micafe-pos/actions/runs/40150919543) está `in_progress`. Añadió un preflight metadata-only para `ejecutarComandoComercialSaas`, `consultarOfertaComercialTenantSaas` y `solicitarBootstrapEmpresarialSaas`; la lectura de producción del `2026-10-25T01:03:03Z` encontró las dos primeras Functions existentes en `saas-auth` y `consultarOfertaComercialTenantSaas` ausente. El resultado `INVENTORY_CONSISTENT` compara solo inventario y configuración local: no prueba ni autoriza migración, release o rollback. No hubo despliegues ni escrituras Firebase. M2/E2.2 y Gate I siguen incompletos.
 - **Checkpoint post-merge PR #666–#669 — 2026-10-25:** PR #666 sincronizó el preflight de #665 y quedó integrado en `main @ 2b915d95ff2604c5e3cf1cf112c4a4b548d51471`; su CI post-merge [run 40152185825](https://github.com/Glemynart/micafe-pos/actions/runs/40152185825) terminó `success`. PR #667 integró el colector read-only de App Hosting, con CI post-merge [run 40156322969](https://github.com/Glemynart/micafe-pos/actions/runs/40156322969) `success` para `main @ 58316511a80a3fdb779b98cf33ba9029c07a36ca`. PR #668 aplicó actualizaciones de dependencias en lockfiles; su CI post-merge [run 40161956720](https://github.com/Glemynart/micafe-pos/actions/runs/40161956720) terminó `success` para `main @ bec60da72a8261c6889f97c40aad713339f8a8d5`. PR #669 corrigió “Recordar usuario” del acceso admin: el código se guarda al enviar el formulario, se recupera al volver al login y se elimina al desactivar la opción; no se persiste el PIN ni se alteran Functions o recursos Firebase. Los checks del PR y CI post-merge [run 40164731593](https://github.com/Glemynart/micafe-pos/actions/runs/40164731593) terminaron `success` para `main @ 76b8a4fc284ddf46db0f82655173a3fffbd00573`. El paso llamado “Colector read-only” de ese workflow ejecutó 21 pruebas unitarias, no una consulta a producción. El runner E4.2 de `G-MVP-01/M4` resultó `READY_WITH_CONDITIONAL_CAPABILITIES`; es evidencia genérica de repositorio/CI, no certificación de G-SAAS-02 ni autorización de release. Ningún PR de esta secuencia desplegó producción ni escribió datos Firebase.
-- **Siguiente acción:** mantener la aceptación contractual desactivada mientras los cuatro documentos y el bundle sigan en borrador. Diana debe completar su declaración del negocio desde su sesión; Dusema debe designar un verificador y asignarle `LEGAL_TENANT_ANNEX_VERIFY`. Antes de hacer exigibles los textos, cerrar la revisión de contenido/proveedores. Siguen sin certificación la exportación, supresión y restauración reales; el ingreso público de reclamos permanece en 503 y requiere resolver su canal, secreto HMAC, retención y supervisión. La release de #709 no modifica Storage, otros codebases ni datos reales.
+- **Siguiente acción:** mantener la aceptación contractual desactivada mientras los cuatro documentos y el bundle v0.18 sigan en borrador; Diana debe completar su declaración del negocio desde su sesión y Dusema debe designar un verificador con `LEGAL_TENANT_ANNEX_VERIFY`. Antes de hacer exigibles los textos, cerrar la revisión de contenido y proveedores. El control de plazos quedó en `INICIAL` solo en staging; la publicación de #724 en producción es frontend protegido y no habilita el control. Antes de desplegar sus Functions o activarlo en producción, inventariar y reducir la impersonación IAM observada y habilitar/verificar auditoría Data Access de Firestore. Exportación, supresión y restauración reales siguen sin certificación.
 - **Relectura de Gate I (2026-10-14T22:37:02.623Z):** el collector solo lectura confirmó `main @ fbd45436`, CI post-merge `PASS`, 104/104 Functions Node.js 22, hash antiguo de `registrarCompraOperativaV1`, Vercel sin estado para el SHA objetivo, PITR deshabilitado y 34 backups observados. No devolvió Rules (`rules=null`); la última lectura directa de 22:26Z conserva 14 divergencias y requiere renovación antes de cualquier corte. No hubo escrituras productivas; restore aislado continúa `PASS` por evidencia separada.
 - **Milestone activo:** `M2 — Provisioning y onboarding`.
 - **Epic activo:** `E2.2 — Configuración inicial`.
