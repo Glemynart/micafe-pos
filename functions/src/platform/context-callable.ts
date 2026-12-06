@@ -9,13 +9,16 @@ function exigirAuth(request: { auth?: { uid: string; token: Record<string, unkno
   return request.auth;
 }
 
-export const consultarContextoPlataforma = onCall({ region: REGION }, async (request) => {
-  const auth = exigirAuth(request);
-  const operador = await autorizarPlataforma(getFirestore(), auth.uid, auth.token);
-  return {
-    uid: operador.uid,
-    estado: operador.estado,
-    facultades: operador.facultades,
-    versionAutorizacion: operador.versionAutorizacion,
-  };
-});
+export function crearConsultarContextoPlataforma(serviceAccount?: string) {
+  const options = serviceAccount ? { region: REGION, serviceAccount } : { region: REGION };
+  return onCall(options, async (request) => {
+    const auth = exigirAuth(request);
+    const operador = await autorizarPlataforma(getFirestore(), auth.uid, auth.token);
+    return {
+      uid: operador.uid,
+      estado: operador.estado,
+      facultades: operador.facultades,
+      versionAutorizacion: operador.versionAutorizacion,
+    };
+  });
+}

@@ -1,0 +1,8 @@
+title: SaaS Platform Context Runtime
+description: Minimum Firestore data access for consultarContextoPlataforma and its authorization audit path.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.create
+  - datastore.entities.update
