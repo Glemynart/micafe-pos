@@ -17,6 +17,52 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #729 — runtime IAM de plataforma, 2026-12-06
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #729 se integró por squash en
+  `main@d7cb89895f84a5b6c10398ad9fb9f6d26ac9bd49`. El check requerido de CI del
+  PR (`47698426216`) terminó `SUCCESS`; la CI post-merge (`47701456740`)
+  terminó con fallo en dos E2E de Bodega después de que compilación, lint y el
+  resto de validaciones pasaran. Un caso perdió la sesión admin antes de
+  redirigir desde `/pos`, y otro no encontró el cliente de fixture. Diez casos
+  E2E pasaron. Se encoló la repetición del job fallido para distinguir
+  intermitencia de regresión; este fallo no está en la superficie IAM.
+- App Hosting de producción completó `rollout-2026-12-06-005` /
+  `build-2026-12-06-005`, `READY` y `SUCCEEDED`, con fuente exacta del SHA
+  integrado y 100 % del tráfico. La página raíz redirige a `/pos`; `/admin/login`
+  y los términos v0.18 respondieron 200. #729 no cambió Functions, Rules ni
+  Storage en producción.
+- El piloto `saas-platform-context` en staging quedó desplegado y verificado.
+  La prueba negativa sintética produjo el `PERMISSION_DENIED` previsto; la
+  auditoría Firestore atribuyó `get/create/update` concedidos al runtime
+  dedicado y se eliminó la identidad Auth de prueba. Solo quedan registros de
+  auditoría técnicos append-only de staging. No se consultaron datos de Diana.
+- El preflight productivo confirmó 133 Functions: 18 con identidad dedicada de
+  `saas-legal`, 115 aún con la cuenta Compute predeterminada y seis jobs
+  Scheduler con OIDC de esa cuenta. La callable `consultarContextoPlataforma`
+  sigue en Compute; su cuenta/rol runtime dedicado de producción no existen.
+  Auditoría Firestore `DATA_READ`/`DATA_WRITE` está activa sin exenciones.
+  Los logs `actAs` observados corresponden a adjuntos de identidades durante
+  despliegues por el operador y agentes administrados; no prueban abuso ni
+  descartan usos fuera de la ventana auditada.
+- La autorización operativa del responsable cubre ahora solo la migración de
+  producción de `saas-platform-context`: identidad, rol custom mínimo y deploy
+  de esa callable, después de integrar el PR y repetir preflight. No cubre
+  retirar `roles/editor`, cambiar otros codebases/jobs, Rules/Storage ni
+  exportar o suprimir datos reales. Detalle en
+  [preflight IAM de producción](../legal/evidence/PREFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md).
+- **Siguiente paso operativo autorizado:** después de fusionar el PR de código
+  y pasar el preflight final, crear rol/identidad runtime y desplegar solo
+  `saas-platform-context` en producción, manteniendo Compute para rollback.
+  Luego continuar con matriz/staging del siguiente codebase IAM; no retirar
+  `roles/editor` hasta inventariar todos los consumidores y completar Policy
+  Simulator.
+- El bundle legal v0.18 está publicado globalmente, pero Diana aún debe
+  declarar su negocio e instrucciones desde su propia sesión; luego requiere
+  verificación independiente y aceptación por Diana. Exportación, supresión y
+  restauración con datos reales siguen sin certificación.
+
 ### Operación anual de Diana y corrección del Backoffice — 2026-12-02
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
@@ -75,10 +121,10 @@
   Data Access de Firestore está habilitada/comprobada; la migración por codebase
   necesita su matriz de permisos, pilotos y rollback. El release #727 no quitó
   `roles/editor` ni cambió otros codebases.
-- **Siguiente PR esperado:** cerrar primero el inventario de dependencias y la
-  matriz de permisos del siguiente codebase IAM; seguir el piloto por etapas de
-  ADR-SAAS-105 antes de migrar más codebases a producción. Exportación,
-  supresión y restauración reales siguen sin certificación.
+- La matriz y el piloto del siguiente codebase IAM se completaron después de
+  ese checkpoint; el estado operativo vigente está en el checkpoint post-merge
+  #729 que precede a esta nota. Exportación, supresión y restauración reales
+  siguen sin certificación.
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
 - ADR-SAAS-119 fue aceptado el 2026-12-03 y sustituye ADR-SAAS-110 solo para
@@ -612,7 +658,7 @@
 - **Checkpoint post-merge PR #663 — 2026-10-25:** PR #663 quedó integrado por squash en main @ 9d17e0f138bac0d70ccee9ab0f88a1e2ed59edb9; sus checks Tipos y pruebas, Vercel y Vercel Preview Comments terminaron SUCCESS. El CI post-merge run 40146241700 seguía in_progress a las 00:24 UTC. El cambio genera únicamente una propuesta local de catálogo, no una carga ni escrituras Firebase. La revisión local actual coincide con el origen, pero tiene 107/107 filas de tienda pendientes, 51 filas consumidor diferidas y cuatro coincidencias por confirmar; el comando terminó en código 3 y no creó archivo. M2/E2.2 y Gate I siguen incompletos.
 - **Checkpoint post-merge PR #665 — 2026-10-25:** PR #665 quedó integrado por squash en `main @ fee7a36683f81d0eb408e5aa5a7c9a6b4a67b86e`; los checks `Tipos y pruebas`, Vercel y Vercel Preview Comments pasaron para `226457fe4c483c7b88c1470b5e25b47fa2b656b1`. El CI post-merge [run 40150919543](https://github.com/Glemynart/micafe-pos/actions/runs/40150919543) está `in_progress`. Añadió un preflight metadata-only para `ejecutarComandoComercialSaas`, `consultarOfertaComercialTenantSaas` y `solicitarBootstrapEmpresarialSaas`; la lectura de producción del `2026-10-25T01:03:03Z` encontró las dos primeras Functions existentes en `saas-auth` y `consultarOfertaComercialTenantSaas` ausente. El resultado `INVENTORY_CONSISTENT` compara solo inventario y configuración local: no prueba ni autoriza migración, release o rollback. No hubo despliegues ni escrituras Firebase. M2/E2.2 y Gate I siguen incompletos.
 - **Checkpoint post-merge PR #666–#669 — 2026-10-25:** PR #666 sincronizó el preflight de #665 y quedó integrado en `main @ 2b915d95ff2604c5e3cf1cf112c4a4b548d51471`; su CI post-merge [run 40152185825](https://github.com/Glemynart/micafe-pos/actions/runs/40152185825) terminó `success`. PR #667 integró el colector read-only de App Hosting, con CI post-merge [run 40156322969](https://github.com/Glemynart/micafe-pos/actions/runs/40156322969) `success` para `main @ 58316511a80a3fdb779b98cf33ba9029c07a36ca`. PR #668 aplicó actualizaciones de dependencias en lockfiles; su CI post-merge [run 40161956720](https://github.com/Glemynart/micafe-pos/actions/runs/40161956720) terminó `success` para `main @ bec60da72a8261c6889f97c40aad713339f8a8d5`. PR #669 corrigió “Recordar usuario” del acceso admin: el código se guarda al enviar el formulario, se recupera al volver al login y se elimina al desactivar la opción; no se persiste el PIN ni se alteran Functions o recursos Firebase. Los checks del PR y CI post-merge [run 40164731593](https://github.com/Glemynart/micafe-pos/actions/runs/40164731593) terminaron `success` para `main @ 76b8a4fc284ddf46db0f82655173a3fffbd00573`. El paso llamado “Colector read-only” de ese workflow ejecutó 21 pruebas unitarias, no una consulta a producción. El runner E4.2 de `G-MVP-01/M4` resultó `READY_WITH_CONDITIONAL_CAPABILITIES`; es evidencia genérica de repositorio/CI, no certificación de G-SAAS-02 ni autorización de release. Ningún PR de esta secuencia desplegó producción ni escribió datos Firebase.
-- **Siguiente acción:** mantener la aceptación contractual desactivada mientras los cuatro documentos y el bundle v0.18 sigan en borrador; Diana debe completar su declaración del negocio desde su sesión y Dusema debe designar un verificador con `LEGAL_TENANT_ANNEX_VERIFY`. Antes de hacer exigibles los textos, cerrar la revisión de contenido y proveedores. El control de plazos quedó en `INICIAL` solo en staging; la publicación de #724 en producción es frontend protegido y no habilita el control. Antes de desplegar sus Functions o activarlo en producción, inventariar y reducir la impersonación IAM observada y habilitar/verificar auditoría Data Access de Firestore. Exportación, supresión y restauración reales siguen sin certificación.
+- **Siguiente acción (actualizada al 2026-12-06):** el bundle v0.18 de los cuatro documentos ya está publicado globalmente; el gate contractual por tenant permanece cerrado para Diana hasta que ella declare negocio e instrucciones en su sesión, Dusema verifique esa ficha y ella acepte personalmente. El control legal de reclamos y Rules se desplegó a producción con #727; la auditoría Data Access de Firestore está habilitada y comprobada. El preflight IAM productivo está documentado; se ejecuta primero la migración separada de `saas-platform-context`, sin retirar `roles/editor` ni migrar otros workloads. Exportación, supresión y restauración reales siguen sin certificación.
 - **Relectura de Gate I (2026-10-14T22:37:02.623Z):** el collector solo lectura confirmó `main @ fbd45436`, CI post-merge `PASS`, 104/104 Functions Node.js 22, hash antiguo de `registrarCompraOperativaV1`, Vercel sin estado para el SHA objetivo, PITR deshabilitado y 34 backups observados. No devolvió Rules (`rules=null`); la última lectura directa de 22:26Z conserva 14 divergencias y requiere renovación antes de cualquier corte. No hubo escrituras productivas; restore aislado continúa `PASS` por evidencia separada.
 - **Milestone activo:** `M2 — Provisioning y onboarding`.
 - **Epic activo:** `E2.2 — Configuración inicial`.

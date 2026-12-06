@@ -100,3 +100,23 @@ completo de todos los tenants ni de otros codebases.
 - El PR #729 sigue abierto y en draft. Al cierre de esta evidencia, su check de
   CI `Tipos y pruebas` seguía en ejecución; esta evidencia operativa no
   sustituye CI, auditoría de PR ni revisión humana.
+
+## Seguimiento sintético del camino denegado — 2026-12-06
+
+Más tarde ese día se creó temporalmente una identidad Auth sintética de staging,
+sin ficha `saas_operadores` ni facultades. La llamada autenticada a
+`consultarContextoPlataforma` respondió `PERMISSION_DENIED` (HTTP 403), como se
+esperaba. La identidad Auth de prueba se eliminó inmediatamente después.
+
+Cloud Audit Logs para el runtime dedicado registró lecturas Firestore
+concedidas y commits con `datastore.entities.create` y
+`datastore.entities.update` concedidos. Esto acredita el camino real de la
+callable que registra la denegación y la evidencia de auditoría bajo la cuenta
+runtime dedicada; no se generó un token para suplantar la cuenta ni se consultó
+un operador o tenant real. Por el diseño append-only, permanecen en staging los
+registros técnicos sintéticos de auditoría; no se borraron ni se presentan como
+datos reales. Producción, Rules y Storage quedaron intactos.
+
+PR #729 quedó integrado por squash en
+`main@d7cb89895f84a5b6c10398ad9fb9f6d26ac9bd49`; este seguimiento actualiza el
+estado del PR al cierre del piloto.

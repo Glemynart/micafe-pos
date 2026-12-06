@@ -1,10 +1,10 @@
 # Matriz de permisos — `saas-platform-context` — 2026-12-06
 
 **Goal:** `G-SAAS-02 → M2 → E2.2`  
-**Base de revisión:** `main@16d8f73410e2e5811a5457297f21730e43f9eb1c`  
+**Base de implementación:** `main@d7cb89895f84a5b6c10398ad9fb9f6d26ac9bd49`
 **Proyecto de staging:** `micafe-pos-staging` (`192423427245`)  
 **Proyecto de producción:** `micafe-pos` (`882525811433`)  
-**Estado:** implementación revisable en PR #729; piloto operativo completado solo en staging. Evidencia y límites en [resultado del piloto](RESULTADO-PILOTO-SAAS-PLATFORM-CONTEXT-STAGING-2026-12-06.md).
+**Estado:** piloto operativo de staging completado; candidato de producción en la rama `codex/e2-2-iam-platform-context-production`. La migración productiva aún no se ejecutó. Evidencias: [piloto staging](RESULTADO-PILOTO-SAAS-PLATFORM-CONTEXT-STAGING-2026-12-06.md) y [preflight de producción](PREFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md).
 
 ## Alcance observado
 
@@ -38,15 +38,19 @@ y `datastore.entities.update`. No incluye `list`, `delete`, acceso a otros
 servicios, `roles/editor` ni privilegios de despliegue. El rol personalizado
 se creó en staging y se vinculó solo a la cuenta runtime. El smoke autenticado
 confirma el camino de lectura autorizado; las escrituras de obligación por
-denegación siguen cubiertas por Emulator, no por una prueba negativa en staging.
+denegación se probaron luego con un operador sintético sin facultad: la callable
+devolvió la denegación esperada y su runtime creó/actualizó la obligación y la
+evidencia; Cloud Audit Logs atribuyó `create` y `update` concedidos a la SA de
+staging. El usuario sintético temporal fue eliminado. El detalle está en el
+seguimiento del postflight del piloto.
 
 Identidad creada y vinculada únicamente en staging:
 `saas-platform-context-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
-La función falla cerrada para cualquier proyecto concreto distinto de staging;
-esto impide desplegar accidentalmente este runtime en producción antes de una
-autorización y una matriz independientes. El preflight inicial no encontró la
-identidad de staging ni el rol personalizado candidato; el postflight registra
-su creación y despliegue.
+La identidad productiva prevista, aún no creada, es
+`saas-platform-context-runtime@micafe-pos.iam.gserviceaccount.com`. La función
+falla cerrada para proyectos concretos desconocidos. La matriz, la autorización
+operativa y el plan de rollback están revisados antes de crear la identidad o el
+binding productivo.
 
 ## Criterios del piloto en staging
 
@@ -78,8 +82,11 @@ cuatro permisos se vinculó solo a la SA dedicada; la callable quedó `ACTIVE`,
 revisión `consultarcontextoplatforma-00003-liy`, con 100 % de tráfico; el smoke
 autenticado permitido cargó el contexto autorizado y leyó el control de reclamos
 `INICIAL`, revisión 2. No se cambió el control. Una consulta posterior de logs
-no encontró eventos atribuibles a esa SA, por lo que no se afirma trazabilidad
-de esa invocación ni un smoke negativo en staging.
+no encontró eventos atribuibles a esa invocación. En una prueba sintética
+posterior, una identidad temporal sin facultad recibió la denegación esperada;
+la auditoría Firestore registró `create`/`update` concedidos por la SA de staging
+y la identidad temporal fue eliminada. Esto verifica también el camino de
+auditoría, sin probar otros codebases ni todos los tenants.
 
 ## Dependencias del piloto
 
@@ -92,7 +99,8 @@ confirmar que el lockfile actualizado mantiene builds y descubrimiento.
 
 ## Fuera de alcance
 
-Este PR no migra producción, no retira `roles/editor`, no cambia service
-agents, no crea bindings de Scheduler, no toca Storage y no prueba el aislamiento
-completo de otros codebases. El piloto en staging no certifica por sí solo la
-migración de producción.
+La migración productiva cubre solo esta callable y queda condicionada al
+preflight, integración del código y smoke descritos en el documento de
+producción. No retira `roles/editor`, no cambia las demás Functions ni los jobs
+Scheduler, no cambia service agents, no toca Storage y no certifica el
+aislamiento de otros codebases.

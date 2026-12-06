@@ -99,6 +99,17 @@ test("el endpoint declara la identidad runtime dedicada para staging", async () 
   );
 });
 
+test("el endpoint declara la identidad runtime dedicada para producción", async () => {
+  const manifest = await discover(sourceRoot, { GCLOUD_PROJECT: "micafe-pos" });
+  const endpoints = manifest.endpoints as Record<string, unknown>;
+  const endpoint = endpoints.consultarContextoPlataforma;
+  assert.ok(endpoint);
+  assert.equal(
+    JSON.stringify(endpoint).includes("saas-platform-context-runtime@micafe-pos.iam.gserviceaccount.com"),
+    true,
+  );
+});
+
 test("saas-auth ya no declara consultarContextoPlataforma", async () => {
   const manifest = await discover(resolve(workspaceRoot, "functions"));
   const endpoints = manifest.endpoints as Record<string, unknown>;
