@@ -1,15 +1,8 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**BORRADOR 0.18 — revisión interna al 2026-12-03. No está vigente ni aceptado. No tiene fecha de entrada en vigor; su aceptación requiere cerrar los gates jurídicos, contractuales, técnicos y operativos.**
+**Versión 0.18 · 6 de diciembre de 2026.** Este Anexo regula el tratamiento de datos por cuenta de cada negocio desde la aceptación del documento y de la ficha privada del tenant que identifica sus instrucciones y tratamientos.
 
-Este texto sirve para preparar un acuerdo de transmisión; no acredita que exista
-un contrato de transmisión vigente con un negocio ni con un proveedor. No debe
-publicarse como definitivo ni usarse para afirmar cumplimiento certificado. La
-identidad y el contacto de cada parte, las instrucciones, los subencargados, las
-ubicaciones, los controles y los compromisos de salida deben completarse y
-aprobarse antes de su aceptación. En cada anexo deben completarse los datos del
-negocio, su representante autorizado y el alcance de sus tratamientos.
-
+Este Anexo establece el marco general de transmisión de datos entre Dusema POS y el negocio. Antes de aceptarlo, el tenant debe contar con una ficha privada completa y verificada que identifique al responsable y su representante, instrucciones, módulos y datos tratados, proveedores aplicables, ubicaciones, canales de atención y salida. La ficha y su huella se vinculan al recibo de aceptación. Un campo requerido incompleto o no verificado impide activar la exigibilidad del tenant. La publicación de este texto no significa que ya exista un anexo particular completo para todos los negocios.
 ## 1. Partes y objeto
 
 El negocio que figure en el contrato y en la configuración del tenant determina
@@ -21,11 +14,7 @@ declarado en Apartadó, Antioquia, y dirección principal informada en el RUT en
 Calle 92 #95A-119, Apartadó, Antioquia; correo segucor0526@gmail.com y teléfono
 +57 310 333 7837, contacto operativo de privacidad designado por el prestador,
 actúa como encargado únicamente cuando trata esos datos siguiendo instrucciones
-documentadas del negocio. El correo está designado como canal manual principal
-para instrucciones y solicitudes dirigidas al prestador; no está integrado al
-POS, no genera un radicado automático y su recepción externa no se ha probado.
-El teléfono y WhatsApp +57 310 333 7837 es un canal adicional monitoreado
-por Sebastián. La dirección recibe notificaciones oficiales y corresponde al
+documentadas del negocio. El correo segucor0526@gmail.com y el teléfono/WhatsApp +57 310 333 7837 son canales manuales monitoreados por Sebastián para instrucciones, solicitudes e incidentes dirigidos al prestador. No están integrados al POS y no generan confirmación o radicado automático; el prestador registra manualmente los casos que requieren seguimiento. La dirección recibe notificaciones oficiales y corresponde al
 domicilio principal declarado en el RUT y no se ofrece como punto de atención
 presencial.
 
@@ -54,8 +43,7 @@ de niñas, niños o adolescentes, ni nuevas finalidades.
 Las operaciones del encargado se limitan a recibir, alojar, consultar, organizar,
 transmitir, actualizar, respaldar y devolver o suprimir los datos en la medida
 necesaria para prestar las funciones contratadas y conforme a instrucciones
-documentadas. La lista concreta de productos y subencargados debe cerrarse antes
-de aceptar este anexo.
+documentadas. La lista concreta de productos y subencargados se confirma en la ficha privada del tenant antes de aceptar este anexo.
 
 El POS registra internamente ventas a crédito, abonos y saldos; el código
 revisado no mostró integración con operadores de información ni un proceso de
@@ -234,23 +222,22 @@ obligaciones de protección de datos antes de habilitar el flujo. Dusema debe
 asegurar obligaciones equivalentes para el subencargado en el alcance que le
 corresponda y mantener evidencia de sus términos aplicables. El mecanismo de
 autorización, aviso de cambios, objeción y terminación debe acordarse en el
-contrato; este borrador no concede una autorización general ni inventa un derecho
-de objeción ya pactado.
+contrato; este Anexo no concede una autorización general ni inventa un derecho de objeción ya pactado.
 
 La revisión técnica y de metadatos del 2026-11-29 identificó este alcance
 preliminar:
 
 | Proveedor/servicio identificado en código o metadatos | Función, datos y ubicación observada | Estado; no es autorización contractual |
 |---|---|---|
-| Google Firebase / Google Cloud: Firestore | Registros operativos del tenant. Producción `southamerica-east1` (Brasil). | Recurso y región observados; cuenta/entidad contractual, aceptación, subencargados aplicables y flujo internacional del tenant aún no vinculados. |
-| Firebase Authentication | Identidades de acceso y datos técnicos de autenticación; Google publica procesamiento exclusivo en Estados Unidos. | Ubicación del servicio confirmada por Google; actividad concreta y términos aceptados por esta cuenta no se verificaron. |
-| Cloud Functions y Cloud Scheduler | Ejecución de lógica POS y tareas; recursos observados en `us-central1` (Iowa). | Región y recursos observados; no equivale a residencia de las bases. Las identidades runtime y permisos de producción requieren remediación aparte. |
+| Google Firebase / Google Cloud: Firestore | Registros operativos del tenant. Producción `southamerica-east1` (Brasil). | El prestador informa que aceptó en línea los términos de Google/Firebase y que no celebró un contrato negociado separado; no se recuperó el recibo que identifica versión o entidad contractual. La ficha del tenant debe indicar el producto y flujo que usa. |
+| Firebase Authentication | Identidades de acceso y datos técnicos de autenticación; Google publica procesamiento exclusivo en Estados Unidos. | La ubicación del servicio está confirmada por Google; el prestador informa aceptación en línea de términos, pero no se recuperó el recibo o versión contractual de la cuenta. |
+| Cloud Functions y Cloud Scheduler | Ejecución de lógica POS y tareas; recursos observados en `us-central1` (Iowa). | Región y recursos observados; no equivale a residencia de las bases. La migración a mínimo privilegio es gradual: el codebase legal usa identidad runtime dedicada y otras funciones conservan una identidad compartida con permisos de proyecto amplios. |
 | Firebase Storage | Archivos del negocio. Bucket productivo `US-CENTRAL1` (Iowa); staging no tiene bucket Firebase de aplicación. | Bucket y región observados; ACL históricas siguen sin atribución completa. No se ha probado un bucket aislado de staging ni la eliminación/restauración de archivos. |
 | Firebase App Hosting / Cloud Run / Cloud CDN | Interfaz POS y respuestas del servicio. Región principal `us-central1`; `GLOBAL_ACCESS` permite replicar configuración y contenido cacheado en puntos de presencia globales. | No implica que todos los datos del negocio se cacheen; el contenido dinámico y los caches concretos no se inspeccionaron. No se promete residencia exclusivamente regional. |
-| Cloud Logging | Registros operativos y de seguridad; buckets globales con retenciones observadas de 30 y 400 días. | Metadatos de retención observados; no se inspeccionó contenido ni se probó expiración. |
+| Cloud Logging | Registros operativos y de seguridad; buckets globales con retenciones observadas de 30 y 400 días. | Retenciones configuradas de 30 días en _Default y 400 en _Required; no se probó su expiración. El 6 de diciembre de 2026 se habilitó Data Access para lecturas y escrituras de Firestore; una prueba sintética generó eventos de creación, consulta y eliminación. Los registros pueden incluir identidad técnica, operación, hora y recurso. |
 | Firebase Cloud Messaging | Tokens push y notificaciones opcionales según permisos/módulo; servicio global según documentación Firebase. | El código tiene soporte FCM; el uso efectivo y el contenido exacto de cada envío por tenant requieren verificación. |
 | Vercel — `saa-s-web` separado del POS | App laboral/educativa; Functions en `iad1` (Washington, D. C.). El código reenvía solicitudes autenticadas a `API_URL`/`NEXT_PUBLIC_API_URL` y contempla datos de empleados, expedientes y nómina. | Endpoint/API, región PostgreSQL, configuración compatible con R2, actividad real y relación con clientes POS no se pudieron verificar sin leer secretos. Hobby no se declara subencargado autorizado; términos no comerciales y DPA Pro/Enterprise. |
-| Google Gmail personal del prestador | Canal de contacto designado para solicitudes y comunicaciones manuales; no hay integración del POS ni envío automático desde la plataforma. Un mensaje del titular podría contener datos personales y una descripción de la petición. | El prestador informó que es una cuenta personal. La recepción externa, las condiciones de acceso, retención, respaldo y seguridad del buzón no se verificaron. No enviar bases completas, credenciales, tokens o documentos de identidad completos. Si una solicitud incluye datos del tenant, se debe registrar y atender en el expediente restringido; el correo no es el repositorio del caso. |
+| Google Gmail personal del prestador | Canal de contacto designado para solicitudes y comunicaciones manuales; no hay integración del POS ni envío automático desde la plataforma. Un mensaje del titular podría contener datos personales y una descripción de la petición. | El prestador informó que es una cuenta Gmail personal y que la monitorea como canal manual. No hay integración automática ni radicado. Sus propias condiciones de acceso, retención y respaldo no se verificaron. No enviar bases completas, credenciales, tokens o documentos de identidad completos. Si una solicitud incluye datos del tenant, se debe registrar y atender en el expediente restringido; el correo no es el repositorio del caso. |
 | GitHub | Repositorio, CI, código y metadatos de construcción. | Cuenta/contrato y retenciones aplicables no se vincularon; no almacenar datos/expedientes reales en PRs, Issues o artefactos. |
 | Wompi | Widget y callable para reservas públicas, disponible solo si se habilita `RESERVAS_PUBLICAS_ENABLED` y se configuran credenciales; no es parte del flujo Bodega observado. | No se comprobó configuración runtime, cuenta ni contrato. Si se habilita, confirmar los datos que recibe el widget y las condiciones aplicables antes de tratarlo como subencargado autorizado. |
 | Make.com | Webhook opcional del módulo de eventos, activado si existe `NEXT_PUBLIC_MAKE_WEBHOOK_URL`; transmite identificadores, contenido del evento, fecha/hora, categoría y URL de imagen. | No se verificaron variable, destino, titularidad del escenario, contrato ni región. Puede transportar datos personales en texto o imágenes; no se autoriza por esta tabla. |
@@ -260,9 +247,7 @@ preliminar:
 
 Esta tabla es un inventario técnico por producto y recurso observado, no una
 lista contractual definitiva ni evidencia de que todos los flujos estén activos.
-Google identifica públicamente a Google LLC para acuerdos GCP con dirección de
-facturación en Colombia, salvo acuerdo distinto; la entidad y versión realmente
-aceptadas por Dusema siguen pendientes de vinculación. Google publica un
+El prestador informa que aceptó en línea los términos de Google/Firebase y no tiene un contrato negociado separado. No se recuperó el recibo para identificar la entidad y versión exactas aplicables a la cuenta. Google publica un
 inventario amplio y variable de subencargados por producto, región y función;
 no se presume que todas las entidades listadas hayan accedido a datos de Dusema.
 Antes de aceptar el anexo se precisarán para el tenant los productos usados,
@@ -286,39 +271,9 @@ clasificación y los destinos efectivos de cada flujo están pendientes.
 
 ## 6. Terminación, entrega y supresión
 
-Al terminar el servicio, el responsable puede solicitar una entrega estándar
-dentro de treinta (30) días calendario, previa verificación de identidad y
-facultad. El borrador establece como objetivo responder el alcance y método en
-dos (2) días hábiles y completar la entrega ordinaria dentro de diez (10) días
-hábiles desde la verificación. El alcance previsto comprende clientes y
-proveedores del negocio, catálogo y presentaciones, inventario y movimientos,
-compras, pedidos, ventas, abonos, recibos internos y configuración operativa;
-puede incluir archivos propios si su pertenencia y cobertura se verifican. Se
-conservan IDs y referencias cuando el formato lo permita. La entrega se limita
-a datos y archivos cuya cobertura pueda verificarse, en CSV/JSON cuando aplique,
-por canal restringido y sin incluir datos de otros negocios, credenciales ni
-información interna de plataforma. La capacidad de exportación integral no está
-certificada; por ello estos plazos aún no son un compromiso activo ni se debe
-presentar un paquete parcial como completo.
+Al terminar el servicio, el negocio puede solicitar la entrega de sus datos por los canales publicados. Dusema verificará la identidad y facultad, confirmará qué categorías puede recuperar de forma íntegra y segura, y acordará formato, canal y plazo antes de generar una entrega. La exportación integral de todos los datos, relaciones, archivos, respaldos y metadatos históricos no está certificada. No se promete un formato, costo o plazo fijo ni se presentará una extracción parcial como completa. Esta limitación no elimina los derechos legales del titular ni el deber de cumplir los términos legales que apliquen a una solicitud.
 
-Al recibir una instrucción válida de terminación, el encargado debe cesar el
-tratamiento operativo que ya no sea necesario, salvo la ventana de salida o una
-instrucción/documento de conservación con fundamento. El objetivo es suprimir o
-anonimizar los datos prescindibles de sistemas activos dentro de sesenta (60)
-días calendario desde la terminación. Antes debe comprobar la entrega solicitada,
-dependencias, identidades compartidas y retenciones documentadas; las excepciones
-se aíslan, limitan a su finalidad y revisan. La terminación no implica borrado
-inmediato y esta meta no es una purga global certificada.
-
-La evidencia disponible es específica: backups diarios Firestore con 35 días de
-retención; soft delete recuperable por siete días en los buckets Storage
-examinados; y sinks globales de Cloud Logging observados de 30 días en `_Default`
-y 400 en `_Required`. No se ha certificado la expiración de esos objetos, ni se
-inventariaron todas las copias o proveedores. La supresión probada en Emulator no
-demuestra eliminación en producción, Auth, Storage, respaldos, logs, cachés ni
-copias de subencargados. Si se restaura información, deben reaplicarse las
-supresiones y restricciones registradas antes de habilitar el uso ordinario.
-
+La terminación no produce borrado inmediato. Dusema y el negocio revisarán las instrucciones, dependencias y deberes legales de conservación; restringirán y documentarán los datos que deban conservarse, y suprimirán o devolverán los demás cuando el proceso y alcance puedan verificarse. La supresión probada en Emulator no demuestra eliminación real en producción, Authentication, Storage, respaldos, logs, cachés o sistemas de proveedores. Se observaron backups diarios Firestore con 35 días, soft delete de siete días en buckets examinados, Cloud Logging con 30 días en _Default y 400 en _Required; no se certificó expiración ni se inventariaron todas las copias. Una restauración debe reaplicar las supresiones y restricciones vigentes antes de devolver datos al uso ordinario. No existe una fecha de purga global que pueda prometerse hoy.
 ## 7. Evidencia y condiciones particulares
 
 El encargado facilitará evidencia proporcional de sus obligaciones, sujeta a
@@ -327,12 +282,7 @@ irrestricto a infraestructura compartida, inspección de secretos o auditoría
 presencial no acordada. Las partes deben acordar el canal, el alcance y las
 condiciones de verificación antes de hacer una promesa de auditoría.
 
-La aceptación de este anexo no cambia plan, precio, fechas de Trial o vigencia del
-contrato del negocio. Antes de solicitarla están pendientes, como mínimo: inventario
-contractual y evaluación de proveedores/subencargados; destinos y transferencias
-por flujo; persona/área y canales de privacidad verificados; texto de instrucciones
-y asistencia; medidas de seguridad acreditables; plazos y procedimiento de salida;
-y validación de la exportación/supresión que se ofrezca.
+La aceptación de este Anexo no cambia plan, precio, fechas de Trial ni vigencia del contrato del negocio. La ficha privada del tenant completa las condiciones particulares de la tabla anterior; sin ficha verificada no se activa la exigibilidad para ese tenant.
 
 ## Fuentes normativas de referencia
 

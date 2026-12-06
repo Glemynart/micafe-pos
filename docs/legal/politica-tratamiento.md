@@ -1,6 +1,6 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; su publicación requiere cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**Versión 0.18 · 6 de diciembre de 2026.** Esta política informa los tratamientos propios de Dusema POS y los que realiza por cuenta de cada negocio; su publicación no equivale a aceptar un contrato ni a autorizar tratamientos de terceros.
 
 ## 1. Identidad y roles
 
@@ -10,9 +10,9 @@ principal declarada en el RUT en Calle 92 #95A-119, Apartadó, Antioquia; correo
 segucor0526@gmail.com y teléfono +57 310 333 7837, es el contacto operativo
 principal de privacidad designado por el prestador para los tratamientos propios
 de Dusema. La atención de solicitudes se asigna a este contacto; esta información
-no implica disponibilidad continua. La dirección no se anuncia como canal de
-notificación judicial o de solicitudes, pues su disponibilidad para recibirlas
-no se ha comprobado.
+no implica disponibilidad continua. La dirección principal del RUT puede recibir
+notificaciones oficiales; no se ofrece atención presencial. Sebastián monitorea
+el WhatsApp +57 310 333 7837 como canal adicional de atención.
 
 Actúa como responsable respecto de los datos para los cuales determina las
 finalidades de contratación, soporte y administración propia del servicio.
@@ -57,7 +57,8 @@ finalidad distinta.
 | Documentos fiscales | Si el negocio habilita la emisión fiscal: datos del comprador y de la operación incluidos en el documento, CUFE y QR de consulta. | Generar y consultar los documentos fiscales que el negocio emita. El QR puede abrir el portal de consulta de la DIAN con el CUFE. |
 
 Los campos obligatorios dependen del formulario; en el directorio de clientes,
-documento y teléfono son opcionales. El negocio determina y comunica la
+documento y teléfono pueden ser opcionales en algunos formularios; el alta por
+vendedor Bodega los exige. El negocio determina y comunica la
 finalidad de cada dato, limita su captura a lo necesario y obtiene y conserva la
 autorización cuando corresponda. La aceptación del contrato SaaS no autoriza el
 tratamiento de datos de clientes, empleados, vendedores o proveedores del
@@ -86,8 +87,7 @@ su enlace directo puede seguir disponible hasta que se procese una eliminación
 separada. Este flujo técnico de retiro aún no está integrado al POS.
 
 La publicidad requiere finalidad y autorización independiente cuando corresponda;
-no se condiciona el servicio a aceptarla. Este borrador no autoriza vender bases
-de datos ni usar datos personales para entrenar modelos externos. Un uso nuevo,
+no se condiciona el servicio a aceptarla. Dusema no vende bases de datos ni autoriza usar datos personales para entrenar modelos externos. Un uso nuevo,
 incluida una finalidad incompatible, requiere evaluación, información y la base
 jurídica o autorización que corresponda antes de habilitarlo.
 
@@ -120,71 +120,17 @@ administrador esté legitimado para autorizar por cada titular.
 
 ## 4. Derechos y atención
 
-El titular puede conocer, actualizar y rectificar sus datos; solicitar prueba de
-autorización e información sobre su uso; acceder gratuitamente; presentar quejas
-ante la SIC y solicitar revocatoria o supresión cuando proceda. La supresión no
-procede automáticamente si existe un deber legal o contractual de conservación.
+El titular puede conocer, actualizar y rectificar sus datos; solicitar prueba de autorización e información sobre su uso; acceder gratuitamente; presentar quejas ante la SIC; y pedir revocatoria o supresión cuando proceda. La supresión no procede automáticamente si existe un deber legal o contractual de conservación.
 
-El prestador designó segucor0526@gmail.com como canal principal para solicitudes
-dirigidas a Dusema y a Sebastián Agudelo Muñoz para revisarlas y coordinarlas
-manualmente. El buzón no está integrado al POS, no genera radicación automática
-y su recepción externa no se ha probado; por eso esta designación no acredita
-todavía un canal operativo verificado. El teléfono +57 310 333 7837 es un medio
-adicional de contacto, no un canal para enviar credenciales, volcados de datos o
-documentos de identidad completos. La dirección indicada en la sección 1 es el
-domicilio declarado en el RUT y no es un punto de atención presencial. Al
-presentar una solicitud, indicar la petición y los datos mínimos que permitan
-localizar la relación o el registro. Solo se pedirá información proporcional
-para verificar identidad o representación; no enviar PIN, contraseñas ni
-tokens. Cuando llegue una solicitud relativa a datos que un negocio trata como
-responsable, Dusema la remitirá o coordinará con ese negocio y dejará constancia
-de recepción y traslado cuando corresponda. Esta asignación no cambia los roles
-de responsable y encargado ni sustituye a la persona o área que cada negocio
-cliente debe designar para sus propios tratamientos.
+Las solicitudes dirigidas a Dusema pueden enviarse a segucor0526@gmail.com, al teléfono/WhatsApp +57 310 333 7837 o por escrito a Calle 92 #95A-119, Apartadó, Antioquia. Sebastián Agudelo Muñoz monitorea esos canales y coordina la atención manual. No están integrados al POS y no emiten confirmación o radicado automático; el prestador registra la recepción y el seguimiento de los casos que requieren trámite. La dirección recibe notificaciones oficiales y no es un punto de atención presencial. No envíes contraseñas, PIN, tokens, bases de clientes ni documentos de identidad completos. Para verificar identidad o representación se solicita información proporcional.
 
-Si la solicitud llega a Dusema y corresponde al negocio, Dusema debe identificar
-al responsable y dejar constancia de la remisión cuando corresponda. El registro
-operativo distingue la fecha de recepción, la fecha de traslado y el medio de
-respuesta. Estos datos se usan para dar seguimiento a la solicitud y acreditar
-su atención.
+Cuando la solicitud recaiga sobre información que un negocio cliente trata como responsable, Dusema identifica al negocio y coordina o remite la solicitud, dejando constancia de recepción y traslado cuando corresponda. Esto no cambia los roles de las partes ni sustituye el canal y responsable de privacidad que el negocio debe designar para sus propios tratamientos.
 
-Las consultas se atienden en hasta diez días hábiles desde su recepción. Si no
-es posible responder dentro de ese término, se comunica el motivo y la fecha de
-respuesta; la extensión no supera cinco días hábiles siguientes al vencimiento
-del término inicial. Para los nuevos expedientes, Dusema cuenta los quince días
-hábiles de respuesta desde el día siguiente a la recepción verificable del
-reclamo completo; si hubo subsanación, conserva la fecha inicial y registra la
-fecha efectiva en que recibió la información faltante. Esta es la regla
-operativa adoptada en ADR-SAAS-110 para resolver una ambigüedad del artículo 15:
-la ley fija quince días desde el recibo del reclamo, pero no dice expresamente
-en ese inciso si un reclamo incompleto reinicia el cómputo al completarse. No es
-una interpretación vinculante de la SIC o de un juez. Los vencimientos
-históricos no se recalculan. Si no es posible responder, se informa el motivo y
-la fecha, con extensión máxima de ocho días hábiles. Se aplican las reglas
-legales para completar reclamos, remitirlos al competente y dejar constancia de
-su trámite. Antes de acudir a la SIC se agota la consulta o el reclamo cuando la
-ley así lo exige.
+Las consultas se atienden dentro de diez (10) días hábiles desde su recepción. Si no es posible responder en ese término, se informan los motivos y la fecha de respuesta; la extensión no supera cinco (5) días hábiles adicionales. Los reclamos se tramitan dentro de quince (15) días hábiles. Para reclamos nuevos, el sistema cuenta ese término desde el día siguiente a la recepción inicial como regla conservadora; la fecha de subsanación se conserva por separado y no recalcula vencimientos históricos. Si no es posible responder en el término, se informan motivos y fecha, con extensión máxima de ocho (8) días hábiles. Los casos incompletos se requieren dentro de los cinco (5) días siguientes a su recepción; el titular dispone de dos meses para completar. La remisión al competente se realiza dentro de dos (2) días hábiles cuando corresponda. El reclamo completo se incorpora al registro afectado con la leyenda legal dentro de los dos (2) días hábiles y se conserva hasta resolverlo.
 
-Si el reclamo está incompleto, el responsable o encargado debe enviar el
-requerimiento dentro de los cinco días siguientes a la recepción. El titular
-cuenta con dos meses desde ese requerimiento para aportar la información
-solicitada; si no lo hace, se entiende desistido. La remisión al competente se realiza
-en hasta dos días hábiles, informando al interesado. Recibido el reclamo completo,
-se incorpora al registro afectado la leyenda de reclamo en trámite dentro de dos
-días hábiles y se conserva hasta resolverlo. Para los nuevos expedientes,
-ADR-SAAS-110 adoptó como regla operativa contar los quince días desde el día
-siguiente a la recepción verificable del reclamo completo; la subsanación
-conserva el origen del requerimiento y no recalcula vencimientos históricos.
-Esta decisión interna resuelve una ambigüedad operativa, no es una interpretación
-vinculante de la SIC o de un juez. El flujo de consultas y reclamos se probó con
-casos sintéticos en Emulator y staging el 2026-11-29 (4/4 escenarios de smoke;
-véase la evidencia de PR #706). Eso no prueba recepción del correo, operación
-en producción ni cobertura de todos los tipos de datos. El correo no genera un
-radicado automático y la atención real no se declara certificada.
+La recepción por los canales manuales y el seguimiento en el expediente de Backoffice no equivalen a una radicación automática ni acreditan que toda categoría de datos haya sido reconciliada. El formulario público de privacidad puede no estar disponible; mientras no se confirme su operación, usa los canales manuales indicados. Dusema no condiciona el ejercicio de derechos a usar un formulario digital.
 
-Si Dusema actúa como encargado, canaliza y colabora con el responsable sin
-divulgar información de otros titulares ni alterar datos sin instrucción válida.
-
+Si Dusema actúa como encargado, canaliza y colabora con el responsable sin divulgar información de otros titulares ni alterar datos sin instrucción válida.
 ### Alegaciones de suplantación en adquisiciones o cartera
 
 Si se recibe una solicitud de alguien que alega que otra persona usó su identidad
@@ -232,6 +178,9 @@ toda la base se replique globalmente. Cloud Logging tiene buckets globales con
 retenciones observadas de 30 y 400 días. Estas observaciones describen recursos
 concretos y pueden cambiar; no significan que toda operación se limite a esas
 ubicaciones.
+Los registros Data Access de Firestore están habilitados para lecturas y escrituras; pueden incluir la identidad técnica, la operación, la hora y el recurso consultado. En producción se verificaron eventos sintéticos de lectura y escritura; esto aporta trazabilidad, pero no hace los registros inmutables ni certifica por sí solo todos los accesos.
+
+La migración a identidades de ejecución separadas y de menor privilegio continúa por etapas. Algunas funciones y tareas operativas aún usan una identidad compartida con permisos de proyecto más amplios de lo necesario. Dusema conserva controles de autorización del servidor y separación por negocio, y no afirma que IAM aísle cada registro por tenant. La matriz y el plan de migración se revisan de forma interna.
 
 Firebase indica que Auth opera exclusivamente desde centros de datos de Estados
 Unidos y que, si un producto no ofrece selección de ubicación, Google puede
@@ -239,9 +188,7 @@ procesar o almacenar datos donde él o sus agentes tengan instalaciones. El
 inventario oficial de subencargados de Google es amplio, depende del producto,
 región y actividad (por ejemplo, soporte iniciado por el cliente) y puede
 cambiar; no se atribuye cada entidad publicada a un acceso efectivo a datos de
-Dusema. La entidad contractual pública para acuerdos GCP con dirección de
-facturación en Colombia apunta a Google LLC, salvo acuerdo distinto; no se
-verificó la entidad, cuenta, fecha ni versión aceptada por este prestador.
+Dusema. El prestador informa que aceptó en línea los términos de Google/Firebase y que no celebró un contrato negociado separado. No se recuperó el recibo de aceptación para identificar su versión o la entidad contractual exacta de la cuenta; por ello esta política no afirma un DPA o una versión contractual concreta.
 
 Los flujos internacionales se clasificarán por rol: transmisión a un encargado
 que trata datos por cuenta del responsable y transferencia a otro responsable
@@ -250,46 +197,7 @@ regla aplicable deben verificarse para cada servicio; no se presume que aceptar
 términos generales resuelva por sí solo los requisitos de la Ley 1581, el
 Decreto 1074 o la Circular SIC 002 de 2025.
 
-La revisión técnica identificó Google/Firebase/GCP para infraestructura,
-autenticación, archivos y notificaciones; Vercel para builds/previews históricos
-y para un proyecto separado de staging asociado a Dusema; y el correo Gmail de
-contacto declarado. PR #704 retiró Analytics y deshabilitó nuevos despliegues
-Git automáticos del proyecto histórico `cafeatrato`. El inventario autenticado
-del 2026-11-25 encontró 106 previews y cuatro deployments de producción; las
-previews no se eliminaron. Se retiró el alias público histórico
-`cafeatrato.vercel.app`, que el 2026-11-28 respondió 404; las cuatro URLs
-directas de producción consultadas redirigieron a SSO. Producción POS sirve
-desde Firebase App Hosting. Véase la [evidencia detallada de Vercel](evidence/VERCEL-PROYECTOS-DUSEMA-READONLY-2026-11-28.md).
-
-La revalidación del 2026-11-29 encontró además un proyecto Vercel de staging
-separado, cuya portada identifica una aplicación de gestión laboral distinta
-de la interfaz del POS. La metadata del proyecto sitúa sus Functions en
-`iad1` (Washington, D. C., Estados Unidos). El código tiene rutas server-side
-que reenvían solicitudes autenticadas al destino configurado en `API_URL` o
-`NEXT_PUBLIC_API_URL`, y el esquema contempla datos de empleados, contratos,
-expedientes y nómina/PILA. Por ello Vercel puede procesar esos datos si la app se
-usa con registros reales; no se verificó actividad real, el destino del API, la
-región de PostgreSQL ni si esos datos pertenecen a clientes de Dusema POS. No se
-afirma que datos de tenants del POS hayan llegado a ese proyecto. Tiene
-despliegues Git habilitados y un dominio personalizado que no está cubierto por
-la protección SSO de deployments.
-La cuenta observada está en Hobby: sus [términos](https://vercel.com/legal/terms)
-limitan el plan a uso personal/no comercial e incluyen una cláusula de
-entrenamiento sobre contenido y la posibilidad de compartirlo con terceros para
-desarrollar o mejorar productos. El [DPA publicado](https://vercel.com/legal/dpa)
-aplica al tratamiento por cuenta de clientes Pro y Enterprise, no Hobby. No hay
-evidencia de que datos de clientes del POS hayan sido enviados a ese staging; no
-se afirma que Vercel haya tratado o entrenado modelos con ellos. Por tanto, no
-se declara ese staging como subencargado autorizado para datos del POS hasta
-verificar el flujo y la cobertura aplicable. El código de `saa-s-web` implementa
-acceso a PostgreSQL y una integración compatible con Cloudflare R2, pero no se
-verificó que esas variables estén activas ni sus destinos. El plan Hobby, la
-retención de artefactos y los contratos siguen sin resolverse; no se cambió el
-plan ni se eliminaron deployments. No tratar Vercel Hobby como subencargado
-autorizado para datos personales reales hasta resolver el contrato, flujo y
-región. No afirmar que todos los datos permanecen en Colombia ni atribuir a toda
-la plataforma una sola región. El inventario operativo interno conserva las
-fuentes y limitaciones de esta comprobación.
+La interfaz del POS productivo se sirve desde Firebase App Hosting. Vercel y los proyectos observados allí son cargas separadas, no proveedores autorizados para recibir información de tenants del POS; el código revisado no muestra una integración que envíe esos datos a Vercel. La revisión previa encontró despliegues históricos y no certificó su eliminación, expiración o acceso. Si otra aplicación separada usa Vercel para datos de personal, su tratamiento debe evaluarse bajo su propio inventario y aviso, fuera del alcance de este POS.
 
 El código contiene otras integraciones condicionales o heredadas; su presencia no
 demuestra que estén habilitadas en producción ni que formen parte de la oferta
@@ -314,10 +222,7 @@ actual del POS:
   con ese identificador. Es una navegación iniciada por quien consulta, no una
   integración server-side ni, por sí sola, un subencargo de Dusema.
 
-El inventario interno conserva el código, datos, condiciones de activación y
-límites de cada observación. Antes de publicar una versión definitiva se deben
-confirmar por entorno los flujos que se ofrecen, sus destinatarios, contratos y
-regiones; no se autoriza ningún flujo solo por aparecer en código.
+El inventario interno conserva el código, datos, condiciones de activación y límites de cada observación. La presencia de una integración opcional en el código no significa que esté habilitada ni autoriza su uso; antes de activarla se deben confirmar por entorno el destino, los datos, el contrato y la región.
 
 Los requerimientos de autoridades se atienden previa comprobación de competencia
 y alcance, conservando evidencia y limitando la entrega a lo exigible.
@@ -334,9 +239,11 @@ confundir ese término con una regla general de aviso a titulares. El análisis
 de inscripción en el RNBD es independiente del reporte de incidentes. El
 procedimiento debe identificar responsable, fechas relevantes, alcance,
 medidas y seguimiento, sin exponer datos adicionales a los afectados. El
-prestador designó un contacto para recibir manualmente reportes dirigidos a
-Dusema, pero la recepción externa y los controles del buzón no se han comprobado;
-la plataforma no confirma automáticamente su recepción ([SIC, reporte de
+El prestador recibe manualmente reportes por el correo y el teléfono/WhatsApp
+publicados. Estos canales no están integrados a la plataforma ni generan
+confirmación automática. El prestador registra y revisa el aviso, limita la
+evidencia recopilada y lo deriva al procedimiento de privacidad cuando
+corresponda ([SIC, reporte de
 incidentes](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/cumplimiento-de-la-obligacion-del-reporte-de-incidentes-de-seguridad)).
 
 En los inicios de sesión de administración y del POS, la opción «Recordar usuario»
@@ -355,41 +262,18 @@ sistemas. No se instala un banner que afirme cookies inexistentes.
 
 ## 6. Conservación y cambios
 
-Las categorías y plazos de conservación de este borrador retoman decisiones
-operativas propuestas inicialmente en el borrador 0.6 y revisadas en la versión
-0.8. Siguen sujetas a comprobar que el proceso pueda ejecutarlas. Este borrador
-no fija una fecha de entrada en vigor; antes de publicarlo se debe aprobar el
-contenido, validar los canales y confirmar que los plazos técnicos puedan
-cumplirse. Publicar la política informativa no equivale a autorización personal
-ni produce efecto retroactivo.
+Los datos se conservan durante el tiempo necesario para las finalidades informadas, la prestación contratada y las obligaciones legales aplicables. Cuando termina la finalidad, Dusema evalúa devolución, supresión, anonimización o conservación restringida según la categoría, las instrucciones del negocio y el fundamento legal. No existe un único plazo aplicable a todos los datos.
 
-| Categoría | Período previsto y disposición |
+| Categoría | Regla de conservación conocida |
 |---|---|
-| Datos operativos del negocio y accesos exclusivos | Durante el servicio. Tras terminación efectiva, se retira el acceso ordinario y se permite solicitar la entrega durante 30 días calendario. Los datos prescindibles se suprimirán o anonimizarán de sistemas activos dentro de 60 días calendario, luego de verificar la entrega, instrucciones, dependencias y ausencia de deber documentado de conservación. No hay hoy TTL/job certificado que cumpla este objetivo. |
-| Solicitudes ordinarias de soporte | Hasta 12 meses desde el cierre. Se eliminan antes los adjuntos que dejen de ser necesarios. Un reclamo, incidente, obligación o controversia se conserva por separado, con fundamento, acceso restringido y revisión periódica. |
-| Expedientes de privacidad | Hasta 12 meses desde el cierre como regla operativa. Si hay controversia, requerimiento u obligación aplicable, se conserva solo la evidencia mínima mientras subsista el fundamento, con revisión trimestral. |
-| Contratos, aceptaciones y documentos comerciales | Durante la relación y por el plazo legal que corresponda a cada documento. Cuando califiquen como libros o papeles de comercio, el objetivo es conservarlos diez años desde el último asiento, documento o comprobante de esa categoría; esa regla no se extiende automáticamente a todos los datos del tenant, usuarios o logs. Los demás soportes requieren fundamento y plazo propios. |
-| Paquete local de exportación | Cifrado y restringido hasta confirmar la entrega; eliminar la copia temporal dentro de siete días calendario después de confirmar. El flujo aún no automatiza ni certifica ese borrado. |
-| Logs, cachés y respaldos de proveedores | Se observan ciclos concretos, no una promesa global: backups Firestore diarios de 35 días; soft delete de siete días en buckets examinados; Cloud Logging global `_Default` 30 días y `_Required` 400 días. No se inventariaron todas las copias ni se probó su expiración; los datos pueden persistir después de la supresión activa según el ciclo del recurso. |
+| Datos operativos del negocio | Se conservan mientras la cuenta y la operación estén activas. Al terminar, se revisan datos, dependencias, instrucciones y deberes de conservación. No hay un plazo fijo de supresión integral certificado. |
+| Contratos, pagos y recibos comerciales | Se conservan por los plazos legales aplicables a cada clase de soporte, con acceso limitado a la finalidad de evidencia y administración comercial. No se extiende automáticamente un plazo contable a toda la base del negocio. |
+| Consultas, reclamos e incidentes | Se conservan en expediente restringido por el tiempo necesario para tramitar, acreditar y defender el caso, y luego se revisa el fundamento para conservar o eliminar. No se ha validado un borrado automático por fecha de cierre. |
+| Registros de seguridad y auditoría | Cloud Logging observa retenciones configuradas de 30 días en _Default y 400 días en _Required; son metadatos de recursos concretos y no se probó su expiración. Los registros Data Access de Firestore pueden contener identidad técnica, método, hora y recurso, no una garantía de conservar el contenido del documento. |
+| Respaldos y almacenamiento | Se observaron backups diarios de Firestore con una política de 35 días y soft delete recuperable de siete días en los buckets revisados. No se certificó la expiración ni se inventariaron todas las copias y destinos de proveedores. |
+| Exportaciones | La exportación integral no está certificada. No se declara un formato, plazo, canal o borrado de una copia de exportación como capacidad disponible hasta verificar el proceso para la solicitud concreta. |
 
-Los períodos de 30 días, 60 días y 12 meses son objetivos operativos del
-prestador, no términos que la Ley 1581 imponga de forma general a todo SaaS.
-No se conservan datos más allá de su finalidad sin fundamento; tampoco se
-eliminan registros sujetos a deber legal, instrucción válida, controversia o
-retención documentada. Una restauración debe reaplicar las restricciones y
-supresiones vigentes antes de devolver datos al uso ordinario. El objetivo de
-60 días para sistemas activos no es garantía de purga integral: el ciclo
-observado de backups puede dejar snapshots hasta 35 días adicionales después
-de la supresión activa y hay otros destinos no inventariados. No se ha probado
-la exportación integral ni la supresión real en producción.
+La supresión probada con datos sintéticos en Emulator no demuestra eliminación completa en producción, Authentication, Storage, respaldos, logs, cachés o sistemas de proveedores. La restauración de un respaldo exige aplicar las supresiones y restricciones vigentes antes de devolver los datos al uso ordinario. No se garantiza purga global ni un plazo que el sistema no pueda verificar. La salida se coordina manualmente y se documenta.
 
-Los cambios sustanciales se comunicarán antes de aplicarse y requerirán nueva
-aceptación contractual o autorización personal cuando corresponda. La fecha
-objetivo no activa ni modifica contratos existentes por sí sola.
-
-La base normativa y los pendientes constan en el índice interno de revisión del
-proyecto.
-
-La SIC advierte que solo las fotografías que permitan identificar a una o varias
-personas naturales son datos personales; el uso y la finalidad deben evaluarse
-para cada imagen. Véase la [guía de la SIC sobre tratamiento de fotografías](https://sedeelectronica.sic.gov.co/noticias/sic-expide-guia-para-el-correcto-tratamiento-de-las-fotografias-como-datos-personales).
+Los cambios sustanciales se publicarán con una nueva versión y se comunicarán antes de aplicarse cuando la ley o el contrato lo exijan. Una publicación no modifica retroactivamente autorizaciones ni recibos contractuales.
+Las fotografías que permitan identificar a una persona natural son datos personales y se limitan a la finalidad informada por el negocio. Véase la [guía de la SIC sobre tratamiento de fotografías](https://sedeelectronica.sic.gov.co/noticias/sic-expide-guia-para-el-correcto-tratamiento-de-las-fotografias-como-datos-personales).

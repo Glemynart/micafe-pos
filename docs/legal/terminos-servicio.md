@@ -1,21 +1,21 @@
 # Términos del servicio — Dusema POS
 
-**BORRADOR 0.17 — revisión interna al 2026-12-02. No está vigente ni es exigible. No tiene fecha de entrada en vigor; solo podrá publicarse para aceptación después de cerrar y comprobar los gates jurídicos, contractuales, técnicos y operativos.**
+**Versión 0.18 · 6 de diciembre de 2026.** Estos términos se aplican a cada negocio desde que su representante autorizado acepta expresamente la versión exacta dentro del sistema. La publicación no modifica ni sustituye por sí sola contratos anteriores, condiciones comerciales, pagos o períodos vigentes.
 
 ## 1. Prestador y contacto
 
 El servicio Dusema POS es prestado por Sebastián Agudelo Muñoz, con NIT
 1000292576-3 y domicilio declarado en Apartadó, Antioquia, Colombia. El prestador
 declaró en su RUT como dirección principal Calle 92 #95A-119, Apartadó,
-Antioquia. El canal principal de contacto y solicitudes de privacidad designado
-por el prestador es segucor0526@gmail.com. Sebastián Agudelo Muñoz fue designado
-para revisar y coordinar manualmente esas solicitudes. El correo no está
-integrado al POS ni genera una constancia automática; su recepción externa y
-seguimiento aún no se han probado. No se ofrece un tiempo de respuesta comercial
-distinto de los plazos legales aplicables. El teléfono
-+57 310 333 7837 es un medio adicional de contacto, no un canal para remitir
-credenciales, copias masivas o archivos con datos personales. La dirección es el
-domicilio principal declarado en el RUT; no se ofrece atención presencial.
+Antioquia. El correo `segucor0526@gmail.com` y el teléfono/WhatsApp
+`+57 310 333 7837` son canales manuales de contacto y atención monitoreados por
+Sebastián Agudelo Muñoz. No están integrados al POS ni generan confirmación o
+radicado automático; el prestador registra manualmente las solicitudes que
+requieren seguimiento y les aplica los plazos legales correspondientes. No se
+ofrece un tiempo de respuesta comercial garantizado. No se deben enviar
+contraseñas, PIN, tokens, bases de clientes ni documentos de identidad completos.
+La dirección principal declarada en el RUT, Calle 92 #95A-119, Apartadó,
+Antioquia, recibe notificaciones oficiales; no es un punto de atención presencial.
 
 ## 2. Objeto y contratación
 
@@ -113,6 +113,17 @@ contenido ilícito o usar la plataforma para actividades contrarias a la ley.
 El negocio responde por la licitud y exactitud de la información que registra,
 sin relevar al prestador de sus obligaciones propias de seguridad y tratamiento.
 
+No se permite usar el servicio para fraude, suplantación, phishing, infracción
+de derechos de terceros, distribuir archivos maliciosos, interferir con el
+servicio, realizar pruebas de seguridad no autorizadas ni enviar comunicaciones
+masivas no solicitadas. Los avisos sobre contenido o uso posiblemente ilícito
+pueden remitirse a los canales de contacto de la sección 1 con una descripción
+y referencia suficiente para localizarlo. El prestador los revisará manualmente,
+conservará solo la evidencia necesaria y, cuando proceda, contactará al negocio
+afectado para solicitar aclaraciones o corrección. No envíes credenciales ni
+copias completas de bases o documentos de identidad. Este canal no crea un
+radicado automático ni reemplaza las solicitudes legales de privacidad.
+
 El catálogo de Bodega puede incluir bebidas alcohólicas. Dusema POS no verifica
 la edad de quien compra ni bloquea una venta por edad. El negocio y quien
 materializa la venta deben impedir el expendio a personas menores de edad; si hay
@@ -139,8 +150,11 @@ App Hosting tienen recursos en Estados Unidos. App Hosting está configurado con
 servicio global para configuración y contenido cacheado; esto no significa que
 todos los datos del negocio se repliquen globalmente. La política detalla las
 ubicaciones observadas y sus límites. Dusema no promete residencia exclusiva en
-Colombia. La cuenta y versión contractual aplicables siguen pendientes de
-vinculación verificable.
+Colombia. El prestador informa que aceptó en línea los términos de Google/Firebase
+y que no celebró un contrato negociado separado; no se recuperó un comprobante
+que permita identificar la versión o entidad contractual exacta de esa cuenta.
+Los términos, avisos y condiciones de tratamiento del proveedor aplicables a la
+cuenta se incorporan a la operación de Dusema en lo que corresponda.
 
 El POS permite al negocio registrar ventas a crédito, abonos y saldos. El negocio
 decide si concede el plazo, verifica al comprador, pacta vencimientos, conserva
@@ -206,34 +220,25 @@ dolo, culpa grave ni derechos que legalmente sean irrenunciables.
 
 ## 8. Salida y conservación
 
-Al terminar el servicio, el negocio podrá solicitar una entrega estándar de su
-información dentro de los treinta (30) días calendario siguientes, previa
-verificación de identidad y facultad. El borrador propone responder con alcance
-y método dentro de dos (2) días hábiles y completar la entrega ordinaria dentro
-de diez (10) días hábiles desde la verificación. La entrega queda limitada a los
-datos y archivos cuya cobertura e integridad puedan comprobarse, en formato
-CSV/JSON cuando corresponda, por canal restringido y sin información de otros
-negocios, secretos o datos internos de plataforma. El alcance previsto incluye
-clientes y proveedores del negocio, catálogo y presentaciones, inventario y
-movimientos, compras, pedidos, ventas, abonos, recibos internos y configuración
-operativa; puede incluir archivos propios si su pertenencia y cobertura pueden
-verificarse. Se conservarán IDs y referencias para mantener relaciones cuando
-sea técnicamente posible. El alcance extraordinario requerirá cotización y
-autorización previa. Estos tiempos aún no son un compromiso vigente: la
-exportación integral no está certificada y esta versión no se ofrece para
-aceptación.
+Al terminar el servicio, el representante puede solicitar la entrega de la
+información de su negocio por los canales de la sección 1. Dusema verificará su
+identidad y facultad, confirmará el alcance que puede recuperar de forma íntegra
+y segura, y acordará el formato, el canal y el plazo aplicable antes de generar
+una entrega. El sistema no tiene certificada una exportación integral que incluya
+todos los datos, relaciones, archivos, respaldos y metadatos históricos; no se
+promete un formato, costo o plazo fijo ni se presentará una extracción parcial
+como completa. Esta limitación no elimina los derechos legales del titular ni
+el deber de responder las solicitudes dentro de los términos que la ley imponga.
 
-La terminación retira el acceso ordinario. Como objetivo operativo, los datos
-operativos prescindibles se suprimirán o anonimizarán de sistemas activos dentro
-de sesenta (60) días calendario desde la terminación, después de atender la
-solicitud de salida y verificar instrucciones, dependencias y ausencia de un
-deber documentado de conservación. Los documentos y evidencias que deban
-conservarse por obligación legal se aislarán, limitarán a esa finalidad y
-revisarán según su fundamento; no se aplica un plazo único de diez años a todo
-el tenant. La supresión en sistemas activos no elimina de inmediato copias de
-respaldo, logs, cachés o copias de proveedores: sus ciclos y límites conocidos
-se explican en la política de tratamiento. No se promete purga integral hoy;
-el proceso aún no está certificado ni automatizado.
+La terminación retira el acceso ordinario conforme al contrato y a las
+instrucciones válidas del negocio. Dusema revisará qué datos deben devolverse,
+suprimirse o conservarse por una finalidad o deber legal concreto; restringirá
+los que deban conservarse y dejará constancia de la decisión. No existe hoy una
+purga integral certificada: la eliminación de datos activos no garantiza la
+expiración inmediata de respaldos, registros técnicos, cachés o copias bajo
+control de proveedores. Sus ciclos conocidos y sus límites se describen en la
+política de tratamiento. La solicitud se gestiona sin afirmar una fecha de
+borrado que el sistema no pueda verificar.
 
 ## 9. Cambios y controversias
 
@@ -241,35 +246,19 @@ Las versiones nuevas tendrán identificación y comunicación previa. Los cambio
 que requieran aceptación no se aplicarán retroactivamente por la sola publicación.
 La evidencia histórica y condiciones particulares aceptadas se conservan.
 
-Las solicitudes dirigidas al prestador pueden enviarse al correo indicado en la
-sección 1. El prestador revisa y tramita esos mensajes manualmente; la recepción
-del correo no genera por sí sola una constancia automática de radicación. Para
-reclamos de datos se conservarán la fecha y hora de recepción y el seguimiento
-del caso conforme al procedimiento interno. No se deben enviar contraseñas, PIN,
-tokens, volcados de bases ni documentos de identidad completos por correo; si
-se requiere verificar identidad, se solicitará únicamente la información
-proporcional y se indicará un medio adecuado.
+Las solicitudes dirigidas al prestador pueden enviarse al correo o al teléfono/
+WhatsApp indicados en la sección 1. El prestador revisa estos canales y registra
+manualmente los casos que requieren seguimiento. No se genera una constancia
+automática de radicación. Para verificar identidad se solicitará únicamente
+información proporcional y se indicará un medio adecuado. No envíes contraseñas,
+PIN, tokens, volcados de bases ni documentos de identidad completos.
 
-Las consultas y reclamos de datos personales pueden dirigirse al correo de la
-sección 1 y se rigen por los canales y plazos legales de la política. El correo
-no crea un radicado automático; el prestador debe registrar manualmente la
-recepción y el seguimiento. Este trámite no sustituye las PQR de consumo. El
-flujo contractual y la publicación de este borrador no acreditan por sí solos
-que la plataforma ofrezca hoy un canal de PQR de consumo con trazabilidad. Si
-se ofrece una relación de consumo celebrada por comercio electrónico, antes de
-esa contratación el prestador debe disponer en el mismo medio canales
-de fácil acceso y atención
-que orienten y asistan al consumidor, permitan radicar PQR y den trazabilidad.
-Debe quedar constancia mediante un número de registro o radicado, fecha y hora
-de radicación, y un mecanismo para el seguimiento posterior. Cuando aplique el
-artículo 58(5)(c) de la Ley 1480 de 2011, la reclamación directa de consumo se
-responde dentro de quince (15) días hábiles. Debe ofrecerse acceso visible al sitio de la
-[Superintendencia de Industria y Comercio — Protección al Consumidor](https://sedeelectronica.sic.gov.co/temas/proteccion-al-consumidor/que-hacemos).
-La obligación de PQR en el medio de comercio electrónico está prevista en el
-artículo 50(g) de la [Ley 1480 de 2011](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=44306),
-modificado por la [Ley 2439 de 2024](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=257116).
-Rige la legislación colombiana, sin excluir autoridades competentes, derechos de
-los titulares ni normas imperativas de protección al consumidor cuando apliquen.
-
-Referencias y pendientes de publicación constan en el índice interno de revisión
-del proyecto.
+El POS se ofrece principalmente a negocios y no es un marketplace ni el vendedor
+de los productos que sus clientes registran. Cada negocio atiende las PQR de sus
+compradores y las obligaciones de consumo asociadas a sus propias ventas. Si
+Dusema ofrece directamente una contratación o prestación a una persona que tenga
+la calidad legal de consumidor, respetará los derechos y canales que la ley le
+reconozca, incluida la Ley 1480 de 2011 cuando resulte aplicable. Las solicitudes
+de privacidad dirigidas a Dusema siguen el canal y los plazos descritos en la
+política; no se sustituyen por el procedimiento comercial del negocio.
+Estos términos se interpretan conforme a la legislación colombiana, sin excluir la competencia de las autoridades, los derechos de los titulares ni las normas imperativas de protección al consumidor que resulten aplicables.

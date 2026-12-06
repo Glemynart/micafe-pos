@@ -1,111 +1,37 @@
-# Aviso de privacidad de Dusema POS
+# Aviso de privacidad y autorización — Dusema POS
 
-**BORRADOR / PREPARACIÓN 0.18 — revisión interna al 2026-12-03. No está vigente ni registra consentimientos. No tiene fecha de entrada en vigor; su publicación depende del cierre de los gates jurídicos, contractuales, técnicos y operativos.**
+**Versión 0.18 · 6 de diciembre de 2026.** Este aviso explica los tratamientos propios de Dusema POS y cómo ejercer derechos. Su publicación informa; no es por sí misma una autorización ni registra consentimientos.
 
-## Aviso propuesto para datos propios del servicio
+## Responsable y contacto
 
-Sebastián Agudelo Muñoz, prestador declarado de Dusema POS, identificado según
-los datos suministrados con NIT 1000292576-3, con domicilio declarado en Apartadó,
-Antioquia y dirección principal declarada en el RUT: Calle 92 #95A-119, es el
-contacto operativo de privacidad designado por el prestador. El correo
-segucor0526@gmail.com es el canal designado por el prestador para solicitudes
-dirigidas a Dusema; Sebastián Agudelo Muñoz las revisa y coordina manualmente.
-El correo no está integrado al POS, no emite constancia automática y su recepción
-externa aún no se ha probado. El teléfono y WhatsApp +57 310 333 7837 es un
-canal adicional monitoreado
-de contacto. La dirección corresponde
-al domicilio principal declarado en el RUT, puede recibir notificaciones
-oficiales y no es un punto de atención
-presencial.
+Sebastián Agudelo Muñoz, persona natural prestadora de Dusema POS, identificado con NIT 1000292576-3, domicilio en Apartadó, Antioquia. Dirección principal declarada en el RUT: Calle 92 #95A-119, Apartadó, Antioquia. Correo: `segucor0526@gmail.com`. Teléfono y WhatsApp: `+57 310 333 7837`. Sebastián monitorea estos canales y coordina manualmente las solicitudes. No están integrados al POS y no generan confirmación o radicado automático; los casos que requieren seguimiento se registran manualmente. La dirección recibe notificaciones oficiales y no es un punto de atención presencial.
 
-Dusema POS utiliza infraestructura Google Firebase/Google Cloud. Según el
-servicio, el tratamiento puede ocurrir en Brasil, Estados Unidos y mediante
-infraestructura global de entrega/caché; la política describe las ubicaciones
-observadas y sus límites. No se ofrece residencia exclusiva de datos en
-Colombia. La cobertura contractual de cada proveedor y la configuración de los
-canales integrados en la plataforma siguen sujetas a la revisión indicada en la
-política; el correo señalado arriba es un canal manual de contacto del prestador.
+## Datos y finalidades propias de Dusema
 
-Para los datos que Dusema trata con finalidades propias —como los de identificación
-y contacto del contratante, cuentas autorizadas, soporte y relación comercial—
-las finalidades propuestas son gestionar la contratación, acceso autorizado,
-soporte, seguridad y obligaciones aplicables. Los campos y usos exactos deben
-coincidir con el formulario donde se recolecten.
+Dusema trata datos de identificación y contacto de representantes, administradores y operadores; credenciales e identificadores de cuenta; información del negocio necesaria para contratar, configurar y administrar el servicio; registros de pago y relación comercial; solicitudes de soporte y privacidad; y registros técnicos de seguridad. Los usa para gestionar el contrato y el acceso autorizado, prestar soporte, proteger el servicio, investigar incidentes, mantener evidencia de operaciones y cumplir obligaciones legales. Los datos marcados como obligatorios en cada formulario son necesarios para completar la operación que ese formulario describe; si faltan, puede no ser posible crear o administrar la cuenta.
 
-Los datos de clientes, empleados, vendedores y proveedores que un negocio carga
-para sus operaciones se tratan por cuenta de ese negocio y según sus instrucciones
-documentadas. El negocio determina las finalidades y debe informar y atender a
-sus titulares como responsable. Este aviso de Dusema no sustituye el aviso ni la
-autorización que corresponda al negocio, y la aceptación del contrato SaaS por su
-representante no autoriza tratamientos de datos de terceros.
+Los datos de clientes, proveedores, empleados, vendedores y compradores que el negocio introduce en el POS se tratan por cuenta de ese negocio y según sus instrucciones documentadas, en la medida en que Dusema no determine una finalidad propia. El negocio actúa como responsable de esos usos: debe informar a sus titulares, definir una base jurídica y atender sus derechos. La aceptación del contrato SaaS por el administrador no constituye una autorización en nombre de esas personas.
 
-Puedes conocer, acceder gratuitamente, actualizar y rectificar tus datos,
-solicitar información y prueba de autorización, presentar una queja ante la SIC,
-y pedir supresión o revocatoria cuando proceda. Las solicitudes dirigidas a
-Dusema pueden dirigirse al correo indicado arriba y se tramitarían manualmente;
-la recepción externa de ese buzón aún no se probó y no se genera un radicado
-automático. No envíes contraseñas, PIN, tokens, volcados de bases ni documentos
-de identidad completos por correo; si se requiere verificar identidad, se pedirá
-información proporcional y se indicará un medio adecuado. Antes de recolectar datos, debe
-estar disponible la política completa
-mediante un enlace público y descargable, junto con su versión y fecha. El enlace
-definitivo, el aviso correspondiente al formulario y su versión deben comprobarse
-antes de publicar o solicitar una manifestación. La información completa sobre
-finalidades, derechos y atención está en la [Política de tratamiento de datos
-personales](/privacidad).
+Dusema POS utiliza Google Firebase y Google Cloud. La base Firestore de producción está en Brasil (`southamerica-east1`); Firebase Authentication procesa datos en Estados Unidos; Functions, Cloud Scheduler, Storage y los servicios de ejecución de App Hosting tienen recursos en Estados Unidos, y App Hosting usa acceso global para configuración y contenido cacheado. Los registros Data Access de Firestore están habilitados para lecturas y escrituras; pueden incluir la identidad técnica, la operación, la hora y el recurso consultado. Las ubicaciones y límites observados se detallan en la [Política de tratamiento](/privacidad). No se ofrece residencia exclusiva en Colombia.
 
-Si solicitas copia de la información y documentos con los que se aprobó un
-producto o servicio que afirmas no haber adquirido, ese acceso no se condiciona
-a presentar una denuncia penal. Se verificará tu identidad de manera
-proporcional para proteger tus datos, de acuerdo con la Sentencia C-413/25.
+## Derechos y canales
 
-## Contrato y autorización personal son manifestaciones distintas
+Puedes conocer, acceder gratuitamente, actualizar y rectificar tus datos; solicitar prueba de autorización e información sobre su uso; presentar una queja ante la SIC; y pedir revocatoria o supresión cuando procedan. La supresión no procede si existe un deber aplicable de conservación. Envía la solicitud al correo o al teléfono/WhatsApp indicados arriba, o por escrito a la dirección principal. Describe el derecho que quieres ejercer y aporta los datos mínimos para localizar la cuenta o el registro. Para verificar identidad o representación se solicitará información proporcional. No envíes contraseñas, PIN, tokens, bases de clientes ni documentos de identidad completos por mensajería.
 
-Controles distintos, inicialmente desmarcados cuando correspondan, con acceso al
-contenido y versión exactos:
+Estos canales se atienden manualmente y no generan confirmación automática. El responsable registra la recepción y seguimiento de los casos que requieren trámite. Las consultas y reclamos se atienden en los términos legales descritos en la Política. Si una persona pide copia de la información y de los documentos usados para aprobar un producto o servicio que afirma no haber adquirido, no se condiciona ese acceso a presentar denuncia penal; se realiza una verificación de identidad proporcional, conforme a la Sentencia C-413/25.
 
-- **Contrato:** «Declaro estar facultado para representar al negocio y acepto
-  los Términos del servicio y el Anexo de tratamiento identificados en esta pantalla».
-- **Autorización de datos personales, cuando corresponda:** la autorización es
-  la regla general y solo puede omitirse si concurre una excepción legal
-  aplicable. No usar
-  una casilla genérica que abarque todos los datos o todas las finalidades de la
-  política. El formulario debe identificar los datos concretos y cada finalidad
-  específica para los que solicita autorización, enlazar el aviso y la política
-  aplicables y registrar la manifestación afirmativa del titular o de quien esté
-  legitimado. Si aplica una excepción legal al requisito de autorización,
-  identificarla y documentarla; no mostrar una autorización ficticia. Los datos
-  sensibles o de menores requieren el tratamiento separado y las garantías
-  legales correspondientes; no se presume que el representante del negocio esté
-  legitimado para autorizar por cada titular.
+## Contrato y autorización personal son distintos
 
-La lectura o descarga de la política solo acredita disponibilidad de información;
-no equivale a aceptar el contrato ni a autorizar por sí sola todos los tratamientos.
-La aceptación contractual registra únicamente el acuerdo del representante
-declarado sobre los documentos empresariales identificados. La autorización
-personal, cuando proceda, se registra aparte para el titular, los datos y las
-finalidades específicas correspondientes.
+La aceptación de los Términos y del Anexo de tratamiento registra el acuerdo del representante autorizado del negocio, con el texto, versión, huella, tenant, actor y condiciones comerciales identificados en el recibo. No autoriza por sí sola el tratamiento de datos de clientes, empleados, vendedores, proveedores ni otros titulares del negocio.
 
-No se incluye autorización publicitaria en este corte. Si se habilita después,
-debe ser opcional, específica por finalidades y canales, y revocable sin perder
-el acceso contratado.
+Cuando Dusema necesite autorización para un tratamiento propio, la solicitará de forma separada, previa, expresa e informada, identificando los datos y finalidades concretos, el responsable, los derechos y el canal para ejercerlos. Si existe una excepción legal al requisito de autorización, se identificará y documentará; no se mostrará una casilla ficticia. No se incluye autorización publicitaria. Los datos sensibles o de menores no se tratarán sin evaluación y salvaguardas específicas.
 
-## Datos de terceros y clientes existentes
+La lectura o descarga de este aviso y de la Política acredita disponibilidad de información, no aceptación contractual ni consentimiento general. No se registran consentimientos personales de terceros mediante este documento.
 
-Este aviso no reemplaza el aviso ni la autorización que el negocio deba obtener
-de sus propios clientes o empleados. El representante no consiente por todos
-ellos mediante la casilla contractual.
+## Fuentes
 
-Dusema POS no registra en esta pantalla la autorización de los clientes,
-proveedores o personal del negocio. El administrador debe poner a disposición
-el aviso y la política de su negocio y documentar la autorización cuando aplique,
-utilizando un proceso propio que permita consultar esa evidencia posteriormente.
-La aceptación del contrato SaaS no cumple ese paso.
+- [Ley 1581 de 2012](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=49981), especialmente arts. 8, 9, 12, 14 y 15.
+- [Decreto 1074 de 2015](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=76608).
+- [Sentencia C-413 de 2025](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm).
 
-No marcar aceptaciones de Diana ni de otros clientes de manera administrativa,
-retroactiva o por haber usado la plataforma. El flujo futuro debe ofrecer la
-versión aprobada a quien corresponda y conservar evidencia de su acción.
-
-El diseño técnico y operativo sigue en preparación. No se han publicado estos
-textos como versión vigente, no se han habilitado para aceptación contractual y
-no se han registrado autorizaciones personales con este borrador.
+La información aplica desde su publicación y no produce efectos retroactivos. Los cambios sustanciales se publicarán con nueva versión y se comunicarán cuando la ley o el contrato lo requieran.

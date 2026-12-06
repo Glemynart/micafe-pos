@@ -18,7 +18,7 @@ function bytesLf(path: string): Buffer {
   return Buffer.from(readFileSync(path, "utf8").replace(/\r\n/g, "\n"), "utf8");
 }
 
-test("cada huella pública coincide con el borrador legal y la descarga exacta", () => {
+test("cada huella del bundle publicado coincide con su fuente y descarga exactas", () => {
   for (const document of BUNDLE_LEGAL_ACTUAL.documentos) {
     const source = bytesLf(resolve(repository, "docs/legal", sourceById[document.id]!));
     const download = bytesLf(resolve(repository, "public", document.rutaPublica.slice(1)));
@@ -26,7 +26,8 @@ test("cada huella pública coincide con el borrador legal y la descarga exacta",
     assert.equal(hash, document.sha256, `${document.id} debe coincidir con la huella del servidor`);
     assert.deepEqual(download, source, `${document.id} debe poder descargarse sin alterar sus bytes`);
   }
-  assert.equal(BUNDLE_LEGAL_ACTUAL.estado, "PREPARACION");
+  assert.equal(BUNDLE_LEGAL_ACTUAL.estado, "EXIGIBLE");
+  assert.ok(BUNDLE_LEGAL_ACTUAL.documentos.every((document) => document.estado === "PUBLICADO"));
 });
 
 test("las páginas públicas resuelven la misma versión y ruta del bundle vigente", () => {
@@ -44,7 +45,7 @@ test("las páginas públicas resuelven la misma versión y ruta del bundle vigen
     const expectedVersion = BUNDLE_LEGAL_ACTUAL.documentos.find(item => item.id === documentId)?.version;
     assert.ok(expectedVersion, `${documentId} debe estar incluido en el bundle vigente`);
     assert.equal(document.version, expectedVersion);
-    assert.equal(document.estado, "BORRADOR");
+    assert.equal(document.estado, "PUBLICADO");
     assert.ok(document.rutaPublica.startsWith(`/legal/v${document.version}/`));
     assert.ok(readFileSync(resolve(repository, "public", document.rutaPublica.slice(1)), "utf8"));
   }
@@ -115,8 +116,14 @@ test("el historial solo enlaza un archivo archivado con huella coincidente", () 
     assert.equal(rutaDocumentoAceptado({ ...doc, sha256: "0".repeat(64) }), null);
     assert.equal(rutaDocumentoAceptado({ ...doc, version: "../../otra" }), null);
   }
-  for (const currentDraft of BUNDLE_LEGAL_ACTUAL.documentos) {
-    assert.equal(rutaDocumentoAceptado(currentDraft), null, `${currentDraft.id} v${currentDraft.version} sigue como borrador y no es historial aceptable`);
+  for (const currentDocument of BUNDLE_LEGAL_ACTUAL.documentos) {
+    const acceptedPath = rutaDocumentoAceptado(currentDocument);
+    if (currentDocument.tipo === "CONTRACTUAL") {
+      assert.equal(acceptedPath, currentDocument.rutaPublica, `${currentDocument.id} debe archivarse por versión y huella`);
+      assert.equal(createHash("sha256").update(bytesLf(resolve(repository, "public", acceptedPath!.slice(1)))).digest("hex"), currentDocument.sha256);
+    } else {
+      assert.equal(acceptedPath, null, `${currentDocument.id} informativo no es un documento contractual aceptable`);
+    }
   }
   assert.equal(rutaDocumentoAceptado({ id: "desconocido", version: "0.2", sha256: "0".repeat(64) }), null);
 });

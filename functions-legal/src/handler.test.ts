@@ -9,6 +9,11 @@ import { LEGAL_RELEASE_CONTROL_COLLECTION } from "../../functions/src/legal/enfo
 import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
 type Stored = Record<string, any>;
+const DRAFT_BUNDLE: BundleLegal = {
+  ...BUNDLE_LEGAL_ACTUAL,
+  estado: "PREPARACION",
+  documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((doc) => ({ ...doc, estado: "BORRADOR" })),
+};
 const READY_BUNDLE: BundleLegal = {
   ...BUNDLE_LEGAL_ACTUAL,
   estado: "EXIGIBLE",
@@ -191,8 +196,8 @@ function request(data: Stored = {}, overrides: Stored = {}) {
   };
 }
 
-test("el bundle en borrador se muestra, pero no se presenta como aceptación exigible", async () => {
-  const h = harness();
+test("un bundle en preparación se muestra, pero no se presenta como aceptación exigible", async () => {
+  const h = harness({ bundle: DRAFT_BUNDLE });
   const state = await consultarEstadoLegalTenant(request(undefined as never, { data: undefined }), h.dependencies);
   assert.equal(state.estado, "PREPARACION");
   assert.equal(state.requiereAceptacion, false);
@@ -204,7 +209,7 @@ test("el bundle en borrador se muestra, pero no se presenta como aceptación exi
 });
 
 test("impide registrar una aceptación mientras los documentos sigan en revisión", async () => {
-  const h = harness();
+  const h = harness({ bundle: DRAFT_BUNDLE });
   await assert.rejects(
     aceptarDocumentosLegalesTenant(request(), h.dependencies),
     (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition",

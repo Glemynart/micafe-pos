@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { HttpsError } from "firebase-functions/v2/https";
+import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
 import { readinessComercial } from "../../lib/suscripciones/contrato";
 import { fechasComercialesVigentes, transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
 import { puedeGobernarPlazosEnEntorno } from "../../functions/src/legal/claim-release-control";
@@ -51,6 +52,11 @@ const operator = {
   versionAutorizacion: 3,
 };
 const token = { saas: { operador: true, versionAutorizacion: 3, facultades: ["LEGAL_RELEASE_GOBERNAR"] } };
+const DRAFT_BUNDLE: BundleLegal = {
+  ...BUNDLE_LEGAL_ACTUAL,
+  estado: "PREPARACION",
+  documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((doc) => ({ ...doc, estado: "BORRADOR" })),
+};
 const company = { empresaId: "distribuidora-las-jimenez", estado: "trial" };
 
 test("el cambio de modo de reclamos solo se permite en staging o Emulator sintético local", () => {
@@ -128,11 +134,11 @@ test("rechaza operadores sin la facultad dedicada y tenants fuera del ADR", asyn
   assert.equal(outOfScope.records.has("saas_legal_release_controls/otro-tenant"), false);
 });
 
-test("el servidor rechaza EXIGIBLE mientras el bundle real siga en borrador", async () => {
+test("el servidor rechaza EXIGIBLE cuando el bundle inyectado sigue en preparación", async () => {
   const { db, records } = authorizedFixture();
   const prep = await transicionarExigibilidadLegal(db, "operator-legal", token, command("PREPARACION"));
   await assert.rejects(
-    transicionarExigibilidadLegal(db, "operator-legal", token, command("EXIGIBLE", prep.revision)),
+    transicionarExigibilidadLegal(db, "operator-legal", token, command("EXIGIBLE", prep.revision), { bundle: DRAFT_BUNDLE }),
     (error: unknown) => error instanceof HttpsError && error.code === "failed-precondition" && error.message === "LEGAL_BUNDLE_NOT_PUBLISHED",
   );
   const control = records.get("saas_legal_release_controls/distribuidora-las-jimenez");
