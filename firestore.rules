@@ -108,15 +108,15 @@ service cloud.firestore {
         : legalRootContractMatches(control);
     }
     function legalCurrentBundleMatches(control) {
-      return control.bundleId == 'dusema-pos-2026-12-v0.17'
+      return control.bundleId == 'dusema-pos-2026-12-v0.18'
         && control.documentos is list
         && control.documentos.size() == 2
         && control.documentos[0].id == 'terminos'
-        && control.documentos[0].version == '0.17'
-        && control.documentos[0].sha256 == '49b3e5d9ce9ed91450bae6991e28d2d7166d3c73f36e39e0a86df60568a94091'
+        && control.documentos[0].version == '0.18'
+        && control.documentos[0].sha256 == 'e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0'
         && control.documentos[1].id == 'anexo-tratamiento'
-        && control.documentos[1].version == '0.17'
-        && control.documentos[1].sha256 == 'd385622a24f7cf3abc89e7af6b19da6f41ce253517bb5ecdd764b4d94317792e';
+        && control.documentos[1].version == '0.18'
+        && control.documentos[1].sha256 == '7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487';
     }
     function legalReleaseControlAllowsTenant(path) {
       let control = get(path).data;

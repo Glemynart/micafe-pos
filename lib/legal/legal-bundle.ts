@@ -4,7 +4,7 @@ export type TipoDocumentoLegal = "CONTRACTUAL" | "INFORMATIVO";
 export interface DocumentoLegalVersionado {
   id: "terminos" | "politica-tratamiento" | "aviso-autorizacion" | "anexo-tratamiento";
   titulo: string;
-  version: "0.2" | "0.3" | "0.4" | "0.5" | "0.6" | "0.7" | "0.8" | "0.9" | "0.10" | "0.11" | "0.12" | "0.13" | "0.14" | "0.15" | "0.16" | "0.17";
+  version: "0.2" | "0.3" | "0.4" | "0.5" | "0.6" | "0.7" | "0.8" | "0.9" | "0.10" | "0.11" | "0.12" | "0.13" | "0.14" | "0.15" | "0.16" | "0.17" | "0.18";
   sha256: string;
   rutaPublica: string;
   tipo: TipoDocumentoLegal;
@@ -19,18 +19,18 @@ export interface BundleLegal {
 }
 
 /**
- * Huellas exactas de los borradores en public/legal/v0.17. El estado del bundle
- * evita presentarlos como documentos vigentes o exigibles.
+ * Huellas de publicación de public/legal/v0.18. La exigibilidad
+ * se gobierna por tenant mediante el control de release.
  */
 export const BUNDLE_LEGAL_ACTUAL: BundleLegal = {
-  id: "dusema-pos-2026-12-v0.17",
-  estado: "PREPARACION",
+  id: "dusema-pos-2026-12-v0.18",
+  estado: "EXIGIBLE",
   documentosContractualesRequeridos: ["terminos", "anexo-tratamiento"],
   documentos: [
-    { id: "terminos", titulo: "Términos del servicio", version: "0.17", sha256: "49b3e5d9ce9ed91450bae6991e28d2d7166d3c73f36e39e0a86df60568a94091", rutaPublica: "/legal/v0.17/terminos-servicio.md", tipo: "CONTRACTUAL", estado: "BORRADOR" },
-    { id: "politica-tratamiento", titulo: "Política de tratamiento de datos personales", version: "0.17", sha256: "dc15bd3fbc8a83f0a4d70502e42cdaa93f1de6a510b264facc80a25e59aa7d30", rutaPublica: "/legal/v0.17/politica-tratamiento.md", tipo: "INFORMATIVO", estado: "BORRADOR" },
-    { id: "aviso-autorizacion", titulo: "Aviso de privacidad de Dusema POS", version: "0.17", sha256: "3b81cbe76618947e657aedfa67a9d7711a6b3f6a5b15eaeedbc3f434e0d17deb", rutaPublica: "/legal/v0.17/aviso-autorizacion.md", tipo: "INFORMATIVO", estado: "BORRADOR" },
-    { id: "anexo-tratamiento", titulo: "Anexo de tratamiento por cuenta del negocio", version: "0.17", sha256: "d385622a24f7cf3abc89e7af6b19da6f41ce253517bb5ecdd764b4d94317792e", rutaPublica: "/legal/v0.17/anexo-tratamiento.md", tipo: "CONTRACTUAL", estado: "BORRADOR" },
+    { id: "terminos", titulo: "Términos del servicio", version: "0.18", sha256: "e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0", rutaPublica: "/legal/v0.18/terminos-servicio.md", tipo: "CONTRACTUAL", estado: "PUBLICADO" },
+    { id: "politica-tratamiento", titulo: "Política de tratamiento de datos personales", version: "0.18", sha256: "db8efb182873923c4769d0e65c44ad5027e7096b1739e419976414278a6e7572", rutaPublica: "/legal/v0.18/politica-tratamiento.md", tipo: "INFORMATIVO", estado: "PUBLICADO" },
+    { id: "aviso-autorizacion", titulo: "Aviso de privacidad de Dusema POS", version: "0.18", sha256: "9d9c57a830f5fca0bad7a101ed11f4803131f06ac78fb5c9b36713a9c48c4558", rutaPublica: "/legal/v0.18/aviso-autorizacion.md", tipo: "INFORMATIVO", estado: "PUBLICADO" },
+    { id: "anexo-tratamiento", titulo: "Anexo de tratamiento por cuenta del negocio", version: "0.18", sha256: "7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487", rutaPublica: "/legal/v0.18/anexo-tratamiento.md", tipo: "CONTRACTUAL", estado: "PUBLICADO" },
   ],
 };
 

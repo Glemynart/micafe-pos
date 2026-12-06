@@ -8,6 +8,8 @@ const ARCHIVO: Record<string, { sha256: string; path: string }> = {
   "anexo-tratamiento:0.4": { sha256: "a46f9557d993a03c6329e7bf43fb9a0938d112138fbb25078420426a6d1a3060", path: "/legal/v0.4/anexo-tratamiento.md" },
   "terminos:0.5": { sha256: "b0bd935ccea3708852a5567946105b1d0dfe9ade2e321738d347d52071a3232e", path: "/legal/v0.5/terminos-servicio.md" },
   "anexo-tratamiento:0.5": { sha256: "e26cff7a70312e84ededabbbcf022ace8044e90d0f5d3a5baec6fe4836e56682", path: "/legal/v0.5/anexo-tratamiento.md" },
+  "terminos:0.18": { sha256: "e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0", path: "/legal/v0.18/terminos-servicio.md" },
+  "anexo-tratamiento:0.18": { sha256: "7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487", path: "/legal/v0.18/anexo-tratamiento.md" },
 };
 
 export function rutaDocumentoAceptado(documento: { id: string; version: string; sha256: string }): string | null {
