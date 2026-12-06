@@ -45,6 +45,41 @@
 
 ### Seguimiento versionado de reclamos — 2026-12-04
 
+- **Checkpoint post-merge PR #727 — release legal v0.18, 2026-12-06:** #727
+  quedó integrado por squash en
+  `main@3e516299191b3b6e27ec5bab843d9fa41e96b00c`. Su CI (`47637485738`) y
+  la CI post-merge (`47640623557`) terminaron `SUCCESS`. App Hosting completó
+  `rollout-2026-12-06-003` / `build-2026-12-06-003`, `READY`, con fuente exacta
+  del SHA integrado y revisión al 100 % del tráfico. `/terminos` y
+  `/privacidad` responden 200 y muestran v0.18 sin rótulo de borrador; las
+  cuatro rutas Markdown publicadas coinciden en SHA-256 con los archivos del
+  candidato. Se desplegaron únicamente Firestore Rules y `saas-legal` desde el
+  mismo árbol: Ruleset activo `97cc2bcd-382d-4612-8a03-fb925ef0bb89`, SHA
+  normalizado `7eeafe657480b8fdda3eb1af10cb2a736cb2e565ca654835c43b8dd2c7843f11`;
+  18/18 Functions legales `ACTIVE`, Node.js 22, timeout 60 s, runtime dedicado,
+  modo `COMPLETO` y última revisión con 100 % de tráfico. La auditoría Data
+  Access de Firestore permanece habilitada y comprobada con el canario
+  sintético documentado. No se cambió Storage, control legal de tenants,
+  recibos ni aceptaciones. Evidencia:
+  [postflight del release legal v0.18](../legal/evidence/PRODUCCION-LEGAL-V018-POSTDEPLOY-2026-12-06.md).
+- El bundle global v0.18 está publicado; la exigibilidad contractual sigue
+  condicionada por tenant. Para Diana faltan su declaración de identidad e
+  instrucciones, la verificación independiente del anexo y que ella acepte
+  desde su propia sesión. No se registró aceptación por ella ni se creó el
+  control productivo del tenant.
+- El inventario productivo posterior al corte tiene 133 Functions: 18 legales
+  dedicadas y 115 restantes todavía con la cuenta Compute predeterminada y
+  `roles/editor`; seis jobs Scheduler usan su identidad OIDC. `iam.googleapis.com`
+  Data Access está habilitado para actividad futura; esto no bloquea
+  `iam.serviceAccounts.actAs` ni permite descartar uso histórico. La auditoría
+  Data Access de Firestore está habilitada/comprobada; la migración por codebase
+  necesita su matriz de permisos, pilotos y rollback. El release #727 no quitó
+  `roles/editor` ni cambió otros codebases.
+- **Siguiente PR esperado:** cerrar primero el inventario de dependencias y la
+  matriz de permisos del siguiente codebase IAM; seguir el piloto por etapas de
+  ADR-SAAS-105 antes de migrar más codebases a producción. Exportación,
+  supresión y restauración reales siguen sin certificación.
+
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
 - ADR-SAAS-119 fue aceptado el 2026-12-03 y sustituye ADR-SAAS-110 solo para
   reclamos nuevos: seguimiento de quince días hábiles desde el día siguiente a
