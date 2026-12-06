@@ -16,8 +16,8 @@ producción.
 | Data Access Firestore | IAM Audit Config de `datastore.googleapis.com`: `DATA_READ` y `DATA_WRITE`; evidencia/canario sintético en [auditoría Firestore](FIRESTORE-DATA-ACCESS-PRODUCCION-2026-12-06.md) | Configurado y verificado; no requiere otro cambio antes de este release |
 | Policy Troubleshooter | API `policytroubleshooter.googleapis.com` habilitada; `actAs` a `saas-legal-runtime` = `CAN_ACCESS`, `getAccessToken` = `CANNOT_ACCESS`, `run.services.create` y `run.services.update` = `CAN_ACCESS` para Compute predeterminada | Consultas read-only; confirma una ruta de adjuntar/actualizar runtimes, no uso efectivo. No se cambiaron bindings |
 | Control de plazos | `controles_release_privacidad/plazo_reclamos` no existe; el código actual interpreta ausencia sin historial huérfano como `COMPLETO` | No se modificó el control |
-| Functions legales | Ambas Functions de recepción usan `saas-legal-runtime@micafe-pos.iam.gserviceaccount.com`, Node.js 22, timeout 60 s; sus actualizaciones productivas son del `2026-12-03` | En `tramitarReclamoPrivacidadSaas` y `tramitarEntradaPublicaPrivacidadSaas` no aparece `DUSEMA_RECLAMOS_MODO_AUTORIZADO` en el entorno desplegado |
-| Configuración fuente | `functions-legal/.env.micafe-pos` declara `DUSEMA_RECLAMOS_MODO_AUTORIZADO=COMPLETO` | Coincide con el control productivo ausente/default `COMPLETO`; debe comprobarse en el servicio después del deploy |
+| Functions legales | El codebase `saas-legal` tiene 16 Functions `ACTIVE`, todas con `saas-legal-runtime@micafe-pos.iam.gserviceaccount.com`, Node.js 22 y timeout 60 s. Las dos de recepción son `tramitarReclamoPrivacidadSaas` y `tramitarEntradaPublicaPrivacidadSaas` | Ninguna de las 16 expone `DUSEMA_RECLAMOS_MODO_AUTORIZADO` en su entorno desplegado; desplegar el codebase puede actualizar las 16 y se debe verificar el inventario completo |
+| Configuración fuente | `functions-legal/.env.micafe-pos` declara `DUSEMA_RECLAMOS_MODO_AUTORIZADO=COMPLETO` | Firebase CLI carga el `.env.<projectId>` y propaga sus variables a todas las Functions desplegadas del codebase ([documentación oficial](https://firebase.google.com/docs/functions/config-env)); el valor se debe comprobar en las 16 Functions después del deploy |
 
 ## Consecuencia para la secuencia de publicación
 
@@ -28,10 +28,12 @@ producción.
 3. El merge inicia el rollout automático de App Hosting. El corte de Rules y
    `saas-legal` debe usar exactamente el SHA integrado; desplegar únicamente
    `firestore:rules` y el codebase `saas-legal`, nunca el manifiesto completo.
-4. Antes y después del despliegue, mantener `COMPLETO`; confirmar que las dos
-   Functions publicadas presentan `DUSEMA_RECLAMOS_MODO_AUTORIZADO=COMPLETO`,
-   runtime `saas-legal-runtime`, timeout esperado, revisión lista y 100 % del
-   tráfico. Esperar el timeout/drain vigente como exige ADR-SAAS-120.
+4. Antes y después del despliegue, mantener `COMPLETO`; confirmar el estado de
+   las 16 Functions del codebase. Para cada revisión que cambie, comprobar
+   `DUSEMA_RECLAMOS_MODO_AUTORIZADO=COMPLETO`, runtime
+   `saas-legal-runtime`, timeout esperado, revisión lista y 100 % del tráfico.
+   Esperar el timeout/drain vigente como exige ADR-SAAS-120. Comprobar además
+   las dos Functions de recepción de reclamos con smoke sintético.
 5. Verificar el rollout de App Hosting por SHA, las huellas publicadas, el
    Ruleset activo y un smoke público sin datos personales. No activar el control
    de exigibilidad de Diana ni crear un recibo de aceptación: la ficha de su
@@ -41,10 +43,11 @@ producción.
 
 **Preparado para desplegar tras el merge y el CI requerido, con verificación
 post-deploy obligatoria.** La auditoría Data Access de Firestore está activa.
-La identidad runtime del codebase legal ya es dedicada. La ausencia del modo
-explícito en las Functions actuales debe quedar corregida por el despliegue
-focalizado de `saas-legal` desde el SHA integrado. No se modifica `roles/editor`
-ni ningún otro codebase en este release.
+La identidad runtime de las 16 Functions del codebase legal ya es dedicada.
+La ausencia del modo explícito debe quedar corregida en las revisiones que
+publique el despliegue focalizado de `saas-legal` desde el SHA integrado; el
+postflight comprobará el inventario íntegro. No se modifica `roles/editor` ni
+ningún otro codebase en este release.
 
 Este preflight no es certificación integral de Rules, IAM o cumplimiento; no
 certifica exportación, supresión o restauración real y no declara aceptados los
