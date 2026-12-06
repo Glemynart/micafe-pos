@@ -1,8 +1,8 @@
 # Inventario IAM de runtimes de producción — lectura de 2026-12-06
 
 **Proyecto:** `micafe-pos` (`882525811433`).  
-**Tipo:** consultas read-only a Cloud Functions, Cloud Scheduler, IAM y Cloud Asset Inventory.  
-**No se cambiaron roles, cuentas de servicio, Functions ni jobs.**
+**Tipo:** consultas read-only a Cloud Functions, Cloud Scheduler, IAM y Cloud Asset Inventory, más un cambio aditivo a la configuración de auditoría del proyecto.
+**No se cambiaron roles, cuentas de servicio, Functions ni jobs.** Se habilitó `DATA_READ` de `iam.googleapis.com` para que futuros eventos de credenciales de cuentas de servicio sean observables. Se verificó que la auditoría existente de Firestore (`datastore.googleapis.com`, `DATA_READ` y `DATA_WRITE`) permaneciera activa. No se generó ningún token ni se modificaron bindings IAM.
 
 ## Inventario de consumidores observados
 
@@ -120,8 +120,15 @@ La búsqueda en el alcance del proyecto no devolvió un principal humano con
 Token Creator ni un grant cruzado entre las dos cuentas anteriores. Esto no
 prueba que no existan políticas heredadas desde organización/carpeta u otros
 mecanismos, y un self-binding no se debe describir como permiso humano para
-suplantar otra cuenta. No se afirma ausencia de eventos `GenerateAccessToken`:
-no se obtuvo una consulta válida de esos logs en este corte.
+suplantar otra cuenta. Una consulta válida previa a la habilitación de auditoría
+no encontró eventos `GenerateAccessToken` en los últimos 30 días, pero la
+política no tenía `DATA_READ` de `iam.googleapis.com`; por ello el resultado es
+inconcluso y no demuestra que no se generaran tokens. El 2026-12-06 se añadió
+ese `DATA_READ` y se verificó la política activa junto con la conservación de
+las dos categorías de auditoría de Firestore. No se generó un token sintético
+en producción para probar el registro. La observación de eventos IAM futuros
+queda pendiente de una ventana normal de actividad; registrar eventos mejora
+la trazabilidad y no bloquea la suplantación.
 
 ## Evaluación efectiva con Policy Troubleshooter
 
