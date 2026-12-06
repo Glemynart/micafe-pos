@@ -145,3 +145,29 @@ verificación del release. No incluye retirar roles/editor del runtime
 Compute compartido, cambiar otros codebases, alterar service agents, Storage,
 exportar datos reales ni borrar datos. El proyecto mantendrá la identidad
 Compute y sus bindings actuales durante el piloto, conforme a la alternativa C.
+
+## Autorización operativa específica: `saas-platform-context` en producción
+
+El 2026-12-06, el responsable autorizó continuar con las acciones IAM y de
+release comprendidas en el cierre pendiente. Esta autorización cubre únicamente
+`saas-platform-context`: crear en `micafe-pos` su cuenta runtime y el rol
+personalizado de cuatro permisos ya demostrado en staging, vincular el rol solo
+a esa cuenta, desplegar solo ese codebase y verificar su identidad, estado,
+tráfico y smoke autenticado. El alcance y preflight quedan documentados en
+[`PREFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md`](docs/legal/evidence/PREFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md).
+
+La ejecución se hará después de integrar el cambio de código revisado a `main`.
+Antes del despliegue se comprobarán nuevamente proyecto, SHA, auditoría
+Firestore `DATA_READ`/`DATA_WRITE`, cuenta, rol y política IAM. El smoke positivo
+requiere una sesión vigente de operador de plataforma autorizado; si no está
+disponible, se dejará el despliegue verificado como incompleto y no se
+fabricarán credenciales productivas.
+
+La autorización no cubre retirar `roles/editor`, cambiar cualquiera de las
+otras 115 Functions o los seis jobs Scheduler, alterar service agents o sus
+políticas, cambiar Rules/Storage, acceder a datos de tenants, ejecutar
+exportaciones/supresiones reales ni modificar aceptación contractual. Se
+mantendrá la identidad compartida y sus bindings para rollback. Esta etapa
+reduce los permisos runtime de una sola callable; no resuelve por sí sola la
+capacidad `actAs` heredada de `roles/editor` ni certifica ausencia de
+impersonación.
