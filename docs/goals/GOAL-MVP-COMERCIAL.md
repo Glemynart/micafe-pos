@@ -44,7 +44,7 @@
   la configuración conserva `DATA_READ` y `DATA_WRITE` sin exenciones.
 - Evidencia con comandos, identidades, permisos, revisiones, timestamps y
   límites: [postflight IAM de producción](../legal/evidence/POSTFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md).
-- El release solo migra una callable. Permanecen 115 Functions con la cuenta
+- El release solo migra una callable. Permanecen 114 Functions con la cuenta
   Compute predeterminada y seis jobs Scheduler usando su identidad OIDC; el
   acceso `actAs` de Compute por `roles/editor` continúa abierto. Siguiente paso
   aprobado: preparar la matriz de permisos y el piloto de staging para el

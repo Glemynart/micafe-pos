@@ -53,8 +53,8 @@
 
 - Este corte reduce privilegios del runtime de una callable; no cierra
   `iam.serviceAccounts.actAs` de la cuenta Compute ni elimina `roles/editor`.
-- Inventario reportado antes del corte: 115 Functions y seis jobs de Scheduler
-  aún usan la cuenta Compute predeterminada. El siguiente paso aprobado es
+- Inventario verificado después del corte: 114 Functions y seis jobs de
+  Scheduler aún usan la cuenta Compute predeterminada. El siguiente paso aprobado es
   construir la matriz de permisos y ejecutar el piloto del próximo codebase en
   staging. La migración productiva de cada código posterior requiere su propio
   preflight y verificación. La retirada de `roles/editor` sigue prohibida hasta
