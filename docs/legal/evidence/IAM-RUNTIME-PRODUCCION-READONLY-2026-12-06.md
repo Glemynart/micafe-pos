@@ -48,6 +48,48 @@ instancia `compute.googleapis.com/Instance`. Este resultado está limitado a
 esos tipos de activo; no certifica la inexistencia de consumidores en todos los
 tipos de recursos o políticas heredadas.
 
+## Mapa estático inicial de dependencias
+
+`node scripts/legal/runtime-import-map.mjs` recorre los imports relativos desde
+el entrypoint de cada codebase y busca SDK/servicios en los módulos alcanzables.
+El resultado es una **sobreaproximación estática**, no evidencia de llamadas
+ejecutadas, permisos necesarios ni recomendación de grants. Varias rutas
+comparten módulos de `functions/src`, por lo que el hallazgo de un SDK exige
+seguir la llamada desde cada endpoint y probarla en Emulator/staging antes de
+conceder IAM.
+
+| Codebase | Módulos alcanzables | SDK/servicios detectados en el grafo |
+| --- | ---: | --- |
+| `saas-auth` | 124 | Firestore, Auth, Scheduler, parámetros Secret Manager |
+| `saas-dusema-binding` | 10 | Firestore |
+| `saas-dusema-platform` | 10 | Firestore, parámetros Secret Manager |
+| `saas-platform-context` | 7 | Firestore |
+| `saas-operator-summary` | 37 | Firestore |
+| `saas-platform-resources` | 38 | Firestore |
+| `saas-commercial` | 38 | Firestore, Auth |
+| `saas-tenant-configuration` | 28 | Firestore, Auth |
+| `saas-operational-auth` | 14 | Firestore, Auth, parámetros Secret Manager |
+| `saas-bootstrap` | 64 | Firestore, Auth, parámetros Secret Manager |
+| `saas-operational-activation` | 13 | Firestore, Auth, parámetros Secret Manager |
+| `saas-bodega` | 48 | Firestore, Auth, FCM, Scheduler |
+| `saas-platform-tenant-access` | 29 | Firestore, Auth, parámetros Secret Manager |
+| `saas-platform-credential-recovery` | 15 | Firestore, Auth, parámetros Secret Manager |
+| `saas-operational-onboarding` | 26 | Firestore, Auth, parámetros Secret Manager |
+| `saas-bodega-operations` | 46 | Firestore, Auth |
+| `saas-platform-financial-account-provisioning` | 10 | Firestore |
+| `saas-tenant-credential-recovery` | 25 | Firestore, Auth, parámetros Secret Manager |
+| `saas-bodega-membership` | 29 | Firestore, Auth |
+| `saas-tenant-profile` | 35 | Firestore, Auth |
+| `saas-legal` | 36 | Firestore, Auth, parámetros Secret Manager |
+
+El barrido no encontró una importación alcanzable del Admin SDK de Storage,
+Pub/Sub ni de otro cliente `@google-cloud`; debe verificarse el código de cada
+endpoint y cualquier uso dinámico antes de descartar esas dependencias. Las
+seis tareas de Scheduler ya observadas siguen usando OIDC de Compute predeterminada.
+
+Este mapa sirve para priorizar la matriz manual; **la matriz de permisos por
+operación, permisos efectivos y resultados de staging sigue abierta**.
+
 La política IAM directa del proyecto mantiene `roles/editor` para:
 
 - `882525811433-compute@developer.gserviceaccount.com`;
@@ -81,9 +123,33 @@ mecanismos, y un self-binding no se debe describir como permiso humano para
 suplantar otra cuenta. No se afirma ausencia de eventos `GenerateAccessToken`:
 no se obtuvo una consulta válida de esos logs en este corte.
 
+## Evaluación efectiva con Policy Troubleshooter
+
+El 2026-12-06 se habilitó `policytroubleshooter.googleapis.com` en
+`micafe-pos` para cerrar la evaluación read-only; no se cambiaron bindings ni
+políticas. Las consultas al servicio de cuentas de `saas-legal-runtime`
+devolvieron:
+
+| Principal y permiso comprobado | Resultado | Explicación |
+| --- | --- | --- |
+| Compute predeterminada → `iam.serviceAccounts.actAs` | `CAN_ACCESS` | `roles/editor` a nivel de proyecto incluye `actAs` |
+| Compute predeterminada → `iam.serviceAccounts.getAccessToken` | `CANNOT_ACCESS` | No se encontró grant directo/efectivo para generar un token de la identidad legal |
+| Compute predeterminada → `run.services.create` en el proyecto | `CAN_ACCESS` | La cuenta puede crear servicios Cloud Run bajo el Editor vigente |
+| Compute predeterminada → `run.services.update` sobre `tramitarreclamoprivacidadsaas` | `CAN_ACCESS` | La cuenta puede actualizar ese servicio Cloud Run existente |
+
+Esto confirma capacidad efectiva de adjuntar `saas-legal-runtime` a recursos que
+la identidad Compute pueda administrar, no prueba que se haya adjuntado o
+usado. La denegación de `getAccessToken` no neutraliza `actAs`: la identidad
+compartida conserva una ruta de suplantación indirecta por servicios. El
+codebase legal sí usa su runtime dedicado, pero **la separación no constituye
+una frontera fuerte mientras siga vigente este permiso efectivo**. Se requiere
+analizar una restricción específica de `actAs` o acelerar la migración y retiro
+de Editor; cualquier cambio se debe probar por etapas y no se aplica en este
+corte.
+
 ## Límites del preflight
 
-- Policy Troubleshooter continúa deshabilitado; no se habilitó.
+- Policy Troubleshooter quedó habilitado en el proyecto para estas consultas; solo se evaluaron los cuatro permisos y recursos enumerados arriba. No se ejecutó Policy Simulator ni una matriz por cada workload/recurso.
 - Este inventario cubre Functions v2, Scheduler y las políticas encontradas en
   el proyecto. No cierra por sí solo todos los tipos de workloads, políticas
   heredadas, permisos efectivos o dependencias de ejecución.
