@@ -17,6 +17,44 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #730 — runtime IAM de plataforma en producción — 2026-12-06
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #730 se integró por squash en
+  `main@cbda2b03679a53b7d3c6abe423816b40d2958af4`. Su CI requerido
+  (`47705430151`, HEAD `70266b3de83801405a6580e2eab1729e2a86ae69`) terminó
+  `SUCCESS`; la repetición del CI post-merge de #729 (`47701456740`)
+  también terminó `SUCCESS`, por lo que se cerró el fallo E2E intermitente
+  registrado en el checkpoint anterior.
+- Después del merge, se repitió el preflight de producción en
+  `micafe-pos` (`882525811433`), se creó la identidad
+  `saas-platform-context-runtime` y se le concedió solo el rol custom
+  `saasPlatformContextRuntime` con cuatro permisos Firestore demostrados. Se
+  desplegó exclusivamente el codebase `saas-platform-context`; no se
+  modificaron Rules, Storage ni otros codebases. La callable está `ACTIVE` con
+  runtime dedicado; Cloud Run sirve al 100 % la revisión
+  `consultarcontextoplataforma-00018-xos`. El rol Compute `roles/editor` se
+  conservó para rollback y los demás consumidores no se cambiaron.
+- Smoke autenticado productivo completado el 2026-12-06: una sesión existente
+  de operador de plataforma abrió `/backoffice`, fue reconocida como operador
+  autorizado y cargó el resumen operativo. No se abrieron fichas individuales
+  de negocios ni se ejecutaron mutaciones. La consola no registró errores ni
+  advertencias. La auditoría Data Access de Firestore atribuyó dos lecturas
+  `BatchGetDocuments` posteriores al deploy a la identidad runtime dedicada;
+  la configuración conserva `DATA_READ` y `DATA_WRITE` sin exenciones.
+- Evidencia con comandos, identidades, permisos, revisiones, timestamps y
+  límites: [postflight IAM de producción](../legal/evidence/POSTFLIGHT-IAM-SAAS-PLATFORM-CONTEXT-PRODUCCION-2026-12-06.md).
+- El release solo migra una callable. Permanecen 115 Functions con la cuenta
+  Compute predeterminada y seis jobs Scheduler usando su identidad OIDC; el
+  acceso `actAs` de Compute por `roles/editor` continúa abierto. Siguiente paso
+  aprobado: preparar la matriz de permisos y el piloto de staging para el
+  siguiente codebase IAM. No retirar `roles/editor` hasta completar inventario
+  de consumidores y Policy Simulator.
+- El bundle legal v0.18 ya está publicado globalmente; la declaración de
+  Diana, verificación independiente del anexo y aceptación desde su propia
+  sesión siguen pendientes. Exportación, supresión y restauración con datos
+  reales no están certificadas.
+
 ### Checkpoint post-merge PR #729 — runtime IAM de plataforma, 2026-12-06
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
