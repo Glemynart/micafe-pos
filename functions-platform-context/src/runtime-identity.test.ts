@@ -9,10 +9,10 @@ test("usa la cuenta runtime dedicada del proyecto de staging", () => {
   );
 });
 
-test("bloquea producción hasta que exista una autorización y matriz propias", () => {
-  assert.throws(
-    () => obtenerCuentaRuntimePlatformContext("micafe-pos"),
-    /PLATFORM_CONTEXT_RUNTIME_PROJECT_UNSUPPORTED/,
+test("usa la cuenta runtime dedicada del proyecto de producción", () => {
+  assert.equal(
+    obtenerCuentaRuntimePlatformContext("micafe-pos"),
+    "saas-platform-context-runtime@micafe-pos.iam.gserviceaccount.com",
   );
 });
 
