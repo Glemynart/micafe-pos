@@ -2,7 +2,7 @@
 
 **Goal:** `G-SAAS-02 → M2 → E2.2`
 **Proyecto verificado:** `micafe-pos` (`882525811433`)
-**Identidad de consulta:** `segucor0526@gmail.com` (`roles/owner`)
+**Identidad de consulta:** cuenta del responsable con `roles/owner` (correo omitido)
 **Tipo:** consultas read-only; no se modificaron cuentas, roles, Functions, Rules,
 Storage, Firestore ni datos de tenants.
 
