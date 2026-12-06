@@ -37,12 +37,12 @@ async function waitForManifest(port: number): Promise<Record<string, unknown>> {
   throw lastError ?? new Error("DISCOVERY_TIMEOUT");
 }
 
-async function discover(root: string): Promise<Record<string, unknown>> {
+async function discover(root: string, extraEnv: Record<string, string> = {}): Promise<Record<string, unknown>> {
   const port = await freePort();
   const firebaseFunctionsBin = resolve(root, "node_modules/firebase-functions/lib/bin/firebase-functions.js");
   const child = spawn(process.execPath, [firebaseFunctionsBin], {
     cwd: root,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
+    env: { ...process.env, ...extraEnv, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
     stdio: "pipe",
   });
   after(() => child.kill());
@@ -86,6 +86,17 @@ test("el manifiesto aislado declara solo consultarContextoPlataforma, sin params
   assert.equal(serialized.includes("DUSEMA"), false);
   assert.equal(serialized.includes("WOMPI"), false);
   assert.equal(serialized.includes("EMAIL_INVITATION_TOKEN_PEPPER"), false);
+});
+
+test("el endpoint declara la identidad runtime dedicada para staging", async () => {
+  const manifest = await discover(sourceRoot, { GCLOUD_PROJECT: "micafe-pos-staging" });
+  const endpoints = manifest.endpoints as Record<string, unknown>;
+  const endpoint = endpoints.consultarContextoPlataforma;
+  assert.ok(endpoint);
+  assert.equal(
+    JSON.stringify(endpoint).includes("saas-platform-context-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
+    true,
+  );
 });
 
 test("saas-auth ya no declara consultarContextoPlataforma", async () => {
