@@ -12,5 +12,6 @@
     "test:emulator": "tsx --test --test-concurrency=1 src/handler.emulator.test.ts src/privacy-claims.emulator.test.ts src/claim-release-control.emulator.test.ts src/privacy-inquiries.emulator.test.ts src/contact-authority.emulator.test.ts src/contact-export-manager.emulator.test.ts src/contact-tenant-verification.emulator.test.ts src/public-privacy-intake.emulator.test.ts src/tenant-annex-workflow.emulator.test.ts"
   },
   "dependencies": { "firebase-admin": "^14.0.0", "firebase-functions": "^7.3.0" },
-  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.22.4", "typescript": "^5.7.3" }
+  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.22.4", "typescript": "^5.7.3" },
+  "overrides": { "websocket-driver": "0.8.3" }
 }
