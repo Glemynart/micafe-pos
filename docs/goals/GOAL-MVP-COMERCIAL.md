@@ -123,7 +123,7 @@
   reducción del acceso de impersonación IAM observado, y habilitar/verificar
   auditoría Data Access de Firestore. La CI post-merge
   [47577444435](https://github.com/Glemynart/micafe-pos/actions/runs/47577444435)
-  seguía `in_progress` al registrar este checkpoint.
+  terminó `SUCCESS`.
 
 ### Preparación legal y salida de datos — 2026-11-23
 
