@@ -73,6 +73,15 @@ smoke se acredita por la respuesta visible del producto y no se afirma que el
 evento específico quede atribuido en logs. La configuración de Data Access se
 comprobó y el canario sintético anterior sí dejó eventos verificables.
 
+Se intentó obtener un token OAuth de corta duración para probar directamente
+`create/update` con la identidad runtime; IAM denegó
+`iam.serviceAccounts.getAccessToken`. No se generó token, no se amplió el
+binding para conseguirlo y no se intentó la escritura directa. La efectividad
+de `datastore.entities.create/update` queda comprobada en la definición y
+binding del rol, pero no mediante una llamada real de esa SA. Las consultas de
+Policy Troubleshooter en staging también fueron denegadas al operador actual;
+no se otorgaron facultades para forzarlas.
+
 El camino negativo de operador no autorizado y la creación de obligaciones de
 auditoría continúan cubiertos por Emulator/CI. No se creó un usuario sintético
 adicional en staging para forzar ese camino. El smoke no certifica aislamiento
