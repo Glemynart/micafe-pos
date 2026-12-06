@@ -1,6 +1,6 @@
 # Inventario IAM de runtimes de producción — lectura de 2026-12-06
 
-**Proyecto:** `micafe-pos` (`882525811433`).  
+**Proyecto:** `micafe-pos` (`882525811433`).
 **Tipo:** consultas read-only a Cloud Functions, Cloud Scheduler, IAM y Cloud Asset Inventory, más un cambio aditivo a la configuración de auditoría del proyecto.
 **No se cambiaron roles, cuentas de servicio, Functions ni jobs.** Se habilitó `DATA_READ` de `iam.googleapis.com` para que futuros eventos de credenciales de cuentas de servicio sean observables. Se verificó que la auditoría existente de Firestore (`datastore.googleapis.com`, `DATA_READ` y `DATA_WRITE`) permaneciera activa. No se generó ningún token ni se modificaron bindings IAM.
 

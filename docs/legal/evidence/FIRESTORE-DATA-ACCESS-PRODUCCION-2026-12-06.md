@@ -1,6 +1,6 @@
 # Evidencia — auditoría Data Access de Firestore en producción — 2026-12-06
 
-**Proyecto objetivo:** micafe-pos (número 882525811433).  
+**Proyecto objetivo:** micafe-pos (número 882525811433).
 **Tipo:** cambio de configuración de auditoría y lectura de logs; sin exportar contenido de negocio.
 
 ## Configuración
