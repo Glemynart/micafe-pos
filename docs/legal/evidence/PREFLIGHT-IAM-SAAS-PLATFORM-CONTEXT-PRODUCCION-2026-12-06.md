@@ -1,8 +1,8 @@
 # Preflight IAM productivo — `saas-platform-context` — 2026-12-06
 
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**Proyecto verificado:** `micafe-pos` (`882525811433`)  
-**Identidad de consulta:** `segucor0526@gmail.com` (`roles/owner`)  
+**Goal:** `G-SAAS-02 → M2 → E2.2`
+**Proyecto verificado:** `micafe-pos` (`882525811433`)
+**Identidad de consulta:** `segucor0526@gmail.com` (`roles/owner`)
 **Tipo:** consultas read-only; no se modificaron cuentas, roles, Functions, Rules,
 Storage, Firestore ni datos de tenants.
 
