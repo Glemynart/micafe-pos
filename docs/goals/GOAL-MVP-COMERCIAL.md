@@ -17,6 +17,15 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #736 — índices Firestore en staging y producción — 2026-12-06
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #736 se integró por squash en `main @ 0e7af05b732d82f2a2f218fef51aae2a6c834634`. El CI del PR (`47758014999`) y el post-merge (`47761760233`) terminaron `SUCCESS`.
+- Se desplegó `firestore:indexes` únicamente en staging y producción. No se publicaron Rules, Functions ni Storage. Ambos proyectos quedaron con 56/56 índices compuestos `READY`, sin índices remotos exclusivos no versionados. El override `relaciones.estado` con `COLLECTION_GROUP / ASCENDING` quedó `READY` en ambos.
+- El TTL de `privacidad_entrada_cuotas.expiresAt` quedó `ACTIVE` en producción. Solo afecta contadores antiabuso vencidos; no reclamos ni consultas. Los tres schedulers revisados respondieron HTTP 200 en ejecuciones naturales posteriores al despliegue; `reconciliarVencimientosComercialesSaas` tuvo un HTTP 500 durante la construcción, y su ciclo natural siguiente respondió HTTP 200 a las 06:59:09Z.
+- La política de auditoría Data Access de Firestore se verificó antes del despliegue: `DATA_READ` y `DATA_WRITE` para `datastore.googleapis.com`, sin exenciones.
+- Evidencia y límites: [postflight de índices Firestore](evidence/G-SAAS-02-FIRESTORE-INDEX-RECONCILIATION-2026-12-06.md). No se completó la migración de `roles/editor`; la declaración y aceptación personal de Diana siguen pendientes, al igual que la certificación real de exportación, supresión y restauración.
+
 ### Checkpoint post-merge PR #735 — runtime de perfil comercial en producción — 2026-12-06
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.

@@ -24,7 +24,7 @@ Se desplegó `firestore:indexes` únicamente a `micafe-pos-staging`; no se despl
 
 Las ejecuciones naturales de `reconciliarAuditoriaPlataformaSaas` y `reconciliarVencimientosComercialesSaas` respondieron HTTP 200 a las 05:23:16Z y 05:23:10Z. `expirarSoportesSaas` devolvió HTTP 500 a las 05:23:20Z porque su índice todavía estaba `CREATING` en ese instante; luego el índice quedó `READY`. Sus siguientes ciclos respondieron HTTP 200 a las 05:28:06Z y 05:33:08Z. `reconciliarAuditoriaPlataformaSaas` respondió HTTP 200 a las 05:28:10Z. El siguiente ciclo natural de quince minutos de `reconciliarVencimientosComercialesSaas` respondió HTTP 200 a las 05:38:21Z. No se forzaron ejecuciones, pues los jobs cambian estados.
 
-## Diferencias de producción
+## Preflight antes del release
 
 La comparación read-only entre `firestore.indexes.json` y Firestore productivo encontró cinco definiciones del manifiesto que no estaban desplegadas:
 
@@ -36,7 +36,7 @@ La comparación read-only entre `firestore.indexes.json` y Firestore productivo 
 | `ventas` | `empresaId ASC`, `clienteId ASC`, `schemaVersion ASC`, `estado ASC` |
 | `privacidad_entradas_publicas` | `estado ASC`, `receivedAt ASC` |
 
-Entre los faltantes está el índice `COLLECTION_GROUP / ASCENDING` para `relaciones.estado`, también definido como field override en el manifiesto. El scheduler productivo `reconciliarVencimientosComercialesSaas` lo requiere; su ejecución natural de las 05:29:01Z falló con `FAILED_PRECONDITION` porque el índice no existe en producción. Hasta desplegarlo y verlo `READY`, ese error sigue siendo un bloqueo real.
+Entre los faltantes estaba el índice `COLLECTION_GROUP / ASCENDING` para `relaciones.estado`, también definido como field override en el manifiesto. El scheduler productivo `reconciliarVencimientosComercialesSaas` lo requiere; su ejecución natural de las 05:29:01Z falló con `FAILED_PRECONDITION` porque el índice no existía en producción. El postflight confirma el resultado después del despliegue.
 
 Producción tiene además dos índices que no están en el manifiesto y deben preservarse:
 
@@ -51,17 +51,20 @@ El manifiesto de este PR agrega esas dos definiciones con el orden observado, ad
 
 El manifiesto también declara TTL para `privacidad_entrada_cuotas.expiresAt`. Esa colección almacena contadores de protección antiabuso: el ID del origen se deriva mediante HMAC; el documento contiene conteo, vencimiento y marca temporal, no el formulario ni el contacto del solicitante. El código asigna vencimiento al cierre de la ventana de 15 minutos más 24 horas.
 
-Activar el TTL en producción hará elegibles para borrado los contadores ya vencidos y futuros, normalmente dentro de las 24 horas posteriores al vencimiento; no borra reclamos ni consultas. El TTL aún no está configurado en producción. La documentación oficial advierte que el TTL elimina documentos de forma asíncrona y que habilitar una política sobre una colección existente puede borrar en lote los documentos expirados: [Firestore TTL](https://firebase.google.com/docs/firestore/ttl).
+Activar el TTL en producción hizo elegibles para borrado los contadores ya vencidos y futuros, normalmente dentro de las 24 horas posteriores al vencimiento; no borra reclamos ni consultas. La documentación oficial advierte que el TTL elimina documentos de forma asíncrona y que habilitar una política sobre una colección existente puede borrar en lote los documentos expirados: [Firestore TTL](https://firebase.google.com/docs/firestore/ttl).
 
 El segundo field override es `relaciones.estado`, que crea el índice ascendente con alcance `COLLECTION_GROUP` necesario para las consultas del scheduler. Ambos overrides están presentes en el manifiesto; no se debe desplegar la configuración completa hasta revisar que el inventario incluya los dos índices productivos exclusivos, como hace este PR.
 
-## Orden del release y rollback
+## Ejecución del release y rollback
 
-1. Integrar el manifiesto y esta evidencia en `main` después de que los checks requeridos pasen y la auditoría de alcance confirme que solo cambian índices y documentación.
-2. Repetir el preflight de los proyectos y comparar las definiciones remotas con el manifiesto de 56 índices; no desplegar Rules ni Storage.
-3. Desplegar primero `firestore:indexes` a staging, esperar a que todos los índices relevantes estén `READY` y verificar por ejecuciones naturales limpias los tres schedulers.
-4. Repetir preflight de producción y desplegar solo `firestore:indexes`. Esperar a que `relaciones.estado` y los índices de consultas productivas estén `READY`; verificar después los schedulers sin invocarlos manualmente.
-5. Si el despliegue requiere rollback, conservar índices ya creados hasta validar que no hay consultas dependientes. No borrar datos de negocio ni deshabilitar Rules como parte del rollback. Deshabilitar el TTL detiene eliminaciones futuras, pero no restaura contadores de cuota ya expirados.
+1. PR #736 quedó integrado por squash en `main @ 0e7af05b732d82f2a2f218fef51aae2a6c834634`; el CI requerido (`47758014999`) y el post-merge (`47761760233`) terminaron `SUCCESS`.
+2. Se repitió el preflight por proyecto. El manifiesto de 56 índices no tenía índices remotos exclusivos; antes del despliegue staging requería dos altas y producción cinco. La auditoría Firestore productiva conservaba `DATA_READ` y `DATA_WRITE`, sin exenciones.
+3. Se ejecutó `firebase deploy --only firestore:indexes --project micafe-pos-staging`. El proyecto quedó con 56/56 índices compuestos `READY`; `relaciones.estado` quedó `COLLECTION_GROUP / ASCENDING / READY` y TTL de cuotas `ACTIVE`. No se desplegaron Rules, Functions ni Storage.
+4. Los schedulers de auditoría, expiración de soportes y vencimientos ejecutaron ciclos naturales HTTP 200 posteriores al despliegue staging (06:18:08Z, 06:18:20Z y 06:23:08Z). No hubo invocaciones manuales.
+5. Tras repetir el preflight, se ejecutó `firebase deploy --only firestore:indexes --project micafe-pos`. Producción quedó con 56/56 índices compuestos `READY`; `relaciones.estado` quedó `COLLECTION_GROUP / ASCENDING / READY` y TTL de cuotas `ACTIVE`. No se desplegaron Rules, Functions ni Storage.
+6. En producción, auditoría y expiración de soportes respondieron HTTP 200 a las 06:43:08Z y 06:44:10Z. El scheduler de vencimientos respondió HTTP 500 a las 06:44:08Z mientras su índice aún estaba en construcción; después de quedar `READY`, su ciclo natural siguiente respondió HTTP 200 a las 06:59:09Z. No se forzó ninguna ejecución.
+7. La relectura postflight confirmó Data Access `DATA_READ` y `DATA_WRITE` sin exenciones. No se modificó la configuración de auditoría.
+8. Si el despliegue requiere rollback, conservar índices ya creados hasta validar que no hay consultas dependientes. No borrar datos de negocio ni deshabilitar Rules como parte del rollback. Deshabilitar el TTL detiene eliminaciones futuras, pero no restaura contadores de cuota ya expirados.
 
 ## Límites y pendientes
 
@@ -69,4 +72,4 @@ El segundo field override es `relaciones.estado`, que crea el índice ascendente
 - No certifica exportación, supresión o restauración con datos reales.
 - No completa la migración de las 113 Functions ni los seis schedulers que aún usan Compute.
 - No certifica un smoke autenticado productivo de la escritura de perfil; no se usó tenant real.
-- El corte productivo de índices debe completarse y verificarse después del merge; hasta entonces, el `FAILED_PRECONDITION` productivo de `relaciones.estado` permanece abierto.
+- La primera migración IAM de `saas-tenant-configuration` y la reconciliación de las 113 Functions/seis schedulers restantes de Compute siguen pendientes; `roles/editor` no se retiró.
