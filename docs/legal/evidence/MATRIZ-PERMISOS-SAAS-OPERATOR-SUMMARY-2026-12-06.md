@@ -76,6 +76,12 @@ denegación antes de promoverlo.
 
 ## Resultado del piloto en staging
 
+- **Secuencia de revisión:** el runtime, la identidad y el binding de staging
+  se desplegaron antes de abrir este PR. El responsable había autorizado el
+  piloto sintético solo en staging; aun así, el orden difiere del paso 3 del
+  plan del ADR, que indica revisar el PR antes de crear la identidad y el rol.
+  Se deja explícito para revisión técnica. No se extrapola esta excepción a
+  producción ni a otros codebases.
 - **Despliegue:** el 2026-12-06 a las `22:48:35Z`, la callable quedó `ACTIVE`
   con `saas-operator-summary-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
   La revisión `obtenerresumenoperadorsaas-00003-cal` quedó `READY` con 100 % del
