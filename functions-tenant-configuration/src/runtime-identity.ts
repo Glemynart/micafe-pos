@@ -1,5 +1,5 @@
 const STAGING_PROJECT_ID = "micafe-pos-staging";
-const STAGING_SERVICE_ACCOUNT = "saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com";
+const STAGING_SERVICE_ACCOUNT = "saas-tenant-config-runtime@micafe-pos-staging.iam.gserviceaccount.com";
 
 /** Emulator discovery has no cloud identity; only the reviewed staging target is allowlisted. */
 export function obtenerCuentaRuntimeTenantConfiguration(projectId: string | undefined): string | undefined {

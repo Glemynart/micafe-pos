@@ -5,7 +5,7 @@ import { obtenerCuentaRuntimeTenantConfiguration } from "./runtime-identity";
 test("asigna la identidad dedicada solo al proyecto staging revisado", () => {
   assert.equal(
     obtenerCuentaRuntimeTenantConfiguration("micafe-pos-staging"),
-    "saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+    "saas-tenant-config-runtime@micafe-pos-staging.iam.gserviceaccount.com",
   );
 });
 

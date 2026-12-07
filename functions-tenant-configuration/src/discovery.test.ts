@@ -78,7 +78,7 @@ test("el manifiesto de staging declara la identidad runtime dedicada", async () 
   const endpoint = (manifest.endpoints as Record<string, unknown>).obtenerConfiguracionEmpresa;
   assert.ok(endpoint);
   assert.equal(
-    JSON.stringify(endpoint).includes("saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
+    JSON.stringify(endpoint).includes("saas-tenant-config-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
     true,
   );
 });
