@@ -79,7 +79,9 @@ denegación antes de promoverlo.
 - **Despliegue:** el 2026-12-06 a las `22:48:35Z`, la callable quedó `ACTIVE`
   con `saas-operator-summary-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
   La revisión `obtenerresumenoperadorsaas-00003-cal` quedó `READY` con 100 % del
-  tráfico. Producción no se modificó.
+  tráfico. El árbol del código y dependencias desplegados quedó registrado en
+  el commit `03282c3c5707c2915905362d4f815e8f4da62e4a`; no hubo cambios en esa
+  función entre el despliegue y ese commit. Producción no se modificó.
 - **Smoke autenticado:** desde una sesión autorizada del Backoffice de staging,
   `/backoffice` cargó el panorama operativo: 3 empresas sintéticas, 4 alertas y
   0 alertas críticas. La consola del navegador no registró errores ni avisos.
