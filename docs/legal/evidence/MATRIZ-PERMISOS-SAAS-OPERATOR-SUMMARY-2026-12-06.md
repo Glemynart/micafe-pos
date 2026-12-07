@@ -87,19 +87,31 @@ denegación antes de promoverlo.
   0 alertas críticas. La consola del navegador no registró errores ni avisos.
   No se abrió ninguna ficha individual ni se envió ningún comando.
 - **Auditoría Firestore:** después del despliegue, los Data Access logs
-  registraron 56 operaciones para la identidad runtime: 40
-  `BatchGetDocuments` y 16 `RunQuery`, todas autorizadas; no hubo operaciones
-  de escritura ni denegaciones. Se conservaron rutas y contenido de documentos
-  fuera de esta evidencia. La identidad runtime no está excluida de la auditoría.
+  registraron primero 56 operaciones para la identidad runtime: 40
+  `BatchGetDocuments` y 16 `RunQuery`, todas autorizadas. Después de la prueba
+  negativa sintética, el total observado en una ventana de seis horas fue 61:
+  43 `BatchGetDocuments`, 16 `RunQuery` y 2 `Commit`; los 61 eventos tuvieron
+  estado autorizado. Los dos commits corresponden al registro transaccional de
+  la denegación (evidencia append-only y obligación de auditoría). No se
+  registraron rutas ni contenido de documentos en esta evidencia. La identidad
+  runtime no está excluida de la auditoría.
+- **Prueba negativa autenticada:** se obtuvo desde el frontend verificado de
+  `micafe-pos-staging` una cuenta Auth temporal sintética, se comprobó que el
+  `aud` del ID token correspondía a `micafe-pos-staging` y se invocó la URI de
+  `obtenerResumenOperadorSaas` consultada en ese proyecto. La respuesta fue
+  HTTP `403`, `PERMISSION_DENIED`, como se esperaba para una identidad sin
+  registro ni facultad de plataforma. La cuenta sintética se eliminó
+  correctamente al finalizar; no se envió correo. La única persistencia de la
+  prueba son los dos registros técnicos de auditoría append-only ya contados
+  arriba, en staging. No se guardaron email, UID ni token.
 - **Pruebas:** build del codebase aislado y 5/5 pruebas de discovery pasaron;
   build de `functions` y 15/15 pruebas de resumen, autorización y auditoría
   pasaron. `npm audit` y `npm audit --omit=dev` en el codebase aislado reportaron
   0 vulnerabilidades luego de actualizar dependencias transitivas dentro de
   versiones compatibles.
-- **Límite:** el camino positivo ya está probado en staging. Las pruebas
-  unitarias de autorización negativa y del escritor de auditoría pasaron por
-  separado; no se probó la callable completa con un operador sintético no
-  autorizado ni se generó un evento append-only de prueba en staging.
+- **Límite:** los caminos positivo y negativo de esta callable están probados
+  en staging. La prueba negativa no sustituye pruebas de aislamiento entre
+  tenants para otras callables ni la auditoría de los demás codebases.
   `roles/editor` permanece en el proyecto para rollback; este piloto no completa
   el inventario de los demás codebases ni autoriza retirarlo.
 
