@@ -1,8 +1,11 @@
 # Preflight IAM — `saas-tenant-profile` — producción — 2026-12-06
 
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**Base inspeccionada:** `main@a13a5c20e60e61ee306a8a0d98b0ad6a6b7430fc`  
-**Proyecto:** `micafe-pos` (`882525811433`).  
+**Goal:** `G-SAAS-02 → M2 → E2.2`
+
+**Base inspeccionada:** `main@a13a5c20e60e61ee306a8a0d98b0ad6a6b7430fc`
+
+**Proyecto:** `micafe-pos` (`882525811433`).
+
 **Tipo de operación:** solo lectura. No se modificaron Functions, IAM, tráfico, Firestore, Rules ni Storage.
 
 ## Resultado del preflight

@@ -1,9 +1,13 @@
 # Postflight IAM — `saas-tenant-profile` — staging — 2026-12-06
 
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**PR:** [#734](https://github.com/Glemynart/micafe-pos/pull/734)  
-**SHA integrado:** `a13a5c20e60e61ee306a8a0d98b0ad6a6b7430fc`  
-**CI post-merge:** run `47742455985`, `SUCCESS` para ese SHA.  
+**Goal:** `G-SAAS-02 → M2 → E2.2`
+
+**PR:** [#734](https://github.com/Glemynart/micafe-pos/pull/734)
+
+**SHA integrado:** `a13a5c20e60e61ee306a8a0d98b0ad6a6b7430fc`
+
+**CI post-merge:** run `47742455985`, `SUCCESS` para ese SHA.
+
 **Entorno:** `micafe-pos-staging` (`192423427245`).
 
 ## Runtime y permisos
