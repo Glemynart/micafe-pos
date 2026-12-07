@@ -55,6 +55,39 @@
   sesión siguen pendientes. Exportación, supresión y restauración con datos
   reales no están certificadas.
 
+### Checkpoint post-merge PR #732 — IAM de `saas-operator-summary` en staging — 2026-12-06
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #732 se integró por squash en
+  `main@bfeec5e64b35e51b1b4a5b49c3600128dff45174`. El check requerido antes
+  del merge (`47727752249`) terminó `SUCCESS` para el HEAD
+  `1063db1e4bba6c737a4b93d3abe6ed0fef99ba6f`, y el CI post-merge
+  (`47730537055`) también terminó `SUCCESS` para el SHA integrado.
+- Se migró solo `obtenerResumenOperadorSaas` en staging a
+  `saas-operator-summary-runtime@micafe-pos-staging.iam.gserviceaccount.com`,
+  con el rol custom de Firestore acotado documentado en la matriz del piloto.
+  La revisión quedó `READY` con 100 % de tráfico. El smoke positivo autenticado
+  de Backoffice cargó el resumen sintético; el negativo con una identidad
+  temporal obtuvo `403 PERMISSION_DENIED` y esa identidad fue eliminada. Solo
+  quedan dos registros técnicos append-only de la denegación en staging.
+- La auditoría Firestore registró 61 eventos autorizados del runtime: 43
+  `BatchGetDocuments`, 16 `RunQuery` y 2 `Commit`. Una relectura de políticas
+  confirmó `DATA_READ` y `DATA_WRITE` sin `exemptedMembers` en staging y
+  producción. No se modificó producción, Rules ni Storage.
+- El inventario productivo sigue mostrando `obtenerResumenOperadorSaas` con la
+  identidad Compute predeterminada. Permanecen 114 Functions con Compute y
+  `roles/editor`, además de seis jobs Scheduler con OIDC de esa cuenta; el
+  acceso `actAs` y el retiro seguro de `roles/editor` siguen pendientes del
+  inventario completo y Policy Simulator. ADR-SAAS-105 no autoriza producción
+  para este codebase.
+- El siguiente paso aprobado del track IAM es seleccionar el siguiente
+  codebase por su matriz de operaciones, probarlo en staging y continuar la
+  migración gradual. No se cambia el alcance a producción ni se retira
+  `roles/editor` en este checkpoint.
+- El bundle legal v0.18 permanece publicado; Diana todavía debe declarar y
+  aceptar desde su sesión después de verificación independiente. Exportación,
+  supresión y restauración con datos reales siguen sin certificación.
+
 ### Checkpoint post-merge PR #729 — runtime IAM de plataforma, 2026-12-06
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
