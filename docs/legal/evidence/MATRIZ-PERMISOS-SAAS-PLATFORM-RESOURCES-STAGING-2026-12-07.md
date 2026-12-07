@@ -1,9 +1,9 @@
 # Matriz y preflight IAM — `saas-platform-resources` — staging — 2026-12-07
 
-**Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`  
-**ADR:** ADR-SAAS-105, alternativa C, migración gradual por codebase.  
-**Base de implementación:** `main@675cc758c7d43e06f38fb454d61e10fcaa618f84`.  
-**Alcance:** implementación y piloto sintético solo en `micafe-pos-staging`; no autoriza IAM, Functions ni despliegues en producción, Rules, Storage ni retiro de `roles/editor`.
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`
+- **ADR:** ADR-SAAS-105, alternativa C, migración gradual por codebase.
+- **Base de implementación:** `main@675cc758c7d43e06f38fb454d61e10fcaa618f84`.
+- **Alcance:** implementación y piloto sintético solo en `micafe-pos-staging`; no autoriza IAM, Functions ni despliegues en producción, Rules, Storage ni retiro de `roles/editor`.
 
 ## Codebase seleccionado
 
