@@ -20,9 +20,9 @@ El binding autorreferente `roles/iam.serviceAccountTokenCreator` se retiró de l
 
 ## Estado de índices en staging
 
-Se desplegó `firestore:indexes` únicamente a `micafe-pos-staging`; no se desplegaron Rules. El proyecto reportó 54/54 índices compuestos `READY` y dos field overrides. Los cuatro índices que estaban causando errores en `reconciliarAuditoriaPlataformaSaas` y `expirarSoportesSaas` quedaron `READY`; el field index `relaciones.estado` con `COLLECTION_GROUP / ASCENDING` también quedó `READY`.
+Se desplegó `firestore:indexes` únicamente a `micafe-pos-staging`; no se desplegaron Rules. El proyecto reportó 54/54 índices compuestos `READY` y dos field overrides. Los cuatro índices compuestos relevantes para obligaciones y soporte quedaron `READY`; el field index `relaciones.estado` con `COLLECTION_GROUP / ASCENDING` también quedó `READY`.
 
-Las ejecuciones naturales de `reconciliarAuditoriaPlataformaSaas` y `reconciliarVencimientosComercialesSaas` respondieron HTTP 200 a las 05:23:16Z y 05:23:10Z. `expirarSoportesSaas` devolvió HTTP 500 a las 05:23:20Z porque su índice todavía estaba `CREATING` en ese instante; luego el índice quedó `READY`. Sus siguientes ciclos respondieron HTTP 200 a las 05:28:06Z y 05:33:08Z. `reconciliarAuditoriaPlataformaSaas` también respondió HTTP 200 a las 05:28:10Z. No se forzaron ejecuciones, pues los jobs cambian estados. La comprobación del siguiente ciclo natural de quince minutos de `reconciliarVencimientosComercialesSaas` queda pendiente.
+Las ejecuciones naturales de `reconciliarAuditoriaPlataformaSaas` y `reconciliarVencimientosComercialesSaas` respondieron HTTP 200 a las 05:23:16Z y 05:23:10Z. `expirarSoportesSaas` devolvió HTTP 500 a las 05:23:20Z porque su índice todavía estaba `CREATING` en ese instante; luego el índice quedó `READY`. Sus siguientes ciclos respondieron HTTP 200 a las 05:28:06Z y 05:33:08Z. `reconciliarAuditoriaPlataformaSaas` respondió HTTP 200 a las 05:28:10Z. El siguiente ciclo natural de quince minutos de `reconciliarVencimientosComercialesSaas` respondió HTTP 200 a las 05:38:21Z. No se forzaron ejecuciones, pues los jobs cambian estados.
 
 ## Diferencias de producción
 
@@ -36,7 +36,7 @@ La comparación read-only entre `firestore.indexes.json` y Firestore productivo 
 | `ventas` | `empresaId ASC`, `clienteId ASC`, `schemaVersion ASC`, `estado ASC` |
 | `privacidad_entradas_publicas` | `estado ASC`, `receivedAt ASC` |
 
-Entre los faltantes está el índice `COLLECTION_GROUP / ASCENDING` para `relaciones.estado`, también definido como field override en el manifiesto. El scheduler productivo `reconciliarVencimientosComercialesSaas` lo requiere; hasta desplegarlo y verlo `READY`, el error `FAILED_PRECONDITION` de ese scheduler sigue siendo un bloqueo real.
+Entre los faltantes está el índice `COLLECTION_GROUP / ASCENDING` para `relaciones.estado`, también definido como field override en el manifiesto. El scheduler productivo `reconciliarVencimientosComercialesSaas` lo requiere; su ejecución natural de las 05:29:01Z falló con `FAILED_PRECONDITION` porque el índice no existe en producción. Hasta desplegarlo y verlo `READY`, ese error sigue siendo un bloqueo real.
 
 Producción tiene además dos índices que no están en el manifiesto y deben preservarse:
 
