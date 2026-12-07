@@ -35,11 +35,11 @@ async function port() {
   return address.port;
 }
 
-test("saas-tenant-profile descubre exactamente una callable Gen2 sin Secrets", async () => {
+async function discover(extraEnv: Record<string, string> = {}) {
   const selectedPort = await port();
   const child = spawn(process.execPath, [bin], {
     cwd: root,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(selectedPort) },
+    env: { ...process.env, ...extraEnv, FUNCTIONS_CONTROL_API: "true", PORT: String(selectedPort) },
   });
   after(() => child.kill());
   let result: any;
@@ -51,8 +51,23 @@ test("saas-tenant-profile descubre exactamente una callable Gen2 sin Secrets", a
     await new Promise((done) => setTimeout(done, 100));
   }
   assert.ok(result);
+  return result;
+}
+
+test("saas-tenant-profile descubre exactamente una callable Gen2 sin Secrets", async () => {
+  const result = await discover();
   assert.deepEqual(Object.keys(result.endpoints), ["registrarPerfilComercialBodegaV1"]);
   assert.deepEqual(result.endpoints.registrarPerfilComercialBodegaV1.region, ["us-central1"]);
   assert.deepEqual(result.params ?? [], []);
   assert.equal(JSON.stringify(result).toLowerCase().includes("secret"), false);
+});
+
+test("el endpoint aislado declara la identidad runtime dedicada para staging", async () => {
+  const result = await discover({ GCLOUD_PROJECT: "micafe-pos-staging" });
+  const endpoint = result.endpoints.registrarPerfilComercialBodegaV1;
+  assert.ok(endpoint);
+  assert.equal(
+    JSON.stringify(endpoint).includes("saas-tenant-profile-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
+    true,
+  );
 });
