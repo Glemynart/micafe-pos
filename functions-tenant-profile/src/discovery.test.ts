@@ -62,12 +62,22 @@ test("saas-tenant-profile descubre exactamente una callable Gen2 sin Secrets", a
   assert.equal(JSON.stringify(result).toLowerCase().includes("secret"), false);
 });
 
-test("el endpoint aislado declara la identidad runtime dedicada para staging", async () => {
+test("el endpoint aislado declara la identidad runtime dedicada de staging", async () => {
   const result = await discover({ GCLOUD_PROJECT: "micafe-pos-staging" });
   const endpoint = result.endpoints.registrarPerfilComercialBodegaV1;
   assert.ok(endpoint);
   assert.equal(
     JSON.stringify(endpoint).includes("saas-tenant-profile-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
+    true,
+  );
+});
+
+test("el endpoint declara la identidad runtime dedicada de producción solo para ese proyecto", async () => {
+  const result = await discover({ GCLOUD_PROJECT: "micafe-pos" });
+  const endpoint = result.endpoints.registrarPerfilComercialBodegaV1;
+  assert.ok(endpoint);
+  assert.equal(
+    JSON.stringify(endpoint).includes("saas-tenant-profile-runtime@micafe-pos.iam.gserviceaccount.com"),
     true,
   );
 });
