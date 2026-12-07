@@ -10,16 +10,19 @@ function exigirAuth(request: { auth?: { uid: string; token: Record<string, unkno
   return request.auth;
 }
 
-export const listarRecursosPlataformaSaas = onCall({ region: REGION }, async (request) => {
-  const auth = exigirAuth(request);
-  const db = getFirestore();
-  await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
-  const data = request.data as { recurso: RecursoPlataforma; limite?: number; estado?: string; empresaId?: string; cursor?: string };
-  if (data.recurso === "operadores") {
-    await autorizarPlataforma(db, auth.uid, auth.token, "OPERADORES_GOBERNAR");
-  }
-  return listarRecursosPlataforma(db, data.recurso, {
-    ...data,
-    ...(data.recurso === "soporte" ? { operadorUid: auth.uid } : {}),
+export function crearListarRecursosPlataformaSaas(serviceAccount?: string) {
+  const options = serviceAccount ? { region: REGION, serviceAccount } : { region: REGION };
+  return onCall(options, async (request) => {
+    const auth = exigirAuth(request);
+    const db = getFirestore();
+    await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
+    const data = request.data as { recurso: RecursoPlataforma; limite?: number; estado?: string; empresaId?: string; cursor?: string };
+    if (data.recurso === "operadores") {
+      await autorizarPlataforma(db, auth.uid, auth.token, "OPERADORES_GOBERNAR");
+    }
+    return listarRecursosPlataforma(db, data.recurso, {
+      ...data,
+      ...(data.recurso === "soporte" ? { operadorUid: auth.uid } : {}),
+    });
   });
-});
+}
