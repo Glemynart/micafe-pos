@@ -1,0 +1,9 @@
+title: SaaS Tenant Profile Runtime
+description: Minimum Firestore data permissions for the Bodega tenant profile callable; no Auth, Storage, Scheduler, IAM, or infrastructure permissions.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.list
+  - datastore.entities.create
+  - datastore.entities.update
