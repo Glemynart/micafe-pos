@@ -10,9 +10,16 @@ function exigirAuth(request: { auth?: { uid: string; token: Record<string, unkno
   return request.auth;
 }
 
-export const obtenerResumenOperadorSaas = onCall({ region: REGION }, async (request) => {
-  const auth = exigirAuth(request);
-  const db = getFirestore();
-  await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
-  return consultarResumenOperadorSaas(db);
-});
+export function crearObtenerResumenOperadorSaas(serviceAccount?: string) {
+  return onCall({
+    region: REGION,
+    ...(serviceAccount ? { serviceAccount } : {}),
+  }, async (request) => {
+    const auth = exigirAuth(request);
+    const db = getFirestore();
+    await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
+    return consultarResumenOperadorSaas(db);
+  });
+}
+
+export const obtenerResumenOperadorSaas = crearObtenerResumenOperadorSaas();
