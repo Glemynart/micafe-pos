@@ -39,15 +39,18 @@ Las dos llamadas sin token respondieron HTTP `401`. En una ventana de cuatro hor
 
 Firebase CLI aseguró las APIs requeridas para Functions v2 y generó las identidades de servicio de Pub/Sub y Eventarc en staging. No se cambió contenido de Firestore, Rules, Storage ni tráfico de otros codebases.
 
-## Smoke autenticado incompleto
+## Smoke autenticado sintético (2026-12-07)
 
-- El control del navegador integrado falló al inicializar el kernel (`failed to write kernel assets`, `os error 3`), incluso después de reiniciarlo y de liberar espacio en el disco.
-- Se intentó un smoke sintético programático. Firebase Auth devolvió `auth/api-key-not-valid` usando la configuración pública del cliente de staging (`projectId=micafe-pos-staging`). No se pudo distinguir entre clave inactiva y restricciones de API/referrer.
-- Los usuarios Auth y documentos `saas_operadores` sintéticos de los intentos se eliminaron; las ejecuciones reportaron cero fallos de limpieza. No se invocó la ruta de denegación, por lo que no quedó evento sintético de auditoría.
-- `apikeys.googleapis.com` no estaba habilitada. No se habilitó ni se modificó la clave para evitar ampliar el alcance del corte.
+- Prueba ejecutada con Playwright Chromium independiente contra `micafe-pos-staging`; resultado **1/1 PASS**.
+- El usuario sintético inició sesión desde `/backoffice/login`, obtuvo el contexto autorizado y abrió el Dashboard. No se usó Edge ni se leyó una sesión humana.
+- `listarRecursosPlataformaSaas` leyó `planes` y respondió HTTP 200 desde `listarrecursosplataformasaas-00004-rod`.
+- El mismo operador, con `PLATAFORMA_CONSULTAR` pero sin `OPERADORES_GOBERNAR`, recibió HTTP 403 `PERMISSION_DENIED` al consultar `operadores`.
+- `consultarAuditoriaPlataformaSaas` respondió HTTP 200 y devolvió el hecho sintético `FACULTAD_AUSENTE`, resultado `DENEGADO`, facultad `OPERADORES_GOBERNAR`. La lectura directa de Firestore confirmó el mismo hecho.
+- Se borraron la cuenta Auth y el documento `saas_operadores` del usuario sintético; la prueba verificó su ausencia. El evento de auditoría inmutable permanece como evidencia sintética.
+- Cloud Logging para la cuenta runtime mostró 20 entradas Data Access Firestore en la ventana revisada: 13 `BatchGetDocuments`, 3 `RunQuery` y 4 `Commit`; las 25 comprobaciones de permiso asociadas (19 lectura, 6 escritura) fueron concedidas y no hubo denegaciones IAM. Las solicitudes a las revisiones activas registraron lectura 200, rechazo de facultad 403, consulta de auditoría 200 y la llamada anónima 401 previa. No hubo entradas `severity>=ERROR` en las dos funciones.
+- El kernel del navegador integrado siguió fallando con `os error 3`, pero el Chromium independiente completó el flujo. Un intento previo con REST directo dio `auth/api-key-not-valid`; el inicio real desde la app de staging sí autenticó correctamente. No se modificó la API key ni sus restricciones. `apikeys.googleapis.com` sigue deshabilitada y no se necesitó habilitarla para certificar este smoke.
 
-**Resultado:** el código y el despliegue staging están listos, pero el piloto IAM queda **desplegado, no certificado** hasta completar una lectura autenticada de `planes`, una denegación por `OPERADORES_GOBERNAR`, verificar su registro de auditoría y revisar logs de esa ventana.
-
+**Resultado:** el piloto IAM de `saas-platform-resources` queda **VERIFICADO EN STAGING** para inicio de sesión, lectura autorizada, denegación por facultad, registro de auditoría y uso de la identidad runtime dedicada. Esto no certifica la migración global ni autoriza cambios en producción; `roles/editor` de Compute se conserva para rollback.
 ## Límites
 
 - No se hicieron cambios de IAM ni despliegues en `micafe-pos` (producción).
