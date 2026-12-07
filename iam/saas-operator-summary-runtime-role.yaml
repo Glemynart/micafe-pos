@@ -1,0 +1,9 @@
+title: SaaS Operator Summary Runtime
+description: Minimum Firestore data permissions for the read-only platform summary and its denial-audit path. Project-scoped Firestore permissions; no Auth, Storage, IAM, or infrastructure permissions.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.list
+  - datastore.entities.create
+  - datastore.entities.update

@@ -6,6 +6,7 @@ import { createServer } from "node:http";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, sep } from "node:path";
+import { obtenerCuentaRuntimeOperatorSummary } from "./runtime-identity";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const sourceRoot = resolve(here, "..");
@@ -110,4 +111,22 @@ test("saas-auth ya no declara obtenerResumenOperadorSaas", async () => {
   const manifest = await discover(resolve(workspaceRoot, "functions"));
   const endpoints = manifest.endpoints as Record<string, unknown>;
   assert.equal(Object.hasOwn(endpoints, "obtenerResumenOperadorSaas"), false);
+});
+
+test("runtime dedicado solo para staging; Emulator local no necesita identidad real", () => {
+  assert.equal(
+    obtenerCuentaRuntimeOperatorSummary("micafe-pos-staging"),
+    "saas-operator-summary-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+  );
+  assert.equal(obtenerCuentaRuntimeOperatorSummary(undefined), undefined);
+  assert.equal(obtenerCuentaRuntimeOperatorSummary("demo-micafe-pos-staging"), undefined);
+});
+
+test("bloquea producción y proyectos no aprobados para este piloto", () => {
+  for (const projectId of ["micafe-pos", "micafe-pos-preview"]) {
+    assert.throws(
+      () => obtenerCuentaRuntimeOperatorSummary(projectId),
+      /OPERATOR_SUMMARY_RUNTIME_PROJECT_UNSUPPORTED/,
+    );
+  }
 });
