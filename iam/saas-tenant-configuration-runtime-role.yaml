@@ -1,0 +1,6 @@
+title: SaaS Tenant Configuration Runtime
+description: Minimum data-read permissions for the tenant configuration callable in the staging pilot.
+stage: BETA
+includedPermissions:
+  - datastore.entities.get
+  - firebaseauth.users.get
