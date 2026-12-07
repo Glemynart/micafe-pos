@@ -1,7 +1,7 @@
 # Matriz IAM — `saas-tenant-configuration` — staging
 
-**Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`  
-**Decisión:** ADR-SAAS-105, alternativa C, migración gradual por codebase.  
+**Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`
+**Decisión:** ADR-SAAS-105, alternativa C, migración gradual por codebase.
 **Alcance:** implementación y piloto en `micafe-pos-staging`; no incluye producción ni retirar `roles/editor`.
 
 ## Superficie
