@@ -13,10 +13,12 @@
   Compute predeterminada. Su última actualización observada fue
   `2026-10-23T23:10:46.741126630Z`.
 - El proyecto de staging tiene auditoría Firestore `DATA_READ` y `DATA_WRITE`
-  bajo `datastore.googleapis.com`. La verificación inmediatamente anterior al
-  despliegue encontró dos excepciones de auditoría; ninguna corresponde a la
-  cuenta Compute previa ni a la cuenta runtime del piloto. No se modificaron
-  esas excepciones.
+  bajo `datastore.googleapis.com`. Una relectura directa de la configuración
+  de auditoría confirmó cero `exemptedMembers` para ambos tipos. La misma
+  comprobación read-only en producción también confirmó `DATA_READ` y
+  `DATA_WRITE` sin excepciones. No se modificó la política de auditoría de
+  ninguno de los proyectos. Esta comprobación corrige el conteo previo, que
+  trató un valor nulo como una excepción.
 - El inventario productivo también encontró una `obtenerResumenOperadorSaas`
   `ACTIVE`, aún con la cuenta Compute predeterminada, última actualización
   `2026-10-25T06:38:10.468152998Z`. `main` incluye cambios posteriores en la
