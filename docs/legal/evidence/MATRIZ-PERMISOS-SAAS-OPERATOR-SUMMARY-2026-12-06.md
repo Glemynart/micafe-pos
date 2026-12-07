@@ -1,7 +1,7 @@
 # Matriz runtime IAM — `saas-operator-summary` — 2026-12-06
 
-**Goal:** `G-SAAS-02 → M2 → E2.2`  
-**ADR:** ADR-SAAS-105, migración gradual por codebase  
+**Goal:** `G-SAAS-02 → M2 → E2.2`
+**ADR:** ADR-SAAS-105, migración gradual por codebase
 **Alcance aprobado ahora:** implementación, Emulator y piloto solo en `micafe-pos-staging`; producción permanece bloqueada para este codebase.
 
 ## Codebase y preflight staging
