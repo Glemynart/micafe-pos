@@ -203,7 +203,7 @@ jobs:
         working-directory: functions-platform-resources
 
       - name: Discovery y module-load del codebase Platform resources
-        run: npm run test:discovery && npm run test:module-load
+        run: npm run test:discovery && npm run test:module-load && npm run test:runtime-identity
         working-directory: functions-platform-resources
 
       - name: Build del codebase Tenant configuration

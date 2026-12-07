@@ -14,13 +14,16 @@ function exigirAuth(request: { auth?: { uid: string; token: Record<string, unkno
  * Proyección backend-only de ADR-SAAS-012. No declara Secrets ni realiza
  * escrituras durante una lectura ordinaria.
  */
-export const consultarAuditoriaPlataformaSaas = onCall({ region: REGION }, async (request) => {
-  const auth = exigirAuth(request);
-  const db = getFirestore();
-  await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
-  const data = request.data as { filtro?: unknown; limite?: number; cursor?: unknown };
-  if (data.cursor !== undefined && typeof data.cursor !== "string") {
-    throw new HttpsError("invalid-argument", "CURSOR_INVALIDO");
-  }
-  return consultarAuditoriaPlataforma(db, validarFiltroAuditoria(data.filtro), data.limite, data.cursor);
-});
+export function crearConsultarAuditoriaPlataformaSaas(serviceAccount?: string) {
+  const options = serviceAccount ? { region: REGION, serviceAccount } : { region: REGION };
+  return onCall(options, async (request) => {
+    const auth = exigirAuth(request);
+    const db = getFirestore();
+    await autorizarPlataforma(db, auth.uid, auth.token, "PLATAFORMA_CONSULTAR");
+    const data = request.data as { filtro?: unknown; limite?: number; cursor?: unknown };
+    if (data.cursor !== undefined && typeof data.cursor !== "string") {
+      throw new HttpsError("invalid-argument", "CURSOR_INVALIDO");
+    }
+    return consultarAuditoriaPlataforma(db, validarFiltroAuditoria(data.filtro), data.limite, data.cursor);
+  });
+}
