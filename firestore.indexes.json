@@ -217,6 +217,14 @@
       ]
     },
     {
+      "collectionGroup": "eventos",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "activo", "order": "ASCENDING" },
+        { "fieldPath": "fecha", "order": "ASCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "auditoria_logs",
       "queryScope": "COLLECTION",
       "fields": [
@@ -346,6 +354,15 @@
       "fields": [
         { "fieldPath": "agregado.id", "order": "ASCENDING" },
         { "fieldPath": "agregado.tipo", "order": "ASCENDING" },
+        { "fieldPath": "registradoEn", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "saas_auditoria",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "agregado.tipo", "order": "ASCENDING" },
+        { "fieldPath": "agregado.id", "order": "ASCENDING" },
         { "fieldPath": "registradoEn", "order": "DESCENDING" }
       ]
     },
