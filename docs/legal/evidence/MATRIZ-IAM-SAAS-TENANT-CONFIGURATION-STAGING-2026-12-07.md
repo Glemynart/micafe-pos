@@ -25,15 +25,15 @@ Consultas ejecutadas el 2026-12-06 (hora Colombia), en `micafe-pos-staging`
 | Cuenta candidata | `saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com`, aún no existe |
 | Rol candidato | `projects/micafe-pos-staging/roles/saasTenantConfigurationRuntime`, aún no existe |
 | Auditoría Firestore | `DATA_READ` y `DATA_WRITE` activos para `datastore.googleapis.com`; sin exenciones |
+| Permisos testables | `datastore.entities.get` y `firebaseauth.users.get` disponibles, ambos `SUPPORTED` |
+| Rollback runtime actual | La política IAM incluye la cuenta Compute predeterminada en `roles/editor` |
 | Proyecto/identidad de consulta | `micafe-pos-staging`; credencial local del operador del proyecto |
 
 No se intentó enumerar llaves porque la cuenta candidata aún no existe. La
-consulta de permisos testables de IAM excedió la ventana de lectura y se
-interrumpió; antes de crear el rol se debe repetir ese chequeo en el proyecto.
-La documentación vigente de Google clasifica `datastore.entities.get` y
-`firebaseauth.users.get` como `SUPPORTED` para roles personalizados, pero esa
-referencia no reemplaza comprobar que ambas aparecen como testables en este
-proyecto. La consulta se repetirá antes de crear el rol.
+consulta paginada de permisos testables devolvió ambos permisos como
+disponibles y `SUPPORTED` en el proyecto. La cuenta y rol candidatos no existen,
+por lo que no hay claves ni bindings nuevos que auditar. La identidad Compute
+continúa vinculada con `roles/editor`, requerido para el rollback del piloto.
 
 ## Justificación por código
 
