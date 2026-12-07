@@ -94,3 +94,7 @@ El rollback consiste en volver a desplegar el codebase con la identidad Compute 
 - [`getUser` del Admin SDK de Firebase](https://firebase.google.com/docs/auth/admin/manage-users#get_a_user).
 - [IAM `queryTestablePermissions`](https://docs.cloud.google.com/iam/docs/reference/rest/v1/permissions/queryTestablePermissions): el nivel de compatibilidad omitido tiene el valor por defecto `SUPPORTED`.
 - [Compatibilidad de permisos con roles personalizados](https://docs.cloud.google.com/iam/docs/custom-roles-permissions-support): `datastore.entities.get` y `firebaseauth.users.get` figuran `SUPPORTED`; confirmar disponibilidad testable en el proyecto en el preflight antes de crear el rol.
+
+## Resultado del gate post-despliegue
+
+El preflight se completó en `micafe-pos-staging`: la callable usa el runtime dedicado, los permisos coinciden con esta matriz, el smoke autenticado sintético pasó y la limpieza quedó verificada. No hubo cambios en producción, Rules ni Storage. El detalle del postflight, auditoría y límites está en [evidencia de cierre del piloto](POSTFLIGHT-IAM-SAAS-TENANT-CONFIGURATION-STAGING-2026-12-07.md).
