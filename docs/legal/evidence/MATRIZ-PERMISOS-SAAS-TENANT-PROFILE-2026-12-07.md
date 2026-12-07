@@ -20,8 +20,8 @@ Consultas ejecutadas el 2026-12-06 (hora Colombia), con el proyecto indicado exp
 | `micafe-pos-staging`, Functions v2/us-central1 | 146 funciones; una `registrarPerfilComercialBodegaV1` activa |
 | Runtime actual de esa callable | `192423427245-compute@developer.gserviceaccount.com` |
 | Última actualización observada | `2026-12-01T02:52:07Z` |
-| Identidad propuesta | `saas-tenant-profile-runtime@micafe-pos-staging.iam.gserviceaccount.com`, no existe |
-| Rol propuesto | `saasTenantProfileRuntime`, no existe |
+| Identidad propuesta | `saas-tenant-profile-runtime@micafe-pos-staging.iam.gserviceaccount.com`, aún no existía al capturar el preflight |
+| Rol propuesto | `saasTenantProfileRuntime`, aún no existía al capturar el preflight |
 | Auditoría Firestore | `DATA_READ` y `DATA_WRITE` habilitados; cero `exemptedMembers` |
 
 Este preflight no creó recursos ni alteró bindings, auditoría o tráfico.
@@ -52,16 +52,18 @@ El helper compartido también intenta `getAuth().getUser(uid)`, pero captura cua
 
 No contiene `datastore.entities.delete`, permisos de Auth, Storage, Scheduler, Cloud Run, IAM, Secrets ni despliegue. Firestore IAM se asigna al proyecto y no sustituye las verificaciones tenant-aware de la callable. `roles/editor` de Compute se mantiene durante la transición para rollback.
 
-## Secuencia posterior al merge
+## Resultado post-merge del piloto en staging
 
-1. Repetir el preflight contra `micafe-pos-staging` y comprobar que `DATA_READ`/`DATA_WRITE` siguen activas sin exenciones.
-2. Crear la cuenta runtime y el rol definidos en esta matriz, sin claves administradas por usuario.
-3. Vincular el rol únicamente a la identidad dedicada.
-4. Desplegar solo `functions:saas-tenant-profile` en staging desde el SHA integrado.
-5. Confirmar identidad, revisión `READY`, 100 % de tráfico, respuesta autenticada sintética, negativos por rol/tenant y ausencia de errores de autorización.
-6. Si un permiso necesario no está en la matriz, detener el piloto; no ampliar el rol automáticamente.
+Después del merge de PR #734, el piloto se completó en `micafe-pos-staging`:
 
-Producción, Rules, Storage, otros codebases, Scheduler, service agents y retiro de `roles/editor` quedan fuera de este PR. La siguiente migración a producción requiere preflight, autorización operativa y rollback propios.
+1. La relectura confirmó `DATA_READ`/`DATA_WRITE` sin exenciones.
+2. Se creó la cuenta runtime sin claves administradas por usuario.
+3. Se asignó `saasTenantProfileRuntime` únicamente a esa cuenta; el rol contiene los cinco permisos de Firestore indicados.
+4. Se desplegó solo `functions:saas-tenant-profile` desde el SHA integrado.
+5. La callable quedó `READY` con 100 % de tráfico en una nueva revisión. El smoke autenticado sintético verificó escritura, replay idempotente y restauración de los campos comerciales; la identidad Auth/membresía temporales se eliminaron. El acceso sin autenticación devolvió `401`.
+6. La auditoría registró las lecturas y escrituras bajo la identidad dedicada sin denegaciones en la ventana comprobada. Los detalles y límites están en [postflight de staging](POSTFLIGHT-IAM-SAAS-TENANT-PROFILE-STAGING-2026-12-06.md).
+
+El runtime productivo requiere un PR separado que agregue la identidad exacta de `micafe-pos`, seguido de preflight y despliegue limitados al mismo codebase. Rules, Storage, otros codebases, Scheduler, service agents y retiro de `roles/editor` siguen fuera de esa operación.
 
 ## Validación local reproducible
 
@@ -70,7 +72,7 @@ Producción, Rules, Storage, otros codebases, Scheduler, service agents y retiro
 - `firebase.cmd --project demo-tenant-profile emulators:exec --only firestore "npm.cmd --prefix functions-tenant-profile run test:emulator"`: 1 PASS, 0 FAIL; el caso sintético verificó transacción, auditoría/evento, conservación de estado DEMO y replay idempotente.
 - `npm.cmd audit --prefix functions-tenant-profile`: 0 vulnerabilidades después de actualizar dependencias transitivas dentro de los rangos permitidos por el lockfile. No se cambiaron dependencias directas.
 
-El piloto en staging aún no se ha ejecutado y no se considera probado hasta completar la secuencia posterior al merge.
+La evidencia del piloto se refiere a `main@a13a5c20e60e61ee306a8a0d98b0ad6a6b7430fc` y a la revisión de staging indicada en el postflight. La matriz no certifica producción ni autoriza retirar el binding compartido `roles/editor`.
 
 ## Fuentes de permisos
 

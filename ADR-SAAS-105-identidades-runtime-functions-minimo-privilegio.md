@@ -171,3 +171,21 @@ mantendrá la identidad compartida y sus bindings para rollback. Esta etapa
 reduce los permisos runtime de una sola callable; no resuelve por sí sola la
 capacidad `actAs` heredada de `roles/editor` ni certifica ausencia de
 impersonación.
+
+## Autorización operativa específica: `saas-tenant-profile` en producción
+
+El 2026-12-06, el responsable autorizó continuar con el trabajo de IAM en
+producción dentro del alcance aprobado por ADR-SAAS-105. Para `saas-tenant-profile`,
+esto cubre preparar e integrar el mapeo explícito de proyecto a una cuenta
+runtime productiva, crear en `micafe-pos` una cuenta y un rol custom con los
+cinco permisos Firestore ya probados en staging, vincular el rol solo a esa
+cuenta, desplegar exclusivamente `functions:saas-tenant-profile` y verificar
+runtime, estado, tráfico, auditoría y un smoke seguro. No autoriza ampliar el
+rol por conveniencia ni ejecutar operaciones de negocio sobre el tenant de
+Diana.
+
+El despliegue requiere el PR de código integrado, un preflight repetido contra
+`main`, confirmación de `DATA_READ`/`DATA_WRITE` sin exenciones y rollback a la
+identidad Compute mientras se conserva su binding `roles/editor`. La autorización
+no incluye cambiar Rules, Storage, Scheduler, agentes de servicio, otros
+codebases, exportación/supresión de datos reales ni retirar `roles/editor`.
