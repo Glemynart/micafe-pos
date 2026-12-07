@@ -22,7 +22,7 @@ test("Emulator y discovery local no necesitan identidad de nube", () => {
 });
 
 test("bloquea proyectos no revisados", () => {
-  for (const projectId of ["micafe-pos-preview", "micafe-pos-dev"]) {
+  for (const projectId of ["micafe-pos-preview", "micafe-pos-dev", "toString", "__proto__", "constructor"]) {
     assert.throws(
       () => obtenerCuentaRuntimeTenantProfile(projectId),
       /TENANT_PROFILE_RUNTIME_PROJECT_UNSUPPORTED/,
