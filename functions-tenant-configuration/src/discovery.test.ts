@@ -40,7 +40,12 @@ test("el manifiesto declara solo obtenerConfiguracionEmpresa y cero Secrets", as
   const port = await freePort();
   const child = spawn(process.execPath, [firebaseFunctionsBin], {
     cwd: sourceRoot,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
+    env: {
+      ...process.env,
+      GCLOUD_PROJECT: "demo-tenant-configuration",
+      FUNCTIONS_CONTROL_API: "true",
+      PORT: String(port),
+    },
     stdio: "pipe",
   });
   after(() => child.kill());
@@ -54,6 +59,28 @@ test("el manifiesto declara solo obtenerConfiguracionEmpresa y cero Secrets", as
   for (const forbidden of ["operational_pin_pepper", "wompi_events_secret", "dusema_", "email_invitation_token_pepper", "secretenvironmentvariables"]) {
     assert.equal(serialized.includes(forbidden), false);
   }
+});
+
+test("el manifiesto de staging declara la identidad runtime dedicada", async () => {
+  const port = await freePort();
+  const child = spawn(process.execPath, [firebaseFunctionsBin], {
+    cwd: sourceRoot,
+    env: {
+      ...process.env,
+      GCLOUD_PROJECT: "micafe-pos-staging",
+      FUNCTIONS_CONTROL_API: "true",
+      PORT: String(port),
+    },
+    stdio: "pipe",
+  });
+  after(() => child.kill());
+  const manifest = await waitForManifest(port);
+  const endpoint = (manifest.endpoints as Record<string, unknown>).obtenerConfiguracionEmpresa;
+  assert.ok(endpoint);
+  assert.equal(
+    JSON.stringify(endpoint).includes("saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com"),
+    true,
+  );
 });
 
 test("el cutover local deja la callable fuera de saas-auth", async () => {

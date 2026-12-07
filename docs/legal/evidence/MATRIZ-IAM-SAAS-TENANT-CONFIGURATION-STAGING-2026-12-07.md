@@ -1,0 +1,74 @@
+# Matriz IAM — `saas-tenant-configuration` — staging
+
+**Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`  
+**Decisión:** ADR-SAAS-105, alternativa C, migración gradual por codebase.  
+**Alcance:** implementación y piloto en `micafe-pos-staging`; no incluye producción ni retirar `roles/editor`.
+
+## Superficie
+
+- Codebase: `saas-tenant-configuration`.
+- Endpoint: `obtenerConfiguracionEmpresa`, callable `us-central1`, Node.js 22.
+- No declara Secrets ni hace escrituras.
+- `runtime-identity.ts` permite solo `micafe-pos-staging`; Emulator y `demo-*` no reciben identidad. Producción y proyectos desconocidos fallan cerrados hasta un corte separado.
+- Cuenta de staging prevista: `saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
+- Rol personalizado previsto: [`saasTenantConfigurationRuntime`](../../../iam/saas-tenant-configuration-runtime-role.yaml), con `datastore.entities.get` y `firebaseauth.users.get`.
+
+## Preflight read-only de staging
+
+Consultas ejecutadas el 2026-12-06 (hora Colombia), en `micafe-pos-staging`
+(`192423427245`), sin cambios de recursos:
+
+| Comprobación | Resultado |
+| --- | --- |
+| Revisión Cloud Run activa | `obtenerconfiguracionempresa-00002-pib`, `Ready=True` |
+| Identidad runtime actual | `192423427245-compute@developer.gserviceaccount.com` |
+| Cuenta candidata | `saas-tenant-configuration-runtime@micafe-pos-staging.iam.gserviceaccount.com`, aún no existe |
+| Rol candidato | `projects/micafe-pos-staging/roles/saasTenantConfigurationRuntime`, aún no existe |
+| Auditoría Firestore | `DATA_READ` y `DATA_WRITE` activos para `datastore.googleapis.com`; sin exenciones |
+| Proyecto/identidad de consulta | `micafe-pos-staging`; credencial local del operador del proyecto |
+
+No se intentó enumerar llaves porque la cuenta candidata aún no existe. La
+consulta de permisos testables de IAM excedió la ventana de lectura y se
+interrumpió; antes de crear el rol se debe repetir ese chequeo en el proyecto.
+La documentación vigente de Google clasifica `datastore.entities.get` y
+`firebaseauth.users.get` como `SUPPORTED` para roles personalizados, pero esa
+referencia no reemplaza comprobar que ambas aparecen como testables en este
+proyecto. La consulta se repetirá antes de crear el rol.
+
+## Justificación por código
+
+El handler llama `exigirTenantActivo`, `leerConfiguracionEmpresa` y, solo si la configuración solicita `reports`, `resolverModulosInicialesDelPlan`. Las lecturas son `DocumentReference.get()` sobre estas rutas:
+
+- `empresas/{empresaId}` y `membresias/{empresaId_uid}` para validar tenant y membresía.
+- `saas_legal_release_controls/{empresaId}` y `empresas/{empresaId}/aceptacionesLegales/{aceptacionId}` para exigir una aceptación legal vigente.
+- `suscripciones/{empresaId}`, `suscripciones/{empresaId}/relaciones/_vigente`, la relación contractual referenciada y, en el camino legacy, `planes/{planId}/versiones/{planVersion}` para validar el contrato actual.
+- `saas_legal_tenant_annexes/{empresaId}`, `saas_export_contact_authorities/{empresaId}` y `saas_export_contact_designations/{empresaId}` para reconstruir el snapshot vigente del anexo.
+- `configuraciones/{empresaId}` para devolver configuración.
+- Con el módulo `reports`, `suscripciones/{empresaId}/concesionesCapacidad/{concesionId}` y su subdocumento `revocaciones/adr-saas-095`, además de `empresas/{empresaId}`.
+
+El recorrido no usa queries, `collectionGroup`, `list`, transacciones, batch writes ni escritura. La matriz de permisos SaaS establece `datastore.entities.get` para una lectura puntual; no se concede `datastore.entities.list`, permisos de escritura ni `datastore.databases.get` para transacciones.
+
+`validarMembresiaActiva` también llama `getAuth().getUser(uid)`. Aunque descarta la respuesta y captura el error, la llamada forma parte del camino ejecutado; por eso se incluye `firebaseauth.users.get`, que permite consultar un usuario pero no crear, actualizar ni eliminar usuarios. La autorización del tenant sigue dependiendo de la membresía Firestore validada. No se conceden permisos de administración de Auth.
+
+## Gate de despliegue pendiente
+
+Antes de crear la cuenta o binding, este PR debe integrarse y el preflight de staging debe confirmar:
+
+1. Solo el codebase de tenant configuration cambiará runtime.
+2. La identidad no tiene claves administradas por usuario.
+3. IAM `list-testable-permissions` confirma que ambos permisos aparecen disponibles y `SUPPORTED`; el rol personalizado contiene exclusivamente `datastore.entities.get` y `firebaseauth.users.get`.
+4. El binding de proyecto apunta solo a la nueva identidad; Compute conserva `roles/editor` para rollback.
+5. Firestore Data Access conserva `DATA_READ`/`DATA_WRITE`, sin exenciones.
+
+Tras el despliegue, verificar revisión `Ready`, identidad runtime, callable con usuario sintético autorizado, rechazo sin autenticación, aislamiento frente a tenant ajeno, ausencia de permisos denegados en Audit Logs y que la configuración devuelta mantenga la proyección de módulos vigente. No usar la cuenta real de Diana ni mutar su tenant.
+
+## Rollback y límites
+
+El rollback consiste en volver a desplegar el codebase con la identidad Compute previa mientras `roles/editor` siga vinculado. No retirar el rol de Compute ni eliminar la nueva cuenta/binding sin buscar primero sus consumidores. Este piloto no cambia Rules, Storage, Functions de otros codebases, proyectos productivos, datos de negocio ni aceptación legal. Un smoke staging no prueba separación IAM por tenant: esa frontera sigue dependiendo del handler, las Rules y sus pruebas.
+
+## Fuentes
+
+- [Firebase Functions v2 `HttpsOptions.serviceAccount`](https://firebase.google.com/docs/reference/functions/2nd-gen/node/firebase-functions.https.httpsoptions#httpshttpsoptionsserviceaccount): configura la cuenta con la que ejecuta la Function.
+- [Permisos IAM de Firestore](https://docs.cloud.google.com/iam/docs/roles-permissions/firestore).
+- [`getUser` del Admin SDK de Firebase](https://firebase.google.com/docs/auth/admin/manage-users#get_a_user).
+- [Compatibilidad de permisos con roles personalizados](https://docs.cloud.google.com/iam/docs/custom-roles-permissions-support): `datastore.entities.get` y `firebaseauth.users.get` figuran `SUPPORTED`; confirmar disponibilidad testable en el proyecto en el preflight antes de crear el rol.
