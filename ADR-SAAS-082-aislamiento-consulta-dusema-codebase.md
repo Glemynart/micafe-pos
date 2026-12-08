@@ -90,6 +90,16 @@ Estas validaciones no autorizan deploy, cambios de IAM/Secrets, smoke productivo
 
 El responsable del proyecto aprobó explícitamente la Opción 1 el 2026-10-15 y autorizó implementar el límite de codebase y abrir un PR aislado. Esta aceptación no modifica las restricciones de despliegue ni de datos indicadas arriba.
 
+## Autorización operativa posterior — staging sintético — 2026-12-08
+
+El responsable aprobó posteriormente el despliegue de `saas-dusema-platform`
+únicamente en `micafe-pos-staging`, después de un PR revisable, con una cuenta
+runtime dedicada, permisos mínimos, acceso a los seis Secrets limitado por
+recurso y prueba sintética. Se pueden reutilizar las versiones existentes; no
+se leen ni se registran sus valores. La prueba no consultará el tenant real de
+Diana. Esta autorización no incluye producción, Rules, Storage, otros
+codebases, cambios al binding comercial ni escrituras de tenants reales.
+
 ## Referencias
 
 - `firebase.json` — manifiestos de `saas-auth`, `saas-dusema-binding` y `saas-bodega-operations`.
