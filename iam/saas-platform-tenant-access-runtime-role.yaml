@@ -1,0 +1,10 @@
+title: SaaS Platform Tenant Access Runtime
+description: Minimum Firestore and Firebase Auth permissions for platform tenant detail and initial credential reissue callables. Secret access is granted separately on OPERATIONAL_PIN_PEPPER only.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.list
+  - datastore.entities.create
+  - datastore.entities.update
+  - firebaseauth.users.get

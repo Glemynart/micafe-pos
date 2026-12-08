@@ -43,6 +43,16 @@ No se incorpora `datastore.entities.delete`, Auth de creación/actualización, n
 - Compute conserva `roles/editor` y el acceso al secreto para rollback. El cambio de runtime debe limitarse a `functions:saas-platform-tenant-access`; el resto de identidades y workloads queda fuera.
 - El inventario global, los seis jobs Scheduler, las cuentas de build, service agents, las claves Firebase Admin SDK sin consumidor identificado y el Policy Simulator siguen siendo gates abiertos para cualquier retiro global de `roles/editor`.
 
+## Preparación local de implementación — rama no integrada
+
+- La base actualizada es `main@ae537776c8511443190a4bb78f2df55008623a04`, luego del merge documental de #749. Sus checks de PR terminaron `SUCCESS`; el post-merge `47958521547` seguía en ejecución durante esta captura.
+- `functions-platform-tenant-access/src/runtime-identity.ts` asigna ambas Functions a `saas-platform-tenant-runtime@micafe-pos-staging.iam.gserviceaccount.com` solo para `micafe-pos-staging`; Emulator/discovery no fija identidad y otros proyectos reales fallan cerrado. El ID de cuenta tiene 28 caracteres; Google exige 6–30 caracteres, minúsculas, números y guiones ([documentación oficial](https://docs.cloud.google.com/iam/docs/service-accounts-create)).
+- El rol custom `iam/saas-platform-tenant-access-runtime-role.yaml` contiene exactamente `datastore.databases.get`, `datastore.entities.get/list/create/update` y `firebaseauth.users.get`. El permiso de Secret Manager se mantiene fuera del rol y requiere un binding `roles/secretmanager.secretAccessor` limitado al secreto `OPERATIONAL_PIN_PEPPER`.
+- `functions-platform-tenant-access/src/index.ts` aplica la identidad a las dos Functions, conservando el Secret solo en la reemisión. El workflow CI ejecuta el test de mapping fail-closed y la lista exacta del rol.
+- Validación local posterior al cambio: build TypeScript PASS; discovery 2/2 PASS; module-load 1/1 PASS; runtime IAM/rol 4/4 PASS; `git diff --check` PASS.
+- `npm audit --omit=dev` encontró inicialmente 2 vulnerabilidades críticas y 8 moderadas en dependencias transitivas. `npm audit fix` sin `--force` actualizó el lockfile y dejó 0 críticas y 7 moderadas. No se hicieron cambios de rangos en `package.json` ni actualizaciones forzadas; las 7 moderadas son un pendiente independiente que no se debe presentar como resuelto.
+- Ninguna identidad/rol fue creada ni se modificó IAM o Functions en la nube. El siguiente paso, tras integrar el PR de código, es repetir el preflight en staging, crear la cuenta y rol custom, conceder Secret Accessor solo en el secreto citado, desplegar exclusivamente `functions:saas-platform-tenant-access` y probar con datos sintéticos. Compute queda intacta para rollback.
+
 ## Fuentes internas revisadas
 
 - `ADR-SAAS-105-identidades-runtime-functions-minimo-privilegio.md`.

@@ -7,18 +7,21 @@ import { autorizarPlataforma, type TokenPlataforma } from "../../functions/src/p
 import type { EnvelopePlataforma } from "../../functions/src/platform/contracts";
 import { obtenerDetalleEmpresaPlataforma } from "../../functions/src/platform/tenant-access-detail";
 import { reemitirCredencialInicialTemporalTenant } from "../../functions/src/platform/tenant-access-reemision";
+import { obtenerCuentaRuntimePlatformTenantAccess } from "./runtime-identity";
 
 if (!getApps().length) initializeApp();
 
 const REGION = "us-central1";
 const PIN_PEPPER = defineSecret("OPERATIONAL_PIN_PEPPER");
+const serviceAccount = obtenerCuentaRuntimePlatformTenantAccess(process.env.GCLOUD_PROJECT);
+const runtimeOptions = serviceAccount ? { serviceAccount } : {};
 
 function exigirAuth(request: { auth?: { uid: string; token: Record<string, unknown> } | null }) {
   if (!request.auth) throw new HttpsError("unauthenticated", "AUTH_REQUIRED");
   return request.auth;
 }
 
-export const obtenerDetalleEmpresaPlataformaSaas = onCall({ region: REGION }, async (request) => {
+export const obtenerDetalleEmpresaPlataformaSaas = onCall({ region: REGION, ...runtimeOptions }, async (request) => {
   const auth = exigirAuth(request);
   const db = getFirestore();
   await autorizarPlataforma(db, auth.uid, auth.token as TokenPlataforma, "PLATAFORMA_CONSULTAR");
@@ -27,7 +30,7 @@ export const obtenerDetalleEmpresaPlataformaSaas = onCall({ region: REGION }, as
   return obtenerDetalleEmpresaPlataforma(db, data.empresaId);
 });
 
-export const reemitirCredencialInicialTemporalSaas = onCall({ region: REGION, secrets: [PIN_PEPPER] }, async (request) => {
+export const reemitirCredencialInicialTemporalSaas = onCall({ region: REGION, secrets: [PIN_PEPPER], ...runtimeOptions }, async (request) => {
   const auth = exigirAuth(request);
   const db = getFirestore();
   await autorizarPlataforma(db, auth.uid, auth.token as TokenPlataforma, "LIFECYCLE_GOBERNAR");
