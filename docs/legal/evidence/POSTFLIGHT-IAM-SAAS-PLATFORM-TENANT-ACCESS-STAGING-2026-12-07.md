@@ -37,16 +37,17 @@ El CLI terminó `Deploy complete`; el comando no incluyó otros codebases, Rules
 | `obtenerDetalleEmpresaPlataformaSaas` | `ACTIVE` | Node.js 22 | `saas-platform-tenant-runtime@micafe-pos-staging.iam.gserviceaccount.com` | `5b5e6ca8-b33e-4b08-a368-99e4570112da` | `2026-12-08T02:18:09Z` |
 | `reemitirCredencialInicialTemporalSaas` | `ACTIVE` | Node.js 22 | `saas-platform-tenant-runtime@micafe-pos-staging.iam.gserviceaccount.com` | `5b5e6ca8-b33e-4b08-a368-99e4570112da` | `2026-12-08T02:18:11Z` |
 
-La política Data Access de Firestore verificada en el preflight previo mantiene `DATA_READ` y `DATA_WRITE` para `datastore.googleapis.com`, sin exenciones. En las últimas cuatro horas, Cloud Logging devolvió seis entradas `INFO`/`NOTICE` de `obtenerdetalleempresaplataformasaas` alrededor del despliegue, cero entradas `severity>=ERROR` para el servicio y cero eventos Data Access atribuibles a la identidad runtime.
+La política Data Access de Firestore verificada en el preflight previo mantiene `DATA_READ` y `DATA_WRITE` para `datastore.googleapis.com`, sin exenciones. En la verificación inicial posterior al despliegue y anterior al smoke, Cloud Logging mostró actividad `INFO`/`NOTICE` de `obtenerdetalleempresaplataformasaas`, cero entradas `severity>=ERROR` para el servicio y aún ningún evento Data Access atribuible a la identidad runtime.
 
-## Smoke autenticado: pendiente
+## Smoke autenticado de solo lectura — 2026-12-08
 
-- El smoke positivo de la callable de solo lectura no se completó. Tanto el conector de navegador integrado como su sesión Node informaron `failed to write kernel assets: El sistema no puede encontrar la ruta especificada (os error 3)` antes de exponer una pestaña. Restablecer la sesión no corrigió el fallo.
-- La consulta de logs solo mostró actividad `INFO`/`NOTICE` alrededor del despliegue y ninguna consulta de Data Access atribuible a la nueva identidad. Por tanto, no hay evidencia de que `obtenerDetalleEmpresaPlataformaSaas` haya completado una lectura después del despliegue.
-- No se llamó `reemitirCredencialInicialTemporalSaas`; no se reemitió ni expuso un PIN, no se crearon cuentas temporales y no se consultó un tenant real.
-- El despliegue y las asignaciones IAM están verificados; el uso positivo del rol runtime **no** está verificado. El piloto queda **DESPLEGADO — SMOKE AUTENTICADO PENDIENTE**, no `VERIFICADO`.
+- Se reutilizó la sesión autorizada existente en Edge y se abrió el detalle del fixture retenido `E2_2-BODEGA-STAGING-FIXTURE`. La página mostró el identificador sintético, estado de empresa y datos de suscripción/provisionamiento; esos datos se leyeron en la UI y no se copiaron a esta evidencia.
+- Cloud Run registró dos solicitudes `POST` HTTP 200 a `obtenerdetalleempresaplataformasaas` alrededor de `2026-12-08T07:49:15Z`. Cloud Logging registró 24 eventos Firestore Data Access atribuibles a `saas-platform-tenant-runtime`: 18 `BatchGetDocuments` y 6 `RunQuery`; `status.code` estuvo ausente en los 24 eventos y no se observaron errores Cloud Run para el servicio en la ventana consultada.
+- El uso autenticado de `PLATAFORMA_CONSULTAR`, la respuesta de detalle y las lecturas del runtime están **VERIFICADOS** para `obtenerDetalleEmpresaPlataformaSaas` y el fixture sintético.
+- No se llamó `reemitirCredencialInicialTemporalSaas`; no se reemitió ni expuso un PIN, no se crearon cuentas temporales y no se consultó un tenant real. La reemisión sigue sin smoke positivo porque ese flujo cambiaría credenciales y produciría escrituras.
+- El panel separado “Tenant Dusema” mostró un error genérico. Su callable `consultarTenantDusemaSaas` no aparece en el inventario de Functions de staging (`gcloud functions list` no la devolvió). Esta superficie está fuera de las dos Functions de `saas-platform-tenant-access`; no es un fallo del rol runtime del piloto. No se desplegó ni se modificó esa integración.
 
-Para cerrar el piloto falta ejecutar una invocación autenticada de solo lectura como operador con `PLATAFORMA_CONSULTAR`, limitada al fixture retenido `E2_2-BODEGA-STAGING-FIXTURE`, y observar la respuesta autorizada y eventos Firestore atribuibles a la identidad runtime. Si se requiere cambiar o crear cualquier cuenta/dato sintético, ese cambio debe quedar dentro del propio smoke, con limpieza comprobada y sin tocar el control del tenant.
+**Resultado:** el corte IAM de lectura de `saas-platform-tenant-access` queda **VERIFICADO EN STAGING** para autenticación, autorización de consulta y acceso Firestore con la identidad dedicada. La callable de reemisión no se ejecutó y no se certifica con este smoke. El aviso del panel Dusema requiere un preflight y alcance separados.
 
 ## Límites y pendientes globales
 
