@@ -21,6 +21,13 @@
 - Alcance de la aprobación: identidad runtime dedicada, permisos mínimos, secretos ya existentes por referencia, corrección de vulnerabilidades críticas, PR revisable y despliegue únicamente en `micafe-pos-staging` con validación sintética.
 - No autoriza leer valores de Secret Manager, consultar el tenant real de Diana, cambiar Rules/Storage, desplegar otros codebases ni modificar producción. El Goal sigue ACTIVO y este trabajo no completa el Trial del cliente.
 
+## Control de App Hosting productivo — 2026-12-08
+
+- App Hosting tiene los lanzamientos automáticos **habilitados** para `main`. Una pestaña nueva de Firebase Console confirmó este estado; la lectura previa que los mostraba inhabilitados era obsoleta.
+- Los merges de #753 (`facdf4d7a6c00323d4c9fb78bd60b098140f5651`) y #754 (`5805b405bcf7bb8211640c9dae99ef1eb9e565a1`) originaron `build-2026-12-08-005` y `build-2026-12-08-006`. Ambos terminaron `SUCCESS`; el build 006 está listo y sirve el 100 % del tráfico. Estos rollouts solo actualizaron App Hosting, no Functions, Rules ni Storage.
+- Para conservar rollouts automáticos de la aplicación y evitar builds por cambios aislados de documentación o codebases backend, se guardó el filtro “Compilar solo si los cambios están en”: `app/**`, `components/**`, `contexts/**`, `hooks/**`, `lib/**`, `public/**`, `package.json`, `package-lock.json`, `pnpm-workspace.yaml`, `next.config.mjs`, `postcss.config.mjs`, `tsconfig.json`, `next-env.d.ts`, `firebase.json`, `apphosting.yaml`, `components.json`, `middleware.ts`, `proxy.ts` e `instrumentation.ts`. La consola mostró el filtro persistido y el control Guardar deshabilitado; esta configuración no produjo otro build.
+- No se inició un despliegue manual ni se cambiaron Functions, Rules o Storage. El único ajuste productivo adicional fue el filtro de disparadores de App Hosting descrito arriba.
+
 ## Alcance
 
 ### Checkpoint IAM — preflight read-only de `saas-platform-tenant-access` en staging — 2026-12-07
