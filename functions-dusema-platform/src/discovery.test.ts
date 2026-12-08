@@ -97,6 +97,7 @@ test("el cierre de imports reutiliza autoridades canonicas y excluye agregadores
     resolve(platformRoot, "audit.ts"),
     resolve(platformRoot, "contracts.ts"),
     resolve(platformRoot, "dusema-s2s-client.ts"),
+    resolve(platformRoot, "dusema-query-runtime-identity.ts"),
   ];
   for (const file of required) assert.equal(sourceFiles.includes(file), true, file);
 

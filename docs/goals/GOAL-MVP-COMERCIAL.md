@@ -15,6 +15,12 @@
 - **Fuente de autorización:** `AUTORIZACIÓN DE EJECUCIÓN — G-SAAS-02`
 - **Decisiones comerciales preservadas:** precio público anual `1.800.000 COP`; oferta específica aprobada para Bodega `1.600.000 COP` por el año, pago manual, Trial estándar de 30 días y excepción individual de 15 días solo para Distribuidora Las Jiménez según ADR-SAAS-087; todos los módulos disponibles y un Espacio operativo interno. La oferta del tenant no cambia el precio público del Plan.
 
+## Ampliación aprobada — consulta Dusema de solo lectura
+
+- El 2026-12-08 el responsable aprobó incorporar a `M2 → E2.2` el release operativo de `consultarTenantDusemaSaas`, porque la tarjeta “Tenant Dusema” del Backoffice no tenía backend en staging.
+- Alcance de la aprobación: identidad runtime dedicada, permisos mínimos, secretos ya existentes por referencia, corrección de vulnerabilidades críticas, PR revisable y despliegue únicamente en `micafe-pos-staging` con validación sintética.
+- No autoriza leer valores de Secret Manager, consultar el tenant real de Diana, cambiar Rules/Storage, desplegar otros codebases ni modificar producción. El Goal sigue ACTIVO y este trabajo no completa el Trial del cliente.
+
 ## Alcance
 
 ### Checkpoint IAM — preflight read-only de `saas-platform-tenant-access` en staging — 2026-12-07

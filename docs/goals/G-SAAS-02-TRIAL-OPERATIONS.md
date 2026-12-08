@@ -78,8 +78,13 @@ La observación de solo lectura del proyecto `micafe-pos` a las
   `saas-tenant-credential-recovery` 1 y `saas-tenant-profile` 1. El
   `firebase.json` versionado declara 20 codebases; no hay Functions desplegadas
   en `saas-dusema-binding`, `saas-dusema-platform` ni
-  `saas-platform-financial-account-provisioning`. Los dos primeros están fuera
-  del Goal Café Atrato. La ausencia del último deja sin callable productiva
+  `saas-platform-financial-account-provisioning`. El 2026-12-08 se aprobó una
+  inclusión limitada de `saas-dusema-platform` en `G-SAAS-02 → M2 → E2.2`, solo
+  para habilitar la consulta administrativa de metadatos Dusema en staging con
+  identidad dedicada y validación sintética. `saas-dusema-binding` y
+  `saas-platform-financial-account-provisioning` permanecen fuera del Goal.
+  Esta aprobación no incluye producción ni consultas de tenants reales.
+  La ausencia del último codebase deja sin callable productiva
   `provisionarCuentaOperativaTenantSaas`; no se ha demostrado que bloqueara el
   catálogo o el acceso inicial de Diana.
 - **Aviso de solicitudes:** `notificarSolicitudVentaBodegaPendienteV1` no está

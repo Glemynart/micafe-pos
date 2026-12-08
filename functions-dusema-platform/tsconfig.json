@@ -19,7 +19,8 @@
     "../functions/src/platform/validation.ts",
     "../functions/src/platform/audit.ts",
     "../functions/src/platform/contracts.ts",
-    "../functions/src/platform/dusema-s2s-client.ts"
+    "../functions/src/platform/dusema-s2s-client.ts",
+    "../functions/src/platform/dusema-query-runtime-identity.ts"
   ],
   "exclude": ["src/**/*.test.ts", "lib", "node_modules"]
 }

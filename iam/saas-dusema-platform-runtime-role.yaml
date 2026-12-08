@@ -1,0 +1,9 @@
+title: SaaS Dusema Platform Runtime
+description: Minimum Firestore permissions for resolving a Dusema binding and recording its audit event. Secret access is granted separately, only on the six Dusema integration secrets.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.list
+  - datastore.entities.create
+  - datastore.entities.update
