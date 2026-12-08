@@ -30,6 +30,15 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #750 — IAM de `saas-platform-tenant-access` en staging — 2026-12-07
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #750 integró la identidad runtime fail-closed y el rol mínimo en `main@f29b0291dcd09a2a86bc2a8269f04d6881f93cfe`. CI post-merge [run 47964465261](https://github.com/Glemynart/micafe-pos/actions/runs/47964465261) terminó `success` para ese SHA.
+- En `micafe-pos-staging` se creó `saas-platform-tenant-runtime@micafe-pos-staging.iam.gserviceaccount.com`, con el rol custom `saasPlatformTenantAccessRuntime` de seis permisos Firestore/Auth y `roles/secretmanager.secretAccessor` solo sobre `OPERATIONAL_PIN_PEPPER`. No tiene claves administradas por usuario.
+- Se desplegó únicamente `functions:saas-platform-tenant-access` desde el SHA integrado. `obtenerDetalleEmpresaPlataformaSaas` y `reemitirCredencialInicialTemporalSaas` están `ACTIVE` en Node.js 22 bajo la nueva identidad. Compute conserva `roles/editor` para rollback.
+- **Estado: DESPLEGADO; smoke autenticado pendiente.** La automatización del navegador falló antes de abrir la sesión (`os error 3`) y Cloud Logging no mostró una invocación posterior atribuible a la identidad runtime. No se consultó el tenant real, no se reemitió PIN ni se crearon cuentas temporales; no se modificó producción. No declarar este piloto verificado hasta completar el smoke de solo lectura con el fixture retenido.
+- Evidencia y pendientes: [postflight staging de `saas-platform-tenant-access`](../legal/evidence/POSTFLIGHT-IAM-SAAS-PLATFORM-TENANT-ACCESS-STAGING-2026-12-07.md). La migración global, el inventario completo y la evaluación para retirar `roles/editor` siguen pendientes conforme a ADR-SAAS-105.
+
 ### Checkpoint IAM — preflight read-only de `saas-platform-tenant-access` en staging — 2026-12-07
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`; fuente `main@ea9a66a6d89af98e07308c057592e127a20808fd` (PR #743 integrado; el CI post-merge todavía figuraba `in_progress` al cerrar este preflight).
