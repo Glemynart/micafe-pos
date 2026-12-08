@@ -17,8 +17,11 @@ import {
   type DusemaTenantMetadata,
 } from "./dusema-s2s-client";
 import { exigirId } from "./validation";
+import { obtenerCuentaRuntimeDusemaPlatform } from "./dusema-query-runtime-identity";
 
 const REGION = "us-central1";
+const runtimeServiceAccount = obtenerCuentaRuntimeDusemaPlatform(process.env.GCLOUD_PROJECT);
+const runtimeOptions = runtimeServiceAccount ? { serviceAccount: runtimeServiceAccount } : {};
 const DUSEMA_S2S_ENVIRONMENT_PARAM = defineSecret("DUSEMA_S2S_ENVIRONMENT");
 const DUSEMA_TENANT_READ_FACULTAD = "DUSEMA_TENANT_CONSULTAR" as const;
 const DUSEMA_CONSULTA_TIPO = "ConsultarTenantDusema";
@@ -363,6 +366,7 @@ export const consultarTenantDusemaSaas = onCall(
       DUSEMA_S2S_ENVIRONMENT_PARAM,
       DUSEMA_S2S_PRIVATE_KEY_PARAM,
     ],
+    ...runtimeOptions,
   },
   async (request) => ejecutarConsultaTenantDusema({
     data: request.data,
