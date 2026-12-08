@@ -48,5 +48,5 @@ No se incorpora `datastore.entities.delete`, Auth de creación/actualización, n
 - `ADR-SAAS-105-identidades-runtime-functions-minimo-privilegio.md`.
 - `docs/legal/evidence/IAM-RUNTIME-PRODUCCION-READONLY-2026-12-07.md`.
 - `docs/legal/evidence/POSTFLIGHT-IAM-SAAS-PLATFORM-RESOURCES-STAGING-2026-12-07.md`.
-- `functions-platform-tenant-access/src/index.ts` y `functions-platform-tenant-access/src/runtime-identity.ts` (este último se incorporará en el siguiente PR de implementación).
+- `functions-platform-tenant-access/src/index.ts` y el patrón de mapping probado en `functions-platform-resources/src/runtime-identity.ts` y `functions-platform-resources/src/runtime-identity.test.ts`.
 - `functions/src/platform/tenant-access-detail.ts`, `functions/src/platform/tenant-access-reemision.ts`, `functions/src/credential-core/emitir-credencial-inicial.ts` y `functions/src/credential-core/provisionar-credencial-inicial-tenant.ts`.
