@@ -246,6 +246,7 @@ jobs:
           npm run build
           npm run test:discovery
           npm run test:module-load
+          npm run test:runtime-iam
         working-directory: functions-platform-tenant-access
 
       - name: Build, discovery y module-load del codebase Platform credential recovery
