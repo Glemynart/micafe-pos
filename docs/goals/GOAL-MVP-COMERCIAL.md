@@ -17,6 +17,14 @@
 
 ## Alcance
 
+### Checkpoint IAM — preflight read-only de `saas-platform-tenant-access` en staging — 2026-12-07
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`; fuente `main@ea9a66a6d89af98e07308c057592e127a20808fd` (PR #743 integrado; el CI post-merge todavía figuraba `in_progress` al cerrar este preflight).
+- La lectura metadata-only de `micafe-pos-staging` (`192423427245`) encontró activas `obtenerDetalleEmpresaPlataformaSaas` y `reemitirCredencialInicialTemporalSaas`, ambas con runtime y build en Compute. Su última actualización remota es del 2026-10-23; el commit #668 actualizó sus lockfiles el 2026-10-24, por lo que el próximo piloto debe desplegar el código integrado actual y confirmar su revisión exacta.
+- Firestore tiene `DATA_READ` y `DATA_WRITE` activos para `datastore.googleapis.com`, sin exenciones. Compute conserva `roles/editor`; el secreto `OPERATIONAL_PIN_PEPPER` tiene una versión habilitada y concede `roles/secretmanager.secretAccessor` únicamente a Compute. Aún no existen la identidad ni el rol custom de `saas-platform-tenant-access`.
+- La matriz derivada del código requiere Firestore `databases.get` y `entities.get/list/create/update`, Auth `firebaseauth.users.get` y acceso `secretmanager.versions.access` limitado a `OPERATIONAL_PIN_PEPPER`; no se identificó borrado Firestore en el camino de reemisión. Las consultas actuales usan Compute compartido, así que los eventos Data Access no se pueden atribuir a este codebase. No hubo errores `severity>=ERROR` de estas Functions en siete días.
+- No se modificaron IAM, Functions, datos, Rules, Storage ni producción. El preflight y sus límites están en [la evidencia de staging](../legal/evidence/PREFLIGHT-IAM-SAAS-PLATFORM-TENANT-ACCESS-STAGING-2026-12-07.md). Siguiente paso: implementar el mapping fail-closed de runtime y la matriz aprobada; antes del piloto repetir auditoría/IAM, usar exclusivamente un tenant sintético y mantener Compute para rollback. No retirar `roles/editor` hasta completar el inventario global y Policy Simulator.
+
 ### Checkpoint post-merge PR #738/#739 — IAM de `saas-tenant-configuration` en staging
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
