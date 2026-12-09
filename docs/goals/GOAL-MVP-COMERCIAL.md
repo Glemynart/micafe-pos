@@ -36,6 +36,17 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #762 — IAM de `saas-operational-auth` en staging — 2026-12-09
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #762 quedó integrado por squash en `main@264ce5d07b0f717eaf884e8f50196bcb36ab1fd9`; CI del PR (`48291729705`) y CI post-merge ([`48297953985`](https://github.com/Glemynart/micafe-pos/actions/runs/48297953985)) terminaron `SUCCESS`.
+- Se desplegó solo `functions:saas-operational-auth` a `micafe-pos-staging`. `autenticarOperativo` está `ACTIVE` en Node.js 22 bajo `saas-operational-auth-runtime`; tras activar auditoría de acceso al secreto y redeplegar la misma Function, `autenticaroperativo-00005-muj` recibe el 100 % del tráfico (actualización `2026-12-09T18:49:58Z`).
+- El rol runtime contiene seis permisos Firestore/Auth aprobados; el rol de firma se limita a `iam.serviceAccounts.signBlob` en la cuenta runtime. `OPERATIONAL_PIN_PEPPER` está limitado al recurso secreto, aunque su política contiene tres identidades autorizadas (runtime operativo, runtime de tenant access y Compute). No se leyó el secreto.
+- El smoke sintético rechazó una credencial inválida y aceptó la temporal hasta el paso de activación directa; se canceló la activación y el tenant `E2_2-OPAUTH-SMOKE-20261209-01` quedó suspendido, con trial sin cambios y credencial pendiente.
+- Firestore Data Access registró los nueve eventos del smoke original y dos consultas del smoke negativo posterior; no hubo denegaciones ni errores `ERROR` de Cloud Run en las dos horas revisadas. Secret Manager Data Access `DATA_READ` se habilitó solo en staging y se observaron dos lecturas del secreto bajo la identidad dedicada; el valor nunca se leyó ni imprimió.
+- El inventario del 2026-12-09 actualiza la cifra histórica: producción tiene 133 Functions, 113 con Compute en runtime; staging tiene 147, 118 con Compute en runtime. Las 133/147 también declaran Compute como identidad de build y hay seis Scheduler OIDC con esa cuenta en cada proyecto. Compute conserva `roles/editor`; no es seguro retirarlo hasta migrar y verificar runtimes, builds y jobs. Policy Simulator no cubre todos los recursos observados. No se modificó producción, Rules, Storage ni aceptación contractual.
+- Evidencia: [postflight de `saas-operational-auth` en staging](../legal/evidence/POSTFLIGHT-IAM-SAAS-OPERATIONAL-AUTH-STAGING-2026-12-09.md) e [inventario IAM actual de Functions y workloads](../legal/evidence/INVENTARIO-IAM-COMPUTE-STAGING-PRODUCCION-2026-12-09.md).
+
 ### Checkpoint PR #756/#757/#758 y piloto IAM parcial en staging — `saas-platform-financial-account-provisioning` — 2026-12-08
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
