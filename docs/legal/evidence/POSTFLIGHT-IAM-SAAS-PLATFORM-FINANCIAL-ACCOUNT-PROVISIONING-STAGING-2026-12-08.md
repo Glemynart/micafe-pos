@@ -35,17 +35,18 @@ Tras repetir el preflight read-only y esperar el CI post-merge:
 ## Smoke sintético y resultado
 
 - El endpoint callable sin autenticación respondió HTTP `401` con `UNAUTHENTICATED`.
-- Se usó la sesión autorizada ya abierta en el Backoffice de staging. La empresa inspeccionada fue únicamente el fixture sintético retenido `E2_2-BODEGA-STAGING-FIXTURE`.
-- La ficha muestra estado de empresa `suspendida` y suscripción `suspended`. El código de la callable exige estado empresarial `trial` o `activa` y rechaza los demás con `EMPRESA_NO_OPERATIVA`.
-- El intento autenticado con clave `smoke-iam-20261209` y nombre sintéticos llegó al runtime dedicado. Data Access registró, alrededor de `2026-12-09T01:47:39Z`, llamadas `BatchGetDocuments`, `RunQuery` y `Rollback` bajo esa identidad. No se observó un evento `Firestore.Commit` bajo la cuenta en la ventana revisada; no hubo confirmación de creación y la transacción abortada no escribió la cuenta ni sus recibos. El código rechaza el estado suspendido con `EMPRESA_NO_OPERATIVA`.
-- La prueba muestra que el runtime obtiene acceso de lectura y que un fallo de precondición aborta la transacción sin commit. **No demuestra el camino autorizado de escritura, la creación de recibos, el replay idempotente ni la evidencia de auditoría de éxito.**
-- No se reactivó el fixture, no se creó otra empresa y no se intentó usar un tenant real. La interfaz quedó de nuevo en `/backoffice`.
+- Se usó la sesión autorizada de Backoffice de staging y se creó, por el flujo canónico de Bootstrap, el tenant sintético `E2_2-IAM-FINPROV-SMOKE-20261209` (`MVP_COMERCIAL` v2, trial estándar de 30 días). No se vinculó a una persona ni a un tenant Dusema real.
+- La primera ejecución autenticada de `provisionarCuentaOperativaTenantSaas`, con clave y nombre sintéticos, mostró el resultado **Cuenta operativa provisionada**. Cloud Audit Logs de Data Access registró a las `2026-12-09T04:18:19Z` dos `Firestore.Commit` exitosos bajo `saas-platform-finacct-runtime`: un commit con la cuenta y sus recibos de comando/idempotencia, y otro con la obligación y evidencia de auditoría. Los permisos observados incluyeron `datastore.entities.create` y, para el registro de auditoría, `datastore.entities.create/update`; no se imprimieron valores de documentos.
+- El segundo envío usó la misma clave operativa de negocio, pero la interfaz creó nuevos `commandId`, `idempotencyKey` y `correlationId` mediante `crypto.randomUUID()` en cada invocación. El servicio respondió `CUENTA_YA_EXISTE [409]`; Data Access registró `Rollback` a las `2026-12-09T04:18:41Z` y no registró un tercer `Commit`. Este resultado confirma rechazo del duplicado de clave de negocio, **no** un replay del mismo comando idempotente.
+- El replay con el mismo envelope está cubierto por la prueba existente `replay idempotente no duplica cuenta, comando ni auditoría` en `functions-platform-financial-account-provisioning/src/account-provisioning.test.ts`, integrada en el SHA desplegado y sus checks de CI. No se afirmó un replay autenticado contra staging porque la UI genera un envelope nuevo en cada envío.
+- Tras el smoke, se ejecutó **Suspender** por la acción canónica de lifecycle. Backoffice confirmó empresa `suspendida`, revisión 2; suscripción `trialing`, revisión 1. La credencial temporal permaneció pendiente de activación y no se utilizó. El tenant no quedó operativo.
+- El intento previo contra `E2_2-BODEGA-STAGING-FIXTURE` sigue siendo evidencia negativa: el lifecycle rechazó reactivarlo con `READINESS_COMERCIAL_INCOMPLETA [400]`, sin modificar su estado `suspendida` ni su suscripción `suspended`.
 
 ## Dictamen y siguiente condición
 
-**Resultado: IAM y despliegue staging completados; certificación positiva del piloto pendiente.** No se debe declarar completo el piloto hasta probar creación, recibos, replay idempotente y evidencia con una empresa sintética en estado `trial` o `activa`.
+**Resultado: camino positivo de escritura y evidencia de auditoría verificados en staging bajo la identidad dedicada; el tenant de smoke quedó suspendido.** La idempotencia de mismo-envelope está cubierta por la suite unitaria integrada y CI verde, pero no se hizo replay remoto contra staging porque el formulario genera claves nuevas en cada envío. Si se exige certificación integral del piloto en staging, falta una vía de smoke autorizada que reutilice exactamente el envelope sin leer ni reutilizar credenciales de sesión. El `409` observado no se presenta como fallo de idempotencia ni como prueba de replay.
 
-El fixture retenido está suspendido. Reactivarlo puede restaurar acceso a sus cuentas de prueba; por eso este postflight no lo hizo. El siguiente smoke necesita una empresa sintética operativa autorizada o una autorización operativa específica para reactivar temporalmente un fixture y devolverlo a su estado original. No se debe trasladar la prueba a Diana.
+No se omitió el lifecycle gate ni se alteró directamente la suscripción. No se usaron datos reales de clientes y no se trasladó la prueba a Diana.
 
 ## Límites preservados
 
