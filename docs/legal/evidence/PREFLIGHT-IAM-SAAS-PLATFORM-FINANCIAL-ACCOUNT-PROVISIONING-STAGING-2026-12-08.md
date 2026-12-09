@@ -26,7 +26,7 @@ Las consultas se ejecutaron con `--project=micafe-pos-staging` el 2026-12-08. No
 | Actualización / metadatos de fuente | `2026-10-23T23:10:03Z`; label de artefacto `f033aca2eb80e42f80a85dc0f7a0974f9c3f4c4d`, que no se interpreta como SHA de Git |
 | Secrets en configuración | Ninguno |
 | Scheduler / otros endpoints | No declarados por el codebase |
-| Cuenta runtime candidata | `saas-platform-financial-account-runtime@micafe-pos-staging.iam.gserviceaccount.com`; no existe al consultar |
+| Cuenta runtime candidata al preflight original | `saas-platform-financial-account-runtime@micafe-pos-staging.iam.gserviceaccount.com`; no existía al consultar. El ID excede el límite de creación y fue corregido en la reconciliación del 2026-12-09. |
 | Rol custom candidato | `saasPlatformFinancialAccountRuntime`; no existe al consultar |
 | `roles/editor` de Compute | Presente; se conserva para rollback |
 | Firestore Data Access | `DATA_READ` y `DATA_WRITE` activos para `datastore.googleapis.com`; sin miembros exentos en la política leída |
@@ -65,3 +65,9 @@ El rol candidateado contiene únicamente `datastore.databases.get` y `datastore.
 - El árbol runtime conserva siete hallazgos moderados transitivos en `glob`/`minimatch`/`uuid` y dependencias de `gaxios`/`google-gax`; la auditoría no reporta críticos o altos tras la actualización no forzada. El cambio de dependencias queda limitado al lockfile de este codebase.
 - El preflight y este cambio no autorizan producción, migración del build identity, cambio de otros codebases/jobs, retiro de `roles/editor`, Rules, Storage, aceptación legal, consulta o mutación de tenants reales.
 - La migración global sigue incompleta. El inventario productivo más reciente conserva 113/133 Functions con runtime Compute y el Policy Simulator no permite concluir que retirar `roles/editor` sea seguro.
+
+## Reconciliación post-merge — 2026-12-09
+
+- Después de integrar #756 en `main@cdeae436c4b6c17ca4d94b7d23b0c3cfee8b681f`, la revalidación confirmó que la Function seguía activa en staging bajo Compute, que la cuenta runtime y el rol custom aún no existían, que Compute conservaba `roles/editor`, que Firestore Data Access seguía con `DATA_READ`/`DATA_WRITE` sin exenciones y que no había errores `severity>=ERROR` del servicio en los últimos siete días.
+- El intento de crear `saas-platform-financial-account-runtime` fue rechazado por IAM con `INVALID_ARGUMENT` porque el ID tiene 39 caracteres (el límite es 30). La operación no creó la cuenta. Una lectura posterior confirmó que no existe ni la cuenta candidata ni el rol, y que no hay binding al runtime nuevo.
+- Se corrigió el nombre en código y pruebas a `saas-platform-finacct-runtime` (29 caracteres). Este cambio debe integrarse y validarse antes de crear IAM o desplegar. Hasta entonces no se modifican Function, Rules, datos ni otros recursos de staging; producción permanece intacta.
