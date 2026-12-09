@@ -12,8 +12,8 @@
 ## Despliegue y revisión activa
 
 - Se ejecutó únicamente `functions:saas-operational-auth` después de que #762 quedó integrado en `main`.
-- `autenticarOperativo` aparece `ACTIVE`, Gen 2, Node.js 22, región `us-central1`, actualización `2026-12-09T12:16:13Z`.
-- Cloud Run reporta la revisión lista `autenticaroperativo-00004-yut`, `Ready=True`, con 100 % del tráfico. La cuenta runtime observada es `saas-operational-auth-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
+- `autenticarOperativo` aparece `ACTIVE`, Gen 2, Node.js 22, región `us-central1`, actualización `2026-12-09T18:49:58Z`.
+- Cloud Run reporta la revisión lista `autenticaroperativo-00005-muj`, `Ready=True`, con 100 % del tráfico. La cuenta runtime observada es `saas-operational-auth-runtime@micafe-pos-staging.iam.gserviceaccount.com`.
 - La URI observada es `https://autenticaroperativo-qn7mt3dyyq-uc.a.run.app`.
 
 ## IAM efectivo observado
@@ -34,19 +34,24 @@ El acceso a Secret Manager está limitado al secreto nombrado `OPERATIONAL_PIN_P
 ## Auditoría y smoke sintético
 
 - La política de auditoría de staging tiene `DATA_READ` y `DATA_WRITE` para `datastore.googleapis.com`, sin exenciones. La búsqueda de eventos nativos de Firestore se hizo con `protoPayload.serviceName="firestore.googleapis.com"` y la identidad runtime dedicada.
-- En la ventana del smoke se observaron nueve eventos Firestore: cinco `BatchGetDocuments`, dos `RunQuery` y dos `Commit`, entre `2026-12-09T12:32:56Z` y `2026-12-09T12:33:12Z`; no hubo permisos denegados. No se imprimieron datos de documentos.
-- Los logs de Cloud Run del servicio `autenticaroperativo` mostraron 15 entradas en la ventana consultada, cero con severidad `ERROR`; se observaron dos verificaciones de callable y un evento `operational_auth_direct_activation_required`.
-- El smoke negativo con una credencial sintética incorrecta fue rechazado con el mensaje genérico de credenciales inválidas.
+- En la ventana del smoke original se observaron nueve eventos Firestore: cinco `BatchGetDocuments`, dos `RunQuery` y dos `Commit`, entre `2026-12-09T12:32:56Z` y `2026-12-09T12:33:12Z`; no hubo permisos denegados. No se imprimieron datos de documentos.
+- Tras el despliegue de la revisión `00005-muj`, el smoke negativo adicional generó dos eventos `RunQuery` bajo la identidad runtime, a las `18:46:09Z` y `18:50:28Z`; no registraron `status.code` de error. La callable respondió HTTP 401 con `Credenciales operativas inválidas.` para un código sintético inexistente.
+- La consulta de Cloud Run para `autenticaroperativo` no devolvió entradas `severity>=ERROR` en las dos horas revisadas después del redeploy.
 - El smoke positivo con la credencial sintética temporal llegó a la pantalla `Define tu PIN definitivo`, evidencia de que la callable emitió una sesión válida para el primer ingreso. Se canceló la activación: no se fijó un PIN definitivo ni se marcó “recordar código”. Las variables transitorias usadas en el navegador se limpiaron.
 - El tenant sintético creado por el flujo canónico de Backoffice fue `E2_2-OPAUTH-SMOKE-20261209-01` (`MVP_COMERCIAL` v2, trial estándar de 30 días). Después de la prueba se suspendió por la acción canónica: estado `suspendida`, revisión 2; suscripción `trialing`, revisión 1; credencial pendiente de activación. No es un tenant de Diana ni contiene datos reales.
 
+## Auditoría de Secret Manager y actualización del postflight
+
+- El 2026-12-09 se agregó `DATA_READ` para `secretmanager.googleapis.com` en la política de auditoría de **staging únicamente**, sin exenciones. Se preservaron las otras entradas de `auditConfigs` y el `etag`; el valor del secreto no fue leído.
+- Después se redeplegó únicamente `functions:saas-operational-auth` al mismo proyecto staging para forzar la lectura del secreto por la revisión activa. Cloud Audit Logs registra dos invocaciones exitosas de `AccessSecretVersion` de `OPERATIONAL_PIN_PEPPER`, el `2026-12-09T18:49:50.968573654Z` y `18:49:53.548517541Z`, bajo `saas-operational-auth-runtime@micafe-pos-staging.iam.gserviceaccount.com`; no muestran código de error.
+- Google advierte que los logs Data Access pueden producir cargos por volumen adicional; el consumo debe vigilarse en staging. No se añadieron sinks ni exportaciones de logs. Fuente: [habilitar Data Access audit logs](https://docs.cloud.google.com/logging/docs/audit/configure-data-access).
+
 ## Limitaciones y acciones no realizadas
 
-- No hay configuración `DATA_READ`/`DATA_WRITE` para `secretmanager.googleapis.com` en la política de auditoría del proyecto. La consulta de logs de acceso al secreto no devolvió eventos; por ello **no se afirma que el acceso al secreto haya quedado auditado**. La habilitación de esos logs queda para un cambio separado, con evaluación de alcance y costos.
 - Este postflight acredita un único codebase y un smoke sintético en staging; no certifica toda la aplicación ni la migración global de IAM.
-- No se retiró `roles/editor`, no se cambió la identidad de build, no se desplegaron Rules, Storage u otros codebases, y no se cambió la configuración de aceptación contractual.
+- No se retiró `roles/editor`, no se cambió la identidad de build, no se desplegaron Rules, Storage u otros codebases, y no se cambió la configuración de aceptación contractual. El inventario actualizado está en [INVENTARIO-IAM-COMPUTE-STAGING-PRODUCCION-2026-12-09.md](INVENTARIO-IAM-COMPUTE-STAGING-PRODUCCION-2026-12-09.md).
 - No se usaron datos ni sesión de Diana. Producción quedó intacta.
-- Pendiente bajo ADR-SAAS-105: completar el inventario de Functions y otros consumidores que usan Compute, correr Policy Simulator por codebase y preparar migraciones graduales posteriores. Mantener `roles/editor` hasta demostrar cobertura y rollback para todos los consumidores.
+- Pendiente bajo ADR-SAAS-105: migrar de forma separada y probar las identidades de runtime, build y Scheduler; completar la enumeración de workloads que no se pudieron consultar con APIs deshabilitadas; ejecutar Policy Simulator donde soporte el recurso y documentar las brechas restantes. Mantener `roles/editor` hasta demostrar cobertura y rollback para todos los consumidores.
 
 ## Dictamen
 
