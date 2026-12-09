@@ -55,7 +55,7 @@ No se observó `create`, `delete`, Storage, correo, Scheduler, Cloud Run, escrit
 
 ## Dependencias del codebase
 
-La instalación limpia inicial encontró dos vulnerabilidades críticas transitivas de producción (`cross-spawn` y `websocket-driver`). Se alinearon los overrides de este paquete independiente con los ya fijados por el proyecto raíz (`cross-spawn@7.1.1` y `websocket-driver@0.8.3`). Después de `npm ci`, `npm audit --omit=dev` reporta **0 críticas y 0 altas**, con siete moderadas transitivas todavía reportadas. Este corte no cambia versiones directas ni intenta resolver esas moderadas; requieren revisión de alcance propio antes de cualquier despliegue.
+La instalación limpia inicial encontró dos vulnerabilidades críticas transitivas de producción (`cross-spawn` y `websocket-driver`). Se alinearon los overrides de este paquete independiente con los ya fijados por el proyecto raíz (`cross-spawn@7.1.1` y `websocket-driver@0.8.3`), y se actualizaron `firebase-admin` y `firebase-functions` dentro de sus rangos actuales. Después de `npm ci`, `npm audit --omit=dev` reporta **0 críticas y 0 altas**, con cuatro moderadas transitivas restantes en la cadena Firestore/Google GAX (`google-gax`, `rimraf`, `glob`, `minimatch`). El preflight no encontró una actualización compatible adicional en sus rangos; no se aplican overrides mayores ni se fuerza una migración del cliente Firestore. La explotabilidad del camino runtime debe revisarse antes de promover este codebase.
 
 ## Estado
 
