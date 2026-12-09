@@ -43,6 +43,8 @@ El binding de firma se separa del rol Firestore/Auth. `signBlob` puede firmar bl
 
 No se observó `create`, `delete`, Storage, correo, Scheduler, Cloud Run, escritura general de Auth ni acceso a otros secretos en el camino directo del endpoint. Las validaciones de tenant siguen siendo autoridad de la callable: IAM Firestore no aísla colecciones ni tenants.
 
+El resolver solo omite la cuenta runtime durante discovery sin proyecto o cuando el runtime declara explícitamente `FUNCTIONS_EMULATOR=true`; un ID con prefijo `demo-` no se trata por sí solo como prueba de emulación. Así se conserva el fail-closed si un proyecto real no revisado usa ese prefijo.
+
 ## Criterios de corte en staging
 
 1. Revisar e integrar este PR antes de crear la cuenta o bindings, según ADR-SAAS-105.
