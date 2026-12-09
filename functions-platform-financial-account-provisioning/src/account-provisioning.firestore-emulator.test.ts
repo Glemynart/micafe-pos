@@ -3,8 +3,6 @@ import { randomUUID } from "node:crypto";
 import test from "node:test";
 import { deleteApp, initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
-import { crearIdentificadorInterno } from "../../functions/src/turnos/identificadores";
-import { provisionarCuentaOperativaTenant } from "../../functions/src/platform/account-provisioning";
 
 const EMULATOR_PROJECT_ID = "demo-e2-2-financial-account-idempotency";
 const emulatorHost = process.env.FIRESTORE_EMULATOR_HOST;
@@ -24,6 +22,8 @@ test("Firestore Emulator: replay with the same envelope creates one account and 
   timeout: 30_000,
   skip: !hasLoopbackEmulator,
 }, async () => {
+  const { crearIdentificadorInterno } = await import("../lib/functions/src/turnos/identificadores.js");
+  const { provisionarCuentaOperativaTenant } = await import("../lib/functions/src/platform/account-provisioning.js");
   const app = initializeApp({ projectId: EMULATOR_PROJECT_ID }, `financial-account-idempotency-${randomUUID()}`);
   const db = getFirestore(app);
   const suffix = randomUUID().replaceAll("-", "");
