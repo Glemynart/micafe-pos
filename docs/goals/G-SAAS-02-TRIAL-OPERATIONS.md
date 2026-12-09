@@ -85,8 +85,11 @@ La observación de solo lectura del proyecto `micafe-pos` a las
   fuera del Goal. Ese mismo día se autorizó incluir
   `saas-platform-financial-account-provisioning` solo para el piloto IAM de
   staging de `G-SAAS-02 → M2 → E2.2`, ejecutado con PR #756/#757; el PR #758
-  documenta su resultado parcial. No se autorizó despliegue de ese codebase en
-  producción ni consultas a tenants reales. La ausencia productiva del codebase
+  documenta el preflight parcial. El 2026-12-08 se autorizó además un tenant
+  sintético temporal para probar escritura en staging; el postflight registra
+  commits y auditoría exitosos, suspensión posterior y la limitación del replay
+  remoto. No se autorizó despliegue de ese codebase en producción ni consultas
+  a tenants reales. La ausencia productiva del codebase
   deja sin callable productiva
   `provisionarCuentaOperativaTenantSaas`; no se ha demostrado que bloqueara el
   catálogo o el acceso inicial de Diana.
