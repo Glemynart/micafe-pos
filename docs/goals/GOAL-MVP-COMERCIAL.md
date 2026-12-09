@@ -36,6 +36,17 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #762 — IAM de `saas-operational-auth` en staging — 2026-12-09
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #762 quedó integrado por squash en `main@264ce5d07b0f717eaf884e8f50196bcb36ab1fd9`; CI del PR (`48291729705`) y CI post-merge ([`48297953985`](https://github.com/Glemynart/micafe-pos/actions/runs/48297953985)) terminaron `SUCCESS`.
+- Se desplegó solo `functions:saas-operational-auth` a `micafe-pos-staging`. `autenticarOperativo` está `ACTIVE` en Node.js 22 bajo `saas-operational-auth-runtime`; `autenticaroperativo-00004-yut` recibe el 100 % del tráfico.
+- El rol runtime contiene seis permisos Firestore/Auth aprobados; el rol de firma se limita a `iam.serviceAccounts.signBlob` en la cuenta runtime. `OPERATIONAL_PIN_PEPPER` está limitado al recurso secreto, aunque su política contiene tres identidades autorizadas (runtime operativo, runtime de tenant access y Compute). No se leyó el secreto.
+- El smoke sintético rechazó una credencial inválida y aceptó la temporal hasta el paso de activación directa; se canceló la activación y el tenant `E2_2-OPAUTH-SMOKE-20261209-01` quedó suspendido, con trial sin cambios y credencial pendiente.
+- Firestore Data Access registró nueve eventos bajo la identidad dedicada, sin denegaciones; Cloud Run tuvo cero errores `ERROR` en la ventana consultada. Staging no tiene Data Access Logging configurado para Secret Manager, por lo que no se declara auditado el acceso al pepper.
+- Compute conserva `roles/editor` para rollback. La migración global de las 117 Functions, inventario de consumidores y Policy Simulator siguen pendientes. No se modificó producción, Rules, Storage ni aceptación contractual.
+- Evidencia: [postflight IAM de `saas-operational-auth` en staging](../legal/evidence/POSTFLIGHT-IAM-SAAS-OPERATIONAL-AUTH-STAGING-2026-12-09.md).
+
 ### Checkpoint PR #756/#757/#758 y piloto IAM parcial en staging — `saas-platform-financial-account-provisioning` — 2026-12-08
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
