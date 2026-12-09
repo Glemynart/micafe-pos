@@ -30,6 +30,14 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #756 — IAM de `saas-platform-financial-account-provisioning` — 2026-12-09
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #756 se integró por squash en `main@cdeae436c4b6c17ca4d94b7d23b0c3cfee8b681f`. El CI requerido del PR (`48189999002`) y la CI post-merge (`48193879701`) terminaron `SUCCESS` para sus respectivos SHA.
+- El preflight posterior confirmó que `provisionarCuentaOperativaTenantSaas` seguía `ACTIVE` en `micafe-pos-staging` con la identidad Compute; el rol y la identidad runtime dedicados aún no existían. Firestore Data Access conservaba `DATA_READ` y `DATA_WRITE` sin exenciones, Compute `roles/editor` siguió presente para rollback y no se observaron errores `severity>=ERROR` del servicio en siete días.
+- La creación inicial se detuvo sin cambios remotos porque el ID de cuenta `saas-platform-financial-account-runtime` excede el límite de 30 caracteres. Se corrigió en el siguiente PR a `saas-platform-finacct-runtime`; hasta integrar ese ajuste no se crean recursos IAM ni se despliega la Function. No se modificó producción, Rules, Storage ni datos.
+- Evidencia y límites: [preflight IAM de provisioning financiero en staging](../legal/evidence/PREFLIGHT-IAM-SAAS-PLATFORM-FINANCIAL-ACCOUNT-PROVISIONING-STAGING-2026-12-08.md). El piloto staging sigue pendiente de integrar el ID corregido, repetir preflight, crear rol/identidad, desplegar solo el codebase y completar smoke sintético.
+
 ### Checkpoint post-merge PR #750 — IAM de `saas-platform-tenant-access` en staging — 2026-12-07
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.

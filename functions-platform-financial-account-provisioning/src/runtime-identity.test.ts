@@ -5,7 +5,7 @@ import { obtenerCuentaRuntimeFinancialAccountProvisioning } from "./runtime-iden
 test("usa la cuenta runtime dedicada únicamente en staging revisado", () => {
   assert.equal(
     obtenerCuentaRuntimeFinancialAccountProvisioning("micafe-pos-staging"),
-    "saas-platform-financial-account-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+    "saas-platform-finacct-runtime@micafe-pos-staging.iam.gserviceaccount.com",
   );
 });
 

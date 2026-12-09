@@ -1,5 +1,5 @@
 const STAGING_PROJECT_ID = "micafe-pos-staging";
-const STAGING_SERVICE_ACCOUNT = "saas-platform-financial-account-runtime@micafe-pos-staging.iam.gserviceaccount.com";
+const STAGING_SERVICE_ACCOUNT = "saas-platform-finacct-runtime@micafe-pos-staging.iam.gserviceaccount.com";
 
 /** Emulator discovery has no cloud identity; only the reviewed staging target is allowlisted. */
 export function obtenerCuentaRuntimeFinancialAccountProvisioning(projectId: string | undefined): string | undefined {
