@@ -1,0 +1,5 @@
+title: SaaS Operational Activation Custom Token Signing
+description: Allows only IAM Credentials signBlob for Firebase Admin SDK custom-token issuance; bind only on the dedicated saas-op-activation-runtime service account.
+stage: BETA
+includedPermissions:
+  - iam.serviceAccounts.signBlob

@@ -40,7 +40,7 @@ test("saas-operational-activation declara únicamente la callable y el Secret ap
   const port = await freePort();
   const child = spawn(process.execPath, [firebaseFunctionsBin], {
     cwd: sourceRoot,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
+    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port), GCLOUD_PROJECT: "" },
     stdio: "pipe",
   });
   after(() => child.kill());
@@ -56,6 +56,22 @@ test("saas-operational-activation declara únicamente la callable y el Secret ap
   for (const forbidden of ["WOMPI_EVENTS_SECRET", "EMAIL_INVITATION_TOKEN_PEPPER", "DUSEMA_"]) {
     assert.equal(serialized.includes(forbidden), false, `secreto ajeno en discovery: ${forbidden}`);
   }
+});
+
+test("el discovery de staging fija solo la identidad runtime revisada", async () => {
+  const port = await freePort();
+  const child = spawn(process.execPath, [firebaseFunctionsBin], {
+    cwd: sourceRoot,
+    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port), GCLOUD_PROJECT: "micafe-pos-staging" },
+    stdio: "pipe",
+  });
+  after(() => child.kill());
+  const manifest = await waitForManifest(port);
+  const endpoints = manifest.endpoints as Record<string, { serviceAccountEmail?: unknown }>;
+  assert.equal(
+    endpoints.activarIncorporacionDirecta.serviceAccountEmail,
+    "saas-op-activation-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+  );
 });
 
 test("el adapter no importa entrypoints ni superficies ajenas", async () => {
