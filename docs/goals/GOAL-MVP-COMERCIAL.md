@@ -36,6 +36,14 @@
 
 ## Alcance
 
+### Checkpoint post-merge PR #763 — postflight e inventario IAM — 2026-12-09
+
+- **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
+- PR #763 quedó integrado por squash en `main@af9bdcccc2de28233802e3197e40430abb90a820`. El CI requerido del HEAD `487d49f4b429664230b320cf36fb92e6aa44e7b1` terminó `SUCCESS` en el run [48387002352](https://github.com/Glemynart/micafe-pos/actions/runs/48387002352), 130 pasos.
+- El PR reconcilió el postflight del piloto `saas-operational-auth` en staging y el inventario de Functions/workloads. La observación cuenta 133 Functions de producción y 147 de staging; 113/118 aún usan Compute en runtime, todas usan Compute como identidad de build y seis Scheduler por proyecto usan Compute para OIDC. El inventario Cloud Run se limita a `us-central1`; GCE/GKE y Policy Simulator conservan limitaciones documentadas.
+- `roles/editor` se mantiene para rollback y consumidores existentes. No se declaró completa la migración IAM, no se retiró el rol y el merge documental no cambió IAM ni desplegó recursos.
+- **Siguiente PR esperado:** migración runtime fail-closed de `saas-tenant-credential-recovery` solo para staging, con rol mínimo Firestore/Auth y acceso separado al secreto `OPERATIONAL_PIN_PEPPER`, bajo ADR-SAAS-105 alternativa C y ADR-SAAS-058. Antes de cualquier escritura se repetirá el preflight contra el SHA integrado; producción, identidad de build y `roles/editor` siguen fuera del corte.
+
 ### Checkpoint post-merge PR #762 — IAM de `saas-operational-auth` en staging — 2026-12-09
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
