@@ -39,13 +39,15 @@ Tras repetir el preflight read-only y esperar el CI post-merge:
 - La ficha muestra estado de empresa `suspendida` y suscripción `suspended`. El código de la callable exige estado empresarial `trial` o `activa` y rechaza los demás con `EMPRESA_NO_OPERATIVA`.
 - El intento autenticado con clave `smoke-iam-20261209` y nombre sintéticos llegó al runtime dedicado. Data Access registró, alrededor de `2026-12-09T01:47:39Z`, llamadas `BatchGetDocuments`, `RunQuery` y `Rollback` bajo esa identidad. No se observó un evento `Firestore.Commit` bajo la cuenta en la ventana revisada; no hubo confirmación de creación y la transacción abortada no escribió la cuenta ni sus recibos. El código rechaza el estado suspendido con `EMPRESA_NO_OPERATIVA`.
 - La prueba muestra que el runtime obtiene acceso de lectura y que un fallo de precondición aborta la transacción sin commit. **No demuestra el camino autorizado de escritura, la creación de recibos, el replay idempotente ni la evidencia de auditoría de éxito.**
-- No se reactivó el fixture, no se creó otra empresa y no se intentó usar un tenant real. La interfaz quedó de nuevo en `/backoffice`.
+- Después de ese intento, el 2026-12-08 se invocó únicamente la acción canónica **Reactivar** de Backoffice para el mismo fixture sintético. El lifecycle respondió `READINESS_COMERCIAL_INCOMPLETA [400]`; la página continuó mostrando empresa `suspendida`, revisión 3, y suscripción `suspended`, revisión 2. No hubo reactivación ni se volvió a ejecutar la callable de provisioning.
+- El código de lifecycle requiere readiness comercial vigente o relación contractual elegible para pasar la empresa a `activa`. La respuesta no identifica cuál registro o vigencia causó la falta; esta evidencia no inspecciona ni atribuye datos contractuales del fixture.
+- No se creó otra empresa ni se intentó usar un tenant real. No se escribieron directamente documentos Firestore ni se modificó el estado de suscripción. La página quedó abierta en la ficha del fixture.
 
 ## Dictamen y siguiente condición
 
 **Resultado: IAM y despliegue staging completados; certificación positiva del piloto pendiente.** No se debe declarar completo el piloto hasta probar creación, recibos, replay idempotente y evidencia con una empresa sintética en estado `trial` o `activa`.
 
-El fixture retenido está suspendido. Reactivarlo puede restaurar acceso a sus cuentas de prueba; por eso este postflight no lo hizo. El siguiente smoke necesita una empresa sintética operativa autorizada o una autorización operativa específica para reactivar temporalmente un fixture y devolverlo a su estado original. No se debe trasladar la prueba a Diana.
+El fixture retenido sigue suspendido y no se pudo reactivar por la vía canónica porque no satisface el preflight comercial. El siguiente smoke necesita un tenant sintético autorizado que ya tenga readiness comercial vigente o que se habilite por el flujo comercial aprobado; no se debe omitir el lifecycle gate ni cambiar directamente la suscripción. No se debe trasladar la prueba a Diana.
 
 ## Límites preservados
 

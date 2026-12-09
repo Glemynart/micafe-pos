@@ -81,10 +81,13 @@ La observación de solo lectura del proyecto `micafe-pos` a las
   `saas-platform-financial-account-provisioning`. El 2026-12-08 se aprobó una
   inclusión limitada de `saas-dusema-platform` en `G-SAAS-02 → M2 → E2.2`, solo
   para habilitar la consulta administrativa de metadatos Dusema en staging con
-  identidad dedicada y validación sintética. `saas-dusema-binding` y
-  `saas-platform-financial-account-provisioning` permanecen fuera del Goal.
-  Esta aprobación no incluye producción ni consultas de tenants reales.
-  La ausencia del último codebase deja sin callable productiva
+  identidad dedicada y validación sintética. `saas-dusema-binding` permanece
+  fuera del Goal. Ese mismo día se autorizó incluir
+  `saas-platform-financial-account-provisioning` solo para el piloto IAM de
+  staging de `G-SAAS-02 → M2 → E2.2`, ejecutado con PR #756/#757; el PR #758
+  documenta su resultado parcial. No se autorizó despliegue de ese codebase en
+  producción ni consultas a tenants reales. La ausencia productiva del codebase
+  deja sin callable productiva
   `provisionarCuentaOperativaTenantSaas`; no se ha demostrado que bloqueara el
   catálogo o el acceso inicial de Diana.
 - **Aviso de solicitudes:** `notificarSolicitudVentaBodegaPendienteV1` no está
