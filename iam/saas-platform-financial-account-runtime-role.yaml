@@ -1,0 +1,9 @@
+title: SaaS Platform Financial Account Runtime
+description: Minimum Firestore data permissions for the platform operational account provisioning callable and its audit evidence.
+stage: BETA
+includedPermissions:
+  - datastore.databases.get
+  - datastore.entities.get
+  - datastore.entities.list
+  - datastore.entities.create
+  - datastore.entities.update
