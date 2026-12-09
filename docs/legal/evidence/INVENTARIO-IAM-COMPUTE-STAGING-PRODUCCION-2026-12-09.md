@@ -5,7 +5,7 @@
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`, ADR-SAAS-105 alternativa C.
 - **Proyectos:** staging `micafe-pos-staging` (`192423427245`) y producción `micafe-pos` (`882525811433`).
 - **Fecha:** 2026-12-09, America/Bogota. Las llamadas de Cloud Logging usan timestamps UTC.
-- **Método:** lecturas metadata-only con `gcloud functions list --v2`, `gcloud run services/jobs list`, `gcloud scheduler jobs list`, `gcloud projects get-iam-policy` y consulta de permisos del rol Editor. No se leyeron secretos ni documentos de tenants; producción solo se consultó.
+- **Método:** lecturas metadata-only con `gcloud functions list --v2`, `gcloud run services/jobs list` en `us-central1`, `gcloud scheduler jobs list`, `gcloud projects get-iam-policy` y consulta de permisos del rol Editor. No se leyeron secretos ni documentos de tenants; producción solo se consultó.
 - **Fuera de alcance:** cambios a IAM o APIs de producción, retiro de roles, despliegues productivos, Rules, Storage y acciones de negocio.
 
 ## Functions por codebase e identidad
@@ -42,7 +42,7 @@ Así, 20 runtime Functions productivas y 29 de staging ya usan identidades dedic
 ## Otros consumidores observados
 
 - Hay seis Scheduler habilitados en cada proyecto y todos usan la cuenta Compute del mismo proyecto como identidad OIDC. En producción son `reconciliarAuditoriaPlataformaSaas`, `reconciliarClaimsOperadoresSaas`, `reconciliarVentasPendientesOperativas`, `reconciliarVencimientosComercialesSaas`, `expirarSoportesSaas` y `reconciliarAgendaPedidosBodegaV1`.
-- Cloud Run expone 148 servicios en staging y 134 en producción: 147/133 gestionados por Cloud Functions y un servicio App Hosting por proyecto. App Hosting usa `firebase-app-hosting-compute@<project>.iam.gserviceaccount.com`, no la cuenta Compute predeterminada.
+- En `us-central1`, Cloud Run expone 148 servicios en staging y 134 en producción: 147/133 gestionados por Cloud Functions y un servicio App Hosting por proyecto. App Hosting usa `firebase-app-hosting-compute@<project>.iam.gserviceaccount.com`, no la cuenta Compute predeterminada. Este conteo no certifica servicios de otras regiones.
 - No hay Cloud Run Jobs listados en `us-central1` en ninguno de los dos proyectos.
 - En producción, `gcloud compute instances list` no devolvió instancias. En staging, Compute Engine API está deshabilitada; no se habilitó para este inventario. Kubernetes Engine API está deshabilitada en ambos proyectos y no se habilitó. Por ello no se declara completa la búsqueda de posibles recursos GCE/GKE residuales en staging.
 - No se habilitaron APIs para intentar completar inventario. La falta de consultas a GCE/GKE se mantiene como una limitación, no como evidencia de que existan recursos.
