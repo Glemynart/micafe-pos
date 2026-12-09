@@ -35,16 +35,22 @@ async function waitForManifest(port: number): Promise<Record<string, unknown>> {
   throw lastError ?? new Error("DISCOVERY_TIMEOUT");
 }
 
-test("el manifiesto de autenticación operativa declara solo el callable y Secret autorizados", async () => {
+async function manifestFor(projectId?: string): Promise<Record<string, unknown>> {
   const port = await freePort();
+  const env = { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) };
+  delete env.GCLOUD_PROJECT;
+  if (projectId) env.GCLOUD_PROJECT = projectId;
   const child = spawn(process.execPath, [firebaseFunctionsBin], {
     cwd: sourceRoot,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
+    env,
     stdio: "pipe",
   });
   after(() => child.kill());
+  return waitForManifest(port);
+}
 
-  const manifest = await waitForManifest(port);
+test("el manifiesto de autenticación operativa declara solo el callable y Secret autorizados", async () => {
+  const manifest = await manifestFor();
   const endpoints = manifest.endpoints as Record<string, unknown>;
   assert.deepEqual(Object.keys(endpoints), ["autenticarOperativo"]);
   assert.deepEqual((endpoints.autenticarOperativo as { region?: unknown }).region, ["us-central1"]);
@@ -55,4 +61,13 @@ test("el manifiesto de autenticación operativa declara solo el callable y Secre
   for (const forbidden of ["WOMPI_EVENTS_SECRET", "EMAIL_INVITATION_TOKEN_PEPPER", "DUSEMA_"]) {
     assert.equal(serialized.includes(forbidden), false);
   }
+});
+
+test("el discovery de staging adjunta solo la identidad runtime revisada", async () => {
+  const manifest = await manifestFor("micafe-pos-staging");
+  const endpoints = manifest.endpoints as Record<string, { serviceAccountEmail?: unknown }>;
+  assert.equal(
+    endpoints.autenticarOperativo.serviceAccountEmail,
+    "saas-operational-auth-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+  );
 });
