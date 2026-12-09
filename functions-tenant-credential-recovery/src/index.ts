@@ -2,6 +2,7 @@ import { getApps, initializeApp } from "firebase-admin/app";
 import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 import { ejecutarRestablecimientoOperadorTenant } from "../../functions/src/tenant-credential-recovery/handler";
+import { obtenerCuentaRuntimeTenantCredentialRecovery } from "./runtime-identity";
 
 if (!getApps().length) initializeApp();
 
@@ -13,6 +14,8 @@ const CORS_ORIGINS: Array<string | RegExp> = [
   VERCEL_PREVIEW_ORIGIN,
 ];
 const PIN_PEPPER = defineSecret("OPERATIONAL_PIN_PEPPER");
+const serviceAccount = obtenerCuentaRuntimeTenantCredentialRecovery(process.env.GCLOUD_PROJECT);
+const runtimeOptions = serviceAccount ? { serviceAccount } : {};
 
 function pepper(): string {
   const value = PIN_PEPPER.value();
@@ -21,6 +24,6 @@ function pepper(): string {
 }
 
 export const restablecerCredencialOperativa = onCall(
-  { region: REGION, secrets: [PIN_PEPPER], cors: CORS_ORIGINS, invoker: "public" },
+  { region: REGION, secrets: [PIN_PEPPER], cors: CORS_ORIGINS, invoker: "public", ...runtimeOptions },
   async (request) => ejecutarRestablecimientoOperadorTenant(request, pepper()),
 );

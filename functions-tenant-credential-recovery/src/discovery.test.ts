@@ -20,6 +20,13 @@ async function freePort() {
   return address.port;
 }
 
+function discoveryEnv(port: number, projectId?: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) };
+  delete env.GCLOUD_PROJECT;
+  if (projectId) env.GCLOUD_PROJECT = projectId;
+  return env;
+}
+
 async function manifest(port: number): Promise<Record<string, unknown>> {
   let error: unknown;
   for (let attempt = 0; attempt < 50; attempt += 1) {
@@ -37,7 +44,7 @@ test("declara solo la recuperación de operador tenant con el Secret canónico",
   const port = await freePort();
   const child = spawn(process.execPath, [bin], {
     cwd: sourceRoot,
-    env: { ...process.env, FUNCTIONS_CONTROL_API: "true", PORT: String(port) },
+    env: discoveryEnv(port),
     stdio: "pipe",
   });
   after(() => child.kill());
@@ -50,6 +57,22 @@ test("declara solo la recuperación de operador tenant con el Secret canónico",
   assert.match(entrypoint, /https:\/\/cafeatrato\.vercel\.app/);
   assert.match(entrypoint, /https:\/\/cafeatrato-bg6o3l7mf-glemynarts-projects\.vercel\.app/);
   assert.match(entrypoint, /VERCEL_PREVIEW_ORIGIN/);
+});
+
+test("el discovery de staging adjunta solo la identidad runtime revisada", async () => {
+  const port = await freePort();
+  const child = spawn(process.execPath, [bin], {
+    cwd: sourceRoot,
+    env: discoveryEnv(port, "micafe-pos-staging"),
+    stdio: "pipe",
+  });
+  after(() => child.kill());
+  const result = await manifest(port);
+  const endpoints = result.endpoints as Record<string, { serviceAccountEmail?: unknown }>;
+  assert.equal(
+    endpoints.restablecerCredencialOperativa?.serviceAccountEmail,
+    "saas-tenant-recovery-runtime@micafe-pos-staging.iam.gserviceaccount.com",
+  );
 });
 
 test("retira únicamente la exportación legacy migrada", async () => {

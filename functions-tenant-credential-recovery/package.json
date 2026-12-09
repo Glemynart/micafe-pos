@@ -5,9 +5,10 @@
   "engines": { "node": "22" },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run test:discovery && npm run test:module-load && tsx --test src/shared.test.ts src/isolation.test.ts",
+    "test": "npm run test:discovery && npm run test:module-load && npm run test:runtime-iam && tsx --test src/shared.test.ts src/isolation.test.ts",
     "test:discovery": "tsx --test src/discovery.test.ts",
-    "test:module-load": "tsx --test src/module-load.test.ts"
+    "test:module-load": "tsx --test src/module-load.test.ts",
+    "test:runtime-iam": "tsx --test src/runtime-identity.test.ts src/runtime-role.test.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
