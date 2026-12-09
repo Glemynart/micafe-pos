@@ -30,13 +30,16 @@
 
 ## Alcance
 
-### Checkpoint post-merge PR #756 — IAM de `saas-platform-financial-account-provisioning` — 2026-12-09
+### Checkpoint PR #756/#757 y piloto IAM parcial en staging — `saas-platform-financial-account-provisioning` — 2026-12-08
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.
-- PR #756 se integró por squash en `main@cdeae436c4b6c17ca4d94b7d23b0c3cfee8b681f`. El CI requerido del PR (`48189999002`) y la CI post-merge (`48193879701`) terminaron `SUCCESS` para sus respectivos SHA.
-- El preflight posterior confirmó que `provisionarCuentaOperativaTenantSaas` seguía `ACTIVE` en `micafe-pos-staging` con la identidad Compute; el rol y la identidad runtime dedicados aún no existían. Firestore Data Access conservaba `DATA_READ` y `DATA_WRITE` sin exenciones, Compute `roles/editor` siguió presente para rollback y no se observaron errores `severity>=ERROR` del servicio en siete días.
-- La creación inicial se detuvo sin cambios remotos porque el ID de cuenta `saas-platform-financial-account-runtime` excede el límite de 30 caracteres. Se corrigió en el siguiente PR a `saas-platform-finacct-runtime`; hasta integrar ese ajuste no se crean recursos IAM ni se despliega la Function. No se modificó producción, Rules, Storage ni datos.
-- Evidencia y límites: [preflight IAM de provisioning financiero en staging](../legal/evidence/PREFLIGHT-IAM-SAAS-PLATFORM-FINANCIAL-ACCOUNT-PROVISIONING-STAGING-2026-12-08.md). El piloto staging sigue pendiente de integrar el ID corregido, repetir preflight, crear rol/identidad, desplegar solo el codebase y completar smoke sintético.
+- PR #756 integró el fail-closed runtime y el rol mínimo en `main@cdeae436c4b6c17ca4d94b7d23b0c3cfee8b681f`; PR #757 corrigió el ID de cuenta y quedó integrado por squash en `main@6737b579e0c65ae00f1ce6cf4080f6e166dc1c2d`. El CI del #757 (`48198207978`) y el CI post-merge (`48203119757`) terminaron `SUCCESS`.
+- El preflight repetido en `micafe-pos-staging` (`192423427245`) confirmó la callable `provisionarCuentaOperativaTenantSaas` activa bajo Compute, la cuenta y rol candidatos ausentes, Data Access `DATA_READ`/`DATA_WRITE` sin exenciones y Compute `roles/editor` disponible para rollback. Antes del deploy no se observaron errores `severity>=ERROR` de la callable en siete días.
+- Después del preflight se creó `saas-platform-finacct-runtime`, sin claves administradas, el rol custom `saasPlatformFinancialAccountRuntime` con cinco permisos Firestore (`databases.get`, `entities.get/list/create/update`) y un único binding del rol a esa identidad. Compute conserva `roles/editor`.
+- Desde el árbol exacto de `main@6737b57` se desplegó solo `functions:saas-platform-financial-account-provisioning` a staging. La callable quedó `ACTIVE`, Node.js 22, revisión `provisionarcuentaoperativatenantsaas-00003-gij`, 100 % del tráfico y runtime dedicado. La build identity permanece en Compute.
+- Smoke negativo anónimo: la callable respondió HTTP `401 UNAUTHENTICATED`. En Backoffice se verificó el operador autorizado y el fixture sintético `E2_2-BODEGA-STAGING-FIXTURE`, cuyo estado es `suspendida` y cuya suscripción está `suspended`. Un intento autenticado con valores sintéticos alcanzó Firestore bajo la nueva identidad; Data Access registró lecturas y un `Rollback`, sin `Commit`. No se confirmó ni se creó una cuenta operativa.
+- **Estado del piloto: parcial.** La identidad y el camino de lectura están desplegados/verificados; falta demostrar el camino exitoso de escritura e idempotencia. No se reactivó el fixture suspendido ni se creó otro tenant, porque ambos ampliarían el cambio de estado/acceso fuera de este smoke. Se requiere un tenant sintético `trial`/`activa` autorizado para completar el positivo.
+- No se modificó producción, Rules, buckets o datos reales. Evidencia: [preflight y postflight IAM de provisioning financiero en staging](../legal/evidence/POSTFLIGHT-IAM-SAAS-PLATFORM-FINANCIAL-ACCOUNT-PROVISIONING-STAGING-2026-12-08.md).
 
 ### Checkpoint post-merge PR #750 — IAM de `saas-platform-tenant-access` en staging — 2026-12-07
 
