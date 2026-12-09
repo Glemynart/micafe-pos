@@ -33,11 +33,11 @@
 | `saas-platform-resources` | 2 / 2 | 2 / 0 | 2 / 2 |
 | `saas-platform-tenant-access` | 2 / 2 | 2 / 0 | 2 / 2 |
 | `saas-tenant-configuration` | 1 / 1 | 1 / 0 | 1 / 1 |
-| `saas-tenant-credential-recovery` | 1 / 1 | 1 / 1 | 1 / 1 |
+| `saas-tenant-credential-recovery` | 1 / 1 | 1 / 0 | 1 / 1 |
 | `saas-tenant-profile` | 1 / 0 | 1 / 0 | 1 / 1 |
-| **Total** | **133 / 113** | **147 / 118** | **133 / 147** |
+| **Total** | **133 / 113** | **147 / 117** | **133 / 147** |
 
-Así, 20 runtime Functions productivas y 29 de staging ya usan identidades dedicadas. Sin embargo, **todas** las Functions siguen declarando la cuenta Compute como identidad de build. Las identidades runtime dedicadas no completan por sí solas la migración de build.
+El postflight de #764 movió `restablecerCredencialOperativa` al runtime dedicado solo en staging; una enumeración metadata-only posterior confirma 147 Functions, 117 runtime Compute y 147 build Compute en staging. Así, 20 runtime Functions productivas y 30 de staging ya usan identidades dedicadas. Sin embargo, **todas** las Functions siguen declarando la cuenta Compute como identidad de build. Las identidades runtime dedicadas no completan por sí solas la migración de build.
 
 ## Otros consumidores observados
 
