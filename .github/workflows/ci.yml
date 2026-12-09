@@ -273,6 +273,9 @@ jobs:
           npm test
         working-directory: functions-platform-financial-account-provisioning
 
+      - name: Replay idempotente de provisioning financiero en Firestore Emulator
+        run: npx firebase --project demo-e2-2-financial-account-idempotency emulators:exec --only firestore "npm --prefix functions-platform-financial-account-provisioning run test:emulator"
+
       - name: Build, pruebas, discovery y module-load del codebase Tenant credential recovery
         run: |
           npm run build

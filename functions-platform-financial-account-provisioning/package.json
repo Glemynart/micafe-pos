@@ -6,6 +6,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "tsx --test src/*.test.ts",
+    "test:emulator": "tsx --test src/account-provisioning.firestore-emulator.test.ts",
     "test:discovery": "tsx --test src/discovery.test.ts",
     "test:module-load": "tsx --test src/module-load.test.ts"
   },
