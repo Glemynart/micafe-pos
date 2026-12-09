@@ -49,11 +49,11 @@ El dry-run empaquetó únicamente el codebase `saas-tenant-credential-recovery` 
 - Secret Manager Data Access registró dos `AccessSecretVersion` exitosos de `OPERATIONAL_PIN_PEPPER` bajo la identidad runtime el `2026-12-09T20:55:46.149265266Z` y `2026-12-09T20:55:47.632022485Z`. El valor no se leyó ni se imprimió.
 - No se encontraron eventos Firestore atribuidos a esta identidad en las dos horas consultadas. Esto concuerda con el rechazo temprano de la llamada anónima y **no** prueba las lecturas/escrituras del camino autenticado.
 - La consulta de Cloud Run no devolvió registros `severity>=ERROR` de la callable en las dos horas revisadas.
-- **Smoke positivo autenticado: pendiente.** La ficha sintética que estaba abierta en Backoffice tenía estado `suspendida`, membresía inicial de administrador `activa`, credencial temporal sin activar y ningún Tenant Dusema vinculado. No se cambió su estado ni se reemitió una credencial. Para completar este caso se requiere un administrador sintético activo con acceso temporal controlado; tras la prueba, el tenant debe quedar suspendido.
+- **Smoke funcional positivo de ADR-SAAS-058: pendiente.** La ficha sintética abierta en Backoffice está `suspendida`; su membresía inicial de administrador aparece `activa`, pero la credencial temporal no está activada. No se cambió su estado ni se reemitió la credencial, y no se ejecutó un restablecimiento sobre un miembro no administrador sintético. El escenario aprobado debe comprobar revocación de la credencial anterior, emisión y activación de la recuperación temporal y su auditoría. Después, el tenant debe quedar suspendido. Esta prueba no puede considerarse satisfecha por el 401 anónimo ni por la suite local/CI.
 
 ## Límites y rollback
 
-- La prueba local/CI del codebase cubre handler, aislamiento y fail-closed del resolver; la respuesta anónima remota no sustituye el smoke positivo.
+- La prueba local/CI del codebase cubre handler, aislamiento y fail-closed del resolver; la respuesta anónima remota no sustituye el escenario funcional positivo completo de ADR-SAAS-058.
 - La identidad de build sigue siendo Compute y Compute conserva `roles/editor` para rollback. No retirar ese rol hasta migrar y verificar por separado runtime, build y Scheduler, completar las limitaciones de inventario y revisar simulaciones IAM compatibles.
 - No se usaron credenciales, registros ni datos de Diana. No se modificaron producción, Rules, Storage, aceptación contractual ni tenants comerciales reales.
 
