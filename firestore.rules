@@ -63,7 +63,22 @@ service cloud.firestore {
       let receipt = get(receiptPath);
       return exists(receiptPath)
         && receipt != null
-        && receipt.data.schemaVersion == 2
+        && ((receipt.data.schemaVersion == 2
+            && control.bundleId == 'dusema-pos-2026-12-v0.18'
+            && !acceptance.keys().hasAny(['modoAnexo'])
+            && !receipt.data.keys().hasAny(['modoAnexo']))
+          || (receipt.data.schemaVersion == 3
+            && control.bundleId == 'dusema-pos-2026-12-v0.19'
+            && receipt.data.modoAnexo == 'ESTANDAR'
+            && acceptance.modoAnexo == 'ESTANDAR'
+            && control.documentos is list
+            && control.documentos.size() == 2
+            && receipt.data.anexoTenant == {
+              'schemaVersion': 2,
+              'empresaId': control.empresaId,
+              'bundleId': control.bundleId,
+              'documento': control.documentos[1]
+            }))
         && receipt.data.empresaId == control.empresaId
         && receipt.data.aceptacionId == acceptance.aceptacionId
         && receipt.data.uid == acceptance.uid
@@ -108,15 +123,41 @@ service cloud.firestore {
         : legalRootContractMatches(control);
     }
     function legalCurrentBundleMatches(control) {
-      return control.bundleId == 'dusema-pos-2026-12-v0.18'
+      return control.documentos is list
+        && control.documentos.size() == 2
+        && ((control.bundleId == 'dusema-pos-2026-12-v0.18'
+            && control.documentos[0].id == 'terminos'
+            && control.documentos[0].version == '0.18'
+            && control.documentos[0].sha256 == 'e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0'
+            && control.documentos[1].id == 'anexo-tratamiento'
+            && control.documentos[1].version == '0.18'
+            && control.documentos[1].sha256 == '7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487')
+          || (control.bundleId == 'dusema-pos-2026-12-v0.19'
+            && control.documentos[0].id == 'terminos'
+            && control.documentos[0].version == '0.19'
+            && control.documentos[0].sha256 == 'b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0'
+            && control.documentos[1].id == 'anexo-tratamiento'
+            && control.documentos[1].version == '0.19'
+            && control.documentos[1].sha256 == '7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c'));
+    }
+    function legalStandardAnnexSourceMatches(control) {
+      let sources = control.fuentesAnexoTenant;
+      return sources is map
+        && sources.keys().hasAll(['modo', 'bundleId', 'documento'])
+        && sources.keys().hasOnly(['modo', 'bundleId', 'documento'])
+        && sources.modo == 'ESTANDAR'
+        && sources.bundleId == control.bundleId
+        && sources.documento is map
+        && sources.documento.keys().hasAll(['id', 'version', 'sha256'])
+        && sources.documento.keys().hasOnly(['id', 'version', 'sha256'])
         && control.documentos is list
         && control.documentos.size() == 2
-        && control.documentos[0].id == 'terminos'
-        && control.documentos[0].version == '0.18'
-        && control.documentos[0].sha256 == 'e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0'
-        && control.documentos[1].id == 'anexo-tratamiento'
-        && control.documentos[1].version == '0.18'
-        && control.documentos[1].sha256 == '7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487';
+        && sources.documento.id == 'anexo-tratamiento'
+        && sources.documento.version == control.documentos[1].version
+        && sources.documento.sha256 == control.documentos[1].sha256
+        && control.revisionAnexoTenant == null
+        && control.revisionAutoridadContacto == null
+        && control.revisionDesignacionContacto == null;
     }
     function legalReleaseControlAllowsTenant(path) {
       let control = get(path).data;
@@ -130,9 +171,12 @@ service cloud.firestore {
             && control.revisionContrato is int
             && control.estadoContrato in ['trialing', 'active']
             && control.snapshotContrato is map
-            && control.revisionAnexoTenant is int
-            && control.revisionAutoridadContacto is int
-            && control.revisionDesignacionContacto is int
+            && (control.bundleId == 'dusema-pos-2026-12-v0.18'
+              ? control.revisionAnexoTenant is int
+                && control.revisionAutoridadContacto is int
+                && control.revisionDesignacionContacto is int
+              : control.bundleId == 'dusema-pos-2026-12-v0.19'
+                && legalStandardAnnexSourceMatches(control))
             && control.vigenciaComercialFin is timestamp
             && request.time < control.vigenciaComercialFin
             && legalCurrentBundleMatches(control)

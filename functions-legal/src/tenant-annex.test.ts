@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  crearSnapshotAnexoEstandar,
   crearSnapshotAnexoTenant,
   sha256SubencargadosRegistry,
   sha256TenantAnnex,
@@ -125,4 +126,20 @@ test("el snapshot persistido detecta adulteración y capacidad fuera del contrat
   if (!result.disponible) return;
   assert.equal(validarSnapshotAnexoPersistido({ ...result.snapshot, capacidades: ["admin"] }, empresaId, result.sha256), false);
   assert.equal(crearSnapshotAnexoTenant({ empresaId, authority, projectId, annexRecord, capacidadesContrato: ["sell"] }).disponible, false);
+});
+
+test("el Anexo estándar produce evidencia mínima sin ficha ni autoridad de contacto", () => {
+  const result = crearSnapshotAnexoEstandar({
+    empresaId,
+    bundleId: "dusema-pos-2026-12-v0.19",
+    documento: { id: "anexo-tratamiento", version: "0.19", sha256: "d".repeat(64) },
+  });
+  assert.equal(result.disponible, true);
+  if (!result.disponible) return;
+  assert.equal(result.modo, "ESTANDAR");
+  assert.deepEqual(Object.keys(result.snapshot).sort(), ["bundleId", "documento", "empresaId", "schemaVersion"]);
+  assert.equal(validarSnapshotAnexoPersistido(result.snapshot, empresaId, result.sha256, "ESTANDAR"), true);
+  assert.equal(validarSnapshotAnexoPersistido(result.snapshot, "tenant-synthetic-b", result.sha256, "ESTANDAR"), false);
+  assert.equal(validarSnapshotAnexoPersistido(result.snapshot, empresaId, result.sha256, "FICHA_VERIFICADA"), false);
+  assert.equal(validarSnapshotAnexoPersistido({ ...result.snapshot, instrucciones: { finalidades: ["OPERAR"] } }, empresaId, result.sha256, "ESTANDAR"), false);
 });

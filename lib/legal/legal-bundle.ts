@@ -4,7 +4,7 @@ export type TipoDocumentoLegal = "CONTRACTUAL" | "INFORMATIVO";
 export interface DocumentoLegalVersionado {
   id: "terminos" | "politica-tratamiento" | "aviso-autorizacion" | "anexo-tratamiento";
   titulo: string;
-  version: "0.2" | "0.3" | "0.4" | "0.5" | "0.6" | "0.7" | "0.8" | "0.9" | "0.10" | "0.11" | "0.12" | "0.13" | "0.14" | "0.15" | "0.16" | "0.17" | "0.18";
+  version: "0.2" | "0.3" | "0.4" | "0.5" | "0.6" | "0.7" | "0.8" | "0.9" | "0.10" | "0.11" | "0.12" | "0.13" | "0.14" | "0.15" | "0.16" | "0.17" | "0.18" | "0.19";
   sha256: string;
   rutaPublica: string;
   tipo: TipoDocumentoLegal;
@@ -14,6 +14,8 @@ export interface DocumentoLegalVersionado {
 export interface BundleLegal {
   id: string;
   estado: "PREPARACION" | "EXIGIBLE";
+  /** Omitted bundles retain the historical verified-tenant-fiche requirement. */
+  anexoModo?: "FICHA_VERIFICADA" | "ESTANDAR";
   documentos: readonly DocumentoLegalVersionado[];
   documentosContractualesRequeridos: readonly ("terminos" | "anexo-tratamiento")[];
 }
@@ -25,6 +27,7 @@ export interface BundleLegal {
 export const BUNDLE_LEGAL_ACTUAL: BundleLegal = {
   id: "dusema-pos-2026-12-v0.18",
   estado: "EXIGIBLE",
+  anexoModo: "FICHA_VERIFICADA",
   documentosContractualesRequeridos: ["terminos", "anexo-tratamiento"],
   documentos: [
     { id: "terminos", titulo: "Términos del servicio", version: "0.18", sha256: "e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0", rutaPublica: "/legal/v0.18/terminos-servicio.md", tipo: "CONTRACTUAL", estado: "PUBLICADO" },

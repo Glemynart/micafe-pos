@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
+import { createRequire } from "node:module";
+import path from "node:path";
 import test from "node:test";
-import { deleteApp, initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
+const functionsRequire = createRequire(path.resolve(__dirname, "../../functions/package.json"));
+const { deleteApp, initializeApp } = functionsRequire("firebase-admin/app") as {
+  deleteApp: typeof import("firebase-admin/app").deleteApp;
+  initializeApp: typeof import("firebase-admin/app").initializeApp;
+};
+const { getFirestore } = functionsRequire("firebase-admin/firestore") as {
+  getFirestore: typeof import("firebase-admin/firestore").getFirestore;
+};
 import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../../functions/src/legal/handler";
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
 import { transicionarExigibilidadLegal } from "../../functions/src/legal/release-control";
@@ -30,6 +38,24 @@ const snapshotContrato = {
 const relacionId = "contrato-emulator";
 const referenciaContrato = `relacion:${relacionId}`;
 const periodoAnual = { inicio: "2026-11-07", fin: "2027-11-07" };
+
+const standardBundle: BundleLegal = {
+  ...BUNDLE_LEGAL_ACTUAL,
+  id: "dusema-pos-2026-12-v0.19",
+  estado: "EXIGIBLE",
+  anexoModo: "ESTANDAR",
+  documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((doc) => ({
+    ...doc,
+    version: "0.19",
+    sha256: {
+      terminos: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
+      "politica-tratamiento": "7959affba986f197701cfbb909384c2882399bcfa92bb8906ed6d3630f4d50f9",
+      "aviso-autorizacion": "d0ed5e03813d49a75117e5bed9db04f26106536580a83fe526990d64df84e3a1",
+      "anexo-tratamiento": "7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c",
+    }[doc.id],
+    estado: "PUBLICADO",
+  })),
+};
 
 test("Emulator: recibo contractual es atómico, append-only e idempotente ante concurrencia", { skip: !emulatorHost }, async () => {
   if (!emulatorHost?.startsWith("127.0.0.1:") && !emulatorHost?.startsWith("localhost:")) throw new Error("La prueba exige Firestore Emulator en loopback.");
@@ -143,6 +169,111 @@ const dependencies = { db, bundle, projectId: "demo-legal-acceptance", getUser: 
     const receipts = await empresaRef.collection("aceptacionesLegales").get();
     await Promise.all(receipts.docs.map((doc) => doc.ref.delete()));
     await Promise.all([empresaAjenaRef.collection("aceptacionesLegales").doc("foreign").delete(), empresaRef.delete(), membresiaRef.delete(), relacionesRef.doc("_vigente").delete(), relacionesRef.doc(relacionId).delete(), suscripcionRef.delete(), releaseRef.delete(), db.collection("saas_export_contact_authorities").doc(empresaId).delete(), db.collection("saas_export_contact_designations").doc(empresaId).delete(), db.collection("saas_legal_tenant_annexes").doc(empresaId).delete()]);
+    await deleteApp(app);
+  }
+});
+
+test("Emulator ADR-SAAS-121: aceptación estándar idempotente, sin ficha privada y ligada al tenant", { skip: !emulatorHost }, async () => {
+  if (!emulatorHost?.startsWith("127.0.0.1:") && !emulatorHost?.startsWith("localhost:")) throw new Error("La prueba exige Firestore Emulator en loopback.");
+  if (process.env.GOOGLE_APPLICATION_CREDENTIALS) throw new Error("La prueba no debe usar credenciales reales.");
+  const app = initializeApp({ projectId: "demo-legal-acceptance" }, `legal-standard-${runId}`);
+  const db = getFirestore(app);
+  const tenant = `standard-tenant-${runId}`;
+  const adminUid = `standard-admin-${runId}`;
+  const operatorUid = `standard-operator-${runId}`;
+  const empresaRef = db.collection("empresas").doc(tenant);
+  const membershipRef = db.collection("membresias").doc(`${tenant}_${adminUid}`);
+  const subscriptionRef = db.collection("suscripciones").doc(tenant);
+  const releaseRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(tenant);
+  const receiptsRef = empresaRef.collection("aceptacionesLegales");
+  const snapshot = {
+    schemaVersion: 1, planId: "mvp_comercial", planVersion: 2, codigoPlan: "MVP_COMERCIAL",
+    periodicidad: "ANUAL" as const, precio: { importe: 1800000, moneda: "COP" }, capacidades: ["sell", "inventory"],
+    limites: {}, sedeConceptual: { cantidad: 1 as const }, fiscalidad: null,
+    vigencia: { inicio: periodoAnual.inicio, fin: periodoAnual.fin },
+  };
+  const projectOperatorToken = { saas: { operador: true, versionAutorizacion: 1, facultades: ["LEGAL_RELEASE_GOBERNAR"] } };
+  const command = (destino: "PREPARACION" | "EXIGIBLE", expectedRevision: number) => ({
+    empresaId: tenant, destino, expectedRevision,
+    commandId: `standard-command-${destino}-${runId}`,
+    idempotencyKey: `standard-idem-${destino}-${runId}`,
+    correlationId: `standard-correlation-${destino}-${runId}`,
+    causationId: null, motivoCodigo: "ADR_SAAS_121_EMULATOR",
+  });
+  const dependencies = {
+    db, bundle: standardBundle,
+    exigirTenant: async () => ({ id: tenant, estado: "trial", rol: "admin", permisos: [], paisFiscal: "CO" }) as any,
+    getUser: async () => ({ disabled: false }),
+  } as any;
+  try {
+    await empresaRef.set({ empresaId: tenant, estado: "trial", nombreComercial: "Tenant sintético" });
+    await membershipRef.set({ empresaId: tenant, uid: adminUid, rol: "admin", estado: "activa", activo: true });
+    await subscriptionRef.set({ empresaId: tenant, revision: 1, estado: "trialing", trialFin: periodoAnual.fin, snapshotContrato: snapshot });
+    await db.collection("saas_operadores").doc(operatorUid).set({
+      schemaVersion: 1, uid: operatorUid, estado: "ACTIVO", facultades: ["LEGAL_RELEASE_GOBERNAR"], versionAutorizacion: 1,
+    });
+    const releaseOptions = { allowedTenantId: tenant, bundle: standardBundle, now: () => new Date("2026-12-10T17:00:00.000Z") };
+    const prepared = await transicionarExigibilidadLegal(db, operatorUid, projectOperatorToken, command("PREPARACION", 0), releaseOptions);
+    const active = await transicionarExigibilidadLegal(db, operatorUid, projectOperatorToken, command("EXIGIBLE", prepared.revision), releaseOptions);
+    assert.equal(active.estado, "EXIGIBLE");
+    const release = (await releaseRef.get()).data();
+    assert.equal(release?.fuentesAnexoTenant?.modo, "ESTANDAR");
+    assert.equal(release?.fuentesAnexoTenant?.documento?.sha256, standardBundle.documentos.find((doc) => doc.id === "anexo-tratamiento")?.sha256);
+    assert.equal(release?.revisionAnexoTenant, null);
+
+    const currentAnnex = await consultarEstadoLegalTenant({
+      auth: { uid: adminUid, token: { empresaId: tenant, rol: "admin", auth_time: 1_700_000_000 } }, data: {},
+    }, dependencies);
+    assert.equal(currentAnnex.estado, "EXIGIBLE");
+    assert.equal(currentAnnex.aceptacionDisponible, true);
+    assert.equal(currentAnnex.anexoModo, "ESTANDAR");
+    assert.equal(currentAnnex.anexoTenant?.schemaVersion, 2);
+    assert.equal((await db.collection("saas_legal_tenant_annexes").doc(tenant).get()).exists, false);
+    assert.equal((await db.collection("saas_export_contact_authorities").doc(tenant).get()).exists, false);
+
+    const request = {
+      auth: { uid: adminUid, token: { empresaId: tenant, rol: "admin", auth_time: 1_700_000_000 } },
+      data: {
+        bundleId: standardBundle.id, aceptoTerminos: true, aceptoAnexo: true, declaroFacultad: true,
+        sha256AnexoTenant: currentAnnex.sha256AnexoTenant, correlationId: `accept-standard-${runId}`,
+        referenciaContrato: currentAnnex.condicionesComerciales?.referenciaContrato,
+      },
+    };
+    const [first, replay] = await Promise.all([
+      aceptarDocumentosLegalesTenant(request, dependencies),
+      aceptarDocumentosLegalesTenant({ ...request, data: { ...request.data, correlationId: `accept-retry-${runId}` } }, dependencies),
+    ]);
+    const receipts = await receiptsRef.get();
+    assert.deepEqual([first.idempotente, replay.idempotente].sort(), [false, true]);
+    assert.equal(first.aceptacionId, replay.aceptacionId);
+    assert.equal(receipts.size, 1);
+    const receipt = receipts.docs[0].data();
+    assert.equal(receipt.schemaVersion, 3);
+    assert.equal(receipt.modoAnexo, "ESTANDAR");
+    assert.deepEqual(Object.keys(receipt.anexoTenant).sort(), ["bundleId", "documento", "empresaId", "schemaVersion"]);
+    assert.equal(receipt.empresaId, tenant);
+    assert.equal(receipt.uid, adminUid);
+    assert.equal(receipt.facultadRepresentacionDeclarada, true);
+    const valid = await resolverExigibilidadLegalTenant(db, tenant, { bundle: standardBundle });
+    assert.equal(valid.aceptacionValida, true);
+
+    const wrongTenantRequest = {
+      ...request,
+      auth: { uid: adminUid, token: { empresaId: `other-${tenant}`, rol: "admin", auth_time: 1_700_000_000 } },
+      data: { ...request.data, correlationId: `wrong-tenant-${runId}` },
+    };
+    await assert.rejects(aceptarDocumentosLegalesTenant(wrongTenantRequest, dependencies));
+    assert.equal((await receiptsRef.get()).size, 1);
+  } finally {
+    const receipts = await receiptsRef.get();
+    await Promise.all(receipts.docs.map((doc) => doc.ref.delete()));
+    await Promise.all([
+      membershipRef.delete(), empresaRef.delete(), subscriptionRef.delete(), releaseRef.delete(),
+      db.collection("saas_operadores").doc(operatorUid).delete(),
+      db.collection("saas_legal_tenant_annexes").doc(tenant).delete(),
+      db.collection("saas_export_contact_authorities").doc(tenant).delete(),
+      db.collection("saas_export_contact_designations").doc(tenant).delete(),
+    ]);
     await deleteApp(app);
   }
 });

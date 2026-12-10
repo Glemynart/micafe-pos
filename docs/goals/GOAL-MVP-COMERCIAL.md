@@ -36,6 +36,13 @@
 
 ## Alcance
 
+### ADR-SAAS-121 aceptado — aceptación simple del bundle por tenant — 2026-12-10
+
+- El responsable aprobó la alternativa A: el admin autenticado revisa enlaces a los cuatro documentos, acepta expresamente los Términos y el Anexo estándar y declara su facultad; Política y Aviso se distinguen como informativos. La ficha particular deja de ser requisito para aceptar el contrato base, y los tratamientos no estándar conservan su adenda/bloqueo específico.
+- ADR-SAAS-121 supersede solo las cláusulas de ADR-SAAS-108/115/116 que obligaban a completar y verificar una ficha tenant antes de la aceptación base. Se mantienen control por tenant, hashes exactos, recibo inmutable, validación server-side, aislamiento, acceso a privacidad/soporte y prohibición de aceptar por Diana.
+- El bundle v0.18 publicado no cambia y todavía exige la ficha en su Anexo. La próxima versión debe corregir esa contradicción y pasar revisión factual/legal antes de quedar disponible para aceptación. La aprobación autoriza cambios y pruebas local/Emulator y preparar el preflight de staging; no autoriza despliegue, exigibilidad ni aceptación real.
+- **Siguiente PR esperado para E2.2:** implementar el contrato base click-wrap con recibo versionado compatible con los recibos históricos, actualizar el bundle candidato y demostrar aislamiento/idempotencia en Emulator. Diana aceptará desde su propia sesión solo tras la revisión y release aprobados.
+
 ### Checkpoint post-merge PR #763 — postflight e inventario IAM — 2026-12-09
 
 - **Goal / Milestone / Epic:** `G-SAAS-02 → M2 → E2.2`.

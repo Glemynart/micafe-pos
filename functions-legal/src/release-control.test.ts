@@ -146,6 +146,55 @@ test("el servidor rechaza EXIGIBLE cuando el bundle inyectado sigue en preparaci
   assert.equal(control.revision, prep.revision);
 });
 
+test("el release estándar puede prepararse sin capturar ficha ni identidad del tenant", async () => {
+  const standardBundle: BundleLegal = {
+    ...BUNDLE_LEGAL_ACTUAL,
+    id: "dusema-pos-2026-12-v0.19",
+    estado: "EXIGIBLE",
+    anexoModo: "ESTANDAR",
+    documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((document) => ({
+      ...document,
+      version: "0.19",
+      sha256: {
+        terminos: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
+        "politica-tratamiento": "7959affba986f197701cfbb909384c2882399bcfa92bb8906ed6d3630f4d50f9",
+        "aviso-autorizacion": "d0ed5e03813d49a75117e5bed9db04f26106536580a83fe526990d64df84e3a1",
+        "anexo-tratamiento": "7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c",
+      }[document.id],
+      estado: "PUBLICADO",
+    })),
+  };
+  const { db, records } = authorizedFixture();
+  const prep = await transicionarExigibilidadLegal(db, "operator-legal", token, command("PREPARACION"));
+  records.set("suscripciones/distribuidora-las-jimenez", {
+    empresaId: "distribuidora-las-jimenez", revision: 1, estado: "trialing", trialFin: "2027-11-07",
+    snapshotContrato: {
+      schemaVersion: 1, planId: "mvp_comercial", planVersion: 2, codigoPlan: "MVP_COMERCIAL",
+      periodicidad: "ANUAL", precio: { importe: 1800000, moneda: "COP" }, capacidades: ["sell", "inventory"],
+      limites: {}, sedeConceptual: { cantidad: 1 }, fiscalidad: null,
+      vigencia: { inicio: "2026-11-07", fin: "2027-11-07" },
+    },
+  });
+
+  const active = await transicionarExigibilidadLegal(db, "operator-legal", token, command("EXIGIBLE", prep.revision), {
+    bundle: standardBundle,
+    now: () => new Date("2026-12-10T17:00:00.000Z"),
+  });
+  const release = records.get("saas_legal_release_controls/distribuidora-las-jimenez");
+  assert.equal(active.estado, "EXIGIBLE");
+  assert.equal(release.bundleId, standardBundle.id);
+  assert.equal(release.fuentesAnexoTenant.modo, "ESTANDAR");
+  assert.equal(release.fuentesAnexoTenant.documento.version, "0.19");
+  assert.equal(release.revisionAnexoTenant, null);
+  assert.equal(release.revisionAutoridadContacto, null);
+  assert.equal(release.revisionDesignacionContacto, null);
+  assert.equal(release.aceptacion, null);
+  assert.equal("perfil" in release.fuentesAnexoTenant, false);
+  assert.equal("instrucciones" in release.fuentesAnexoTenant, false);
+  assert.equal(records.has("saas_legal_tenant_annexes/distribuidora-las-jimenez"), false);
+  assert.equal(records.has("saas_export_contact_authorities/distribuidora-las-jimenez"), false);
+});
+
 test("la transición exige revisión esperada antes de modificar el release", async () => {
   const { db, records } = authorizedFixture();
   await transicionarExigibilidadLegal(db, "operator-legal", token, command("PREPARACION"));

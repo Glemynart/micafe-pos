@@ -6,7 +6,7 @@ import { aceptarDocumentosLegalesTenant, consultarEstadoLegalTenant } from "../.
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "../../functions/src/legal/catalog";
 import { hashCondicionesComerciales, proyectarCondiciones, validarContrato } from "../../functions/src/legal/contract-conditions";
 import { LEGAL_RELEASE_CONTROL_COLLECTION } from "../../functions/src/legal/enforcement";
-import { crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
+import { crearSnapshotAnexoEstandar, crearSnapshotAnexoTenant, sha256SubencargadosRegistry } from "../../functions/src/legal/tenant-annex";
 
 type Stored = Record<string, any>;
 const DRAFT_BUNDLE: BundleLegal = {
@@ -18,6 +18,25 @@ const READY_BUNDLE: BundleLegal = {
   ...BUNDLE_LEGAL_ACTUAL,
   estado: "EXIGIBLE",
   documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((doc) => ({ ...doc, estado: "PUBLICADO" })),
+};
+const STANDARD_DOCUMENT_HASHES: Record<string, string> = {
+  terminos: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
+  "politica-tratamiento": "7959affba986f197701cfbb909384c2882399bcfa92bb8906ed6d3630f4d50f9",
+  "aviso-autorizacion": "d0ed5e03813d49a75117e5bed9db04f26106536580a83fe526990d64df84e3a1",
+  "anexo-tratamiento": "7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c",
+};
+const STANDARD_BUNDLE: BundleLegal = {
+  ...BUNDLE_LEGAL_ACTUAL,
+  id: "dusema-pos-2026-12-v0.19",
+  estado: "EXIGIBLE",
+  anexoModo: "ESTANDAR",
+  documentos: BUNDLE_LEGAL_ACTUAL.documentos.map((doc) => ({
+    ...doc,
+    version: "0.19",
+    sha256: STANDARD_DOCUMENT_HASHES[doc.id],
+    rutaPublica: `/legal/v0.19/${doc.id === "terminos" ? "terminos-servicio" : doc.id === "aviso-autorizacion" ? "aviso-autorizacion" : `${doc.id}`}.md`,
+    estado: "PUBLICADO",
+  })),
 };
 const SERVER_DATE = new Date("2026-11-23T18:00:00.000Z");
 const SNAPSHOT_CONTRATO = {
@@ -57,9 +76,32 @@ const ANNEX_HASH = (() => {
   if (!result.disponible) throw new Error("La fixture sintética del anexo está incompleta.");
   return result.sha256;
 })();
+const STANDARD_ANNEX = crearSnapshotAnexoEstandar({
+  empresaId: "tenant-a",
+  bundleId: STANDARD_BUNDLE.id,
+  documento: {
+    id: "anexo-tratamiento",
+    version: "0.19",
+    sha256: STANDARD_DOCUMENT_HASHES["anexo-tratamiento"],
+  },
+});
+if (!STANDARD_ANNEX.disponible) throw new Error("La fixture estándar sintética es inválida.");
 
 function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal; revoked?: boolean } = {}) {
   const bundle = options.bundle ?? BUNDLE_LEGAL_ACTUAL;
+  const standardAnnex = bundle.anexoModo === "ESTANDAR"
+    ? crearSnapshotAnexoEstandar({
+      empresaId: "tenant-a",
+      bundleId: bundle.id,
+      documento: (() => {
+        const doc = bundle.documentos.find((item) => item.id === "anexo-tratamiento" && item.estado === "PUBLICADO");
+        if (!doc) throw new Error("Falta el Anexo estándar en la fixture.");
+        return { id: "anexo-tratamiento" as const, version: doc.version, sha256: doc.sha256 };
+      })(),
+    })
+    : null;
+  if (standardAnnex && !standardAnnex.disponible) throw new Error("El Anexo estándar de fixture no es válido.");
+  const annexHash = standardAnnex?.disponible ? standardAnnex.sha256 : ANNEX_HASH;
   const records = new Map<string, Stored>();
   const writes: Array<{ path: string; data: Stored }> = [];
   const docRef = (collection: string, id: string) => {
@@ -128,10 +170,17 @@ function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal
       bundleId: bundle.id,
       referenciaContrato: contract.referencia,
       sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
-      sha256AnexoTenant: ANNEX_HASH,
-      revisionAnexoTenant: ANNEX_RECORD.revision,
-      revisionAutoridadContacto: ANNEX_AUTHORITY.revision,
-      revisionDesignacionContacto: ANNEX_AUTHORITY.contacto.designacionVersion,
+      sha256AnexoTenant: annexHash,
+      ...(standardAnnex?.disponible ? {
+        fuentesAnexoTenant: standardAnnex.fuentes,
+        revisionAnexoTenant: null,
+        revisionAutoridadContacto: null,
+        revisionDesignacionContacto: null,
+      } : {
+        revisionAnexoTenant: ANNEX_RECORD.revision,
+        revisionAutoridadContacto: ANNEX_AUTHORITY.revision,
+        revisionDesignacionContacto: ANNEX_AUTHORITY.contacto.designacionVersion,
+      }),
       documentos,
       revisionContrato: 1,
       relacionVigenteId: null,
@@ -145,10 +194,19 @@ function harness(options: { rol?: string; active?: boolean; bundle?: BundleLegal
     db,
     bundle,
     projectId: "demo-legal-unit",
-    loadTenantAnnex: async ({ empresaId, capacidadesContrato }: { empresaId: string; capacidadesContrato: string[] }) => crearSnapshotAnexoTenant({
-      empresaId, projectId: "demo-legal-unit", authority: { ...ANNEX_AUTHORITY, empresaId },
-      annexRecord: { ...ANNEX_RECORD, empresaId }, capacidadesContrato,
-    }),
+    loadTenantAnnex: async ({ empresaId, capacidadesContrato, bundle: requestedBundle }: { empresaId: string; capacidadesContrato: string[]; bundle?: BundleLegal }) => {
+      const currentBundle = requestedBundle ?? bundle;
+      if (currentBundle.anexoModo === "ESTANDAR") {
+        const doc = currentBundle.documentos.find((item) => item.id === "anexo-tratamiento" && item.estado === "PUBLICADO");
+        if (!doc) return { disponible: false as const, faltantes: ["Anexo estándar de fixture"] };
+        return crearSnapshotAnexoEstandar({ empresaId, bundleId: currentBundle.id,
+          documento: { id: "anexo-tratamiento", version: doc.version, sha256: doc.sha256 } });
+      }
+      return crearSnapshotAnexoTenant({
+        empresaId, projectId: "demo-legal-unit", authority: { ...ANNEX_AUTHORITY, empresaId },
+        annexRecord: { ...ANNEX_RECORD, empresaId }, capacidadesContrato,
+      });
+    },
     exigirTenant: async () => ({ id: "tenant-a", estado: "trial", rol: options.rol ?? "admin", permisos: [], paisFiscal: "CO" }) as any,
     getUser: async () => ({ disabled: false, ...(options.revoked ? { tokensValidAfterTime: "2026-11-23T18:00:00.000Z" } : {}) }),
     serverTimestamp: () => ({ toDate: () => SERVER_DATE }),
@@ -194,6 +252,17 @@ function request(data: Stored = {}, overrides: Stored = {}) {
       correlationId: "legal-correlation-01", referenciaContrato: REFERENCIA_CONTRATO, ...data },
     ...overrides,
   };
+}
+
+function standardRequest(data: Stored = {}, overrides: Stored = {}) {
+  const base = request({
+    bundleId: STANDARD_BUNDLE.id,
+    sha256AnexoTenant: STANDARD_ANNEX.sha256,
+    ...data,
+  }, overrides);
+  const requestData: Stored = { ...base.data };
+  delete requestData.confirmoInstruccionesAnexo;
+  return { ...base, data: requestData };
 }
 
 test("un bundle en preparación se muestra, pero no se presenta como aceptación exigible", async () => {
@@ -252,6 +321,52 @@ test("aceptación contractual se registra una vez, con actor, tenant, bundle, ha
   assert.equal(state.historial[0].uid, "admin-a");
   assert.equal(state.historial[0].aceptacionId, result.aceptacionId);
   assert.equal(state.historialLimitado, false);
+});
+
+test("el Anexo estándar se acepta sin ficha ni confirmación de instrucciones particulares", async () => {
+  const h = harness({ bundle: STANDARD_BUNDLE });
+  const before = await consultarEstadoLegalTenant(standardRequest(undefined as never, { data: undefined }), h.dependencies);
+  assert.equal(before.anexoModo, "ESTANDAR");
+  assert.equal(before.aceptacionDisponible, true);
+  assert.equal(before.anexoTenant?.schemaVersion, 2);
+  assert.deepEqual(Object.keys(before.anexoTenant ?? {}).sort(), ["bundleId", "documento", "empresaId", "schemaVersion"]);
+  assert.equal("perfil" in (before.anexoTenant ?? {}), false);
+
+  const result = await aceptarDocumentosLegalesTenant(standardRequest(), h.dependencies);
+  const replay = await aceptarDocumentosLegalesTenant(standardRequest({ correlationId: "standard-retry" }), h.dependencies);
+  const saved = h.records.get(h.writes[0].path)!;
+  assert.equal(h.writes.length, 1);
+  assert.equal(result.idempotente, false);
+  assert.equal(replay.idempotente, true);
+  assert.equal(saved.schemaVersion, 3);
+  assert.equal(saved.modoAnexo, "ESTANDAR");
+  assert.equal(saved.anexoTenant.schemaVersion, 2);
+  assert.deepEqual(Object.keys(saved.anexoTenant).sort(), ["bundleId", "documento", "empresaId", "schemaVersion"]);
+  assert.equal(saved.empresaId, "tenant-a");
+  assert.equal(saved.uid, "admin-a");
+  assert.equal(saved.sha256AnexoTenant, STANDARD_ANNEX.sha256);
+  assert.equal(saved.documentos.find((doc: Stored) => doc.id === "anexo-tratamiento")?.sha256, STANDARD_DOCUMENT_HASHES["anexo-tratamiento"]);
+  assert.doesNotMatch(JSON.stringify(saved.anexoTenant), /rut|representante|instrucciones|contacto|proveedor/i);
+
+  const after = await consultarEstadoLegalTenant(standardRequest(undefined as never, { data: undefined }), h.dependencies);
+  assert.equal(after.aceptado, true);
+  assert.equal(after.anexoModo, "ESTANDAR");
+  assert.equal(after.aceptacionId, result.aceptacionId);
+  assert.equal(after.historial.length, 1);
+  assert.equal(after.historial[0].modoAnexo, "ESTANDAR");
+});
+
+test("el Anexo estándar no se acepta desde rol no administrador ni desde otro tenant", async () => {
+  const seller = harness({ bundle: STANDARD_BUNDLE, rol: "vendedor" });
+  await assert.rejects(aceptarDocumentosLegalesTenant(standardRequest(), seller.dependencies),
+    (error: unknown) => error instanceof HttpsError && error.code === "permission-denied");
+  assert.equal(seller.writes.length, 0);
+
+  const otherTenant = harness({ bundle: STANDARD_BUNDLE });
+  await assert.rejects(aceptarDocumentosLegalesTenant(standardRequest({}, {
+    auth: { uid: "admin-b", token: { empresaId: "tenant-b", rol: "admin", auth_time: 1_700_000_000 } },
+  }), otherTenant.dependencies), (error: unknown) => error instanceof HttpsError && error.code === "permission-denied");
+  assert.equal(otherTenant.writes.length, 0);
 });
 
 test("rechaza rol distinto de admin y membresía inactiva", async () => {

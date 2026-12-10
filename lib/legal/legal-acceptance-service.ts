@@ -33,6 +33,7 @@ export interface EstadoLegalTenant {
     fiscalidad: { pais?: string; modalidad?: string; habilitada?: boolean } | null;
     trialDias: number | null;
   } | null;
+  anexoModo: "FICHA_VERIFICADA" | "ESTANDAR";
   anexoTenant: {
     schemaVersion: 1;
     empresaId: string;
@@ -52,6 +53,11 @@ export interface EstadoLegalTenant {
     subencargados: { versionRegistro: number; sha256Registro: string; entradas: Array<{ id: string; producto: string; finalidad: string; paisIso2: string; instrumentoRef: string }> };
     conservacion: { version: number; sha256: string; respaldoRef: string };
     seguridad: { version: number; sha256: string; controlesRef: string };
+  } | {
+    schemaVersion: 2;
+    empresaId: string;
+    bundleId: string;
+    documento: { id: "anexo-tratamiento"; version: string; sha256: string };
   } | null;
   sha256AnexoTenant: string | null;
   faltantesAnexoTenant: string[];
@@ -73,6 +79,7 @@ export interface ReciboAceptacionLegal {
   condicionesComerciales: NonNullable<EstadoLegalTenant["condicionesComerciales"]>;
   documentos: Array<Pick<DocumentoLegalCliente, "id" | "version" | "sha256">>;
   sha256AnexoTenant: string;
+  anexoModo: "FICHA_VERIFICADA" | "ESTANDAR";
   anexoTenant: NonNullable<EstadoLegalTenant["anexoTenant"]>;
 }
 
@@ -81,6 +88,7 @@ export interface EstadoExigibilidadLegalTenant {
   estado: "NO_APLICA" | "PREPARACION" | "PAUSADA" | "EXIGIBLE" | "BLOQUEADA";
   revision: number | null;
   bundleId: string | null;
+  anexoModo?: "FICHA_VERIFICADA" | "ESTANDAR";
   aceptacionRequerida: boolean;
   aceptacionValida: boolean;
 }
@@ -100,7 +108,7 @@ export async function aceptarDocumentosLegalesTenant(input: {
   aceptoTerminos: true;
   aceptoAnexo: true;
   declaroFacultad: true;
-  confirmoInstruccionesAnexo: true;
+  confirmoInstruccionesAnexo?: true;
   sha256AnexoTenant: string;
   correlationId: string;
   referenciaContrato: string;

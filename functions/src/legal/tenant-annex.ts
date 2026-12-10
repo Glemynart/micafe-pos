@@ -77,12 +77,30 @@ export type TenantAnnexSnapshot = {
   seguridad: { version: number; sha256: string; controlesRef: string; verificadoEn: string };
 };
 
+/** Minimal tenant-bound evidence for accepting a common, published annex. */
+export type StandardTenantAnnexSnapshot = {
+  schemaVersion: 2;
+  empresaId: string;
+  bundleId: string;
+  documento: { id: "anexo-tratamiento"; version: string; sha256: string };
+};
+
+export type LegalTenantAnnexSnapshot = TenantAnnexSnapshot | StandardTenantAnnexSnapshot;
+
 export type TenantAnnexResult =
   | {
       disponible: true;
+      modo: "FICHA_VERIFICADA";
       snapshot: TenantAnnexSnapshot;
       sha256: string;
-      fuentes: { revisionAnexoTenant: number; revisionAutoridadContacto: number; revisionDesignacionContacto: number };
+      fuentes: { modo: "FICHA_VERIFICADA"; revisionAnexoTenant: number; revisionAutoridadContacto: number; revisionDesignacionContacto: number };
+    }
+  | {
+      disponible: true;
+      modo: "ESTANDAR";
+      snapshot: StandardTenantAnnexSnapshot;
+      sha256: string;
+      fuentes: { modo: "ESTANDAR"; bundleId: string; documento: { id: "anexo-tratamiento"; version: string; sha256: string } };
     }
   | { disponible: false; faltantes: string[] };
 
@@ -136,8 +154,34 @@ export function sha256CanonicalLegal(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(canonical(value)), "utf8").digest("hex");
 }
 
-export function sha256TenantAnnex(snapshot: TenantAnnexSnapshot): string {
+export function sha256TenantAnnex(snapshot: LegalTenantAnnexSnapshot): string {
   return sha256CanonicalLegal(snapshot);
+}
+
+export function crearSnapshotAnexoEstandar(input: {
+  empresaId: string;
+  bundleId: string;
+  documento: StandardTenantAnnexSnapshot["documento"];
+}): Extract<TenantAnnexResult, { disponible: true; modo: "ESTANDAR" }> | Extract<TenantAnnexResult, { disponible: false }> {
+  if (!validId(input.empresaId) || !validRef(input.bundleId)
+    || input.documento.id !== "anexo-tratamiento"
+    || !validString(input.documento.version, 20)
+    || !digestPattern.test(input.documento.sha256)) {
+    return { disponible: false, faltantes: ["versión publicada y verificable del Anexo estándar"] };
+  }
+  const snapshot: StandardTenantAnnexSnapshot = {
+    schemaVersion: 2,
+    empresaId: input.empresaId,
+    bundleId: input.bundleId,
+    documento: input.documento,
+  };
+  return {
+    disponible: true,
+    modo: "ESTANDAR",
+    snapshot,
+    sha256: sha256TenantAnnex(snapshot),
+    fuentes: { modo: "ESTANDAR", bundleId: input.bundleId, documento: input.documento },
+  };
 }
 
 export function sha256SubencargadosRegistry(entries: Array<{ id: string; producto: string; finalidad: string; paisIso2: string; instrumentoRef: string }>): string {
@@ -260,9 +304,11 @@ export function crearSnapshotAnexoTenant(input: {
   };
   return {
     disponible: true,
+    modo: "FICHA_VERIFICADA",
     snapshot,
     sha256: sha256TenantAnnex(snapshot),
     fuentes: {
+      modo: "FICHA_VERIFICADA",
       revisionAnexoTenant: raw.revision as number,
       revisionAutoridadContacto: authority.revision,
       revisionDesignacionContacto: authority.contacto.designacionVersion,
@@ -270,7 +316,27 @@ export function crearSnapshotAnexoTenant(input: {
   };
 }
 
-export function validarSnapshotAnexoPersistido(value: unknown, expectedEmpresaId: string, expectedSha256: string): value is TenantAnnexSnapshot {
+export function validarSnapshotAnexoPersistido(
+  value: unknown,
+  expectedEmpresaId: string,
+  expectedSha256: string,
+  expectedMode?: "FICHA_VERIFICADA" | "ESTANDAR",
+): value is LegalTenantAnnexSnapshot {
+  if (record(value) && value.schemaVersion === 2) {
+    if (expectedMode === "FICHA_VERIFICADA"
+      || value.empresaId !== expectedEmpresaId
+      || !validRef(value.bundleId)
+      || !digestPattern.test(expectedSha256)
+      || !onlyKeys(value, ["schemaVersion", "empresaId", "bundleId", "documento"])
+      || !record(value.documento)
+      || !onlyKeys(value.documento, ["id", "version", "sha256"])
+      || value.documento.id !== "anexo-tratamiento"
+      || !validString(value.documento.version, 20)
+      || !digestPattern.test(String(value.documento.sha256))) return false;
+    try { return sha256TenantAnnex(value as unknown as StandardTenantAnnexSnapshot) === expectedSha256; }
+    catch { return false; }
+  }
+  if (expectedMode === "ESTANDAR") return false;
   if (!record(value) || value.schemaVersion !== 1 || value.empresaId !== expectedEmpresaId
     || !validVersion(value.revision) || !digestPattern.test(expectedSha256)
     || !onlyKeys(value, ["schemaVersion", "empresaId", "revision", "declaracionRevision", "perfil", "representante", "capacidades", "contactoPrivacidad", "instrucciones", "subencargados", "conservacion", "seguridad"])
