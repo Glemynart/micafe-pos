@@ -210,6 +210,78 @@ test("ADR-SAAS-115: preparación y pausa no alteran otros tenants ni requieren r
   await expectAllowed(adminA.doc("clientes/legal-release-preparation").get());
 });
 
+test("ADR-SAAS-121: el recibo estándar valida el Anexo mínimo sin depender de la ficha particular", async () => {
+  await clearRulesData();
+  const admin = (await contextFor(fixtures.tenantA.admin)).firestore();
+  const seller = (await contextFor(fixtures.tenantA.vendedor)).firestore();
+  const neighbor = (await contextFor(fixtures.tenantB.admin)).firestore();
+  const tenantId = "empresa-a";
+  const releasePath = `saas_legal_release_controls/${tenantId}`;
+  const receiptId = "9".repeat(64);
+  const bundleId = "dusema-pos-2026-12-v0.19";
+  const terms = { id: "terminos", version: "0.19", sha256: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0" };
+  const annex = { id: "anexo-tratamiento", version: "0.19", sha256: "63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e" };
+  const documents = [terms, annex];
+  const annexSources = { modo: "ESTANDAR", bundleId, documento: annex };
+  const receiptPath = `empresas/${tenantId}/aceptacionesLegales/${receiptId}`;
+  const contract = {
+    schemaVersion: 1, planId: "mvp_comercial", planVersion: 2, codigoPlan: "MVP_COMERCIAL",
+    periodicidad: "ANUAL", precio: { importe: 1800000, moneda: "COP" }, capacidades: ["sell"],
+    limites: {}, sedeConceptual: { cantidad: 1 }, fiscalidad: null,
+    vigencia: { inicio: "2026-11-01", fin: "2027-11-01" },
+  };
+  const conditionsHash = "c".repeat(64);
+  const annexHash = "d".repeat(64);
+  const acceptance = {
+    aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid, modoAnexo: "ESTANDAR",
+    bundleId, referenciaContrato: "suscripcion:r1", sha256CondicionesComerciales: conditionsHash,
+    sha256AnexoTenant: annexHash, documentos: documents, revisionExigibilidad: 2,
+  };
+  const control = {
+    schemaVersion: 1, empresaId: tenantId, estado: "EXIGIBLE", revision: 2, bundleId,
+    referenciaContrato: "suscripcion:r1", revisionContrato: 1, relacionVigenteId: null,
+    estadoContrato: "trialing", snapshotContrato: contract,
+    vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
+    sha256CondicionesComerciales: conditionsHash, sha256AnexoTenant: annexHash,
+    fuentesAnexoTenant: annexSources,
+    revisionAnexoTenant: null, revisionAutoridadContacto: null, revisionDesignacionContacto: null,
+    documentos: documents, aceptacion: acceptance,
+  };
+  await seedDocument("configuraciones/empresa-a", { empresaId: tenantId, vertical: "GENERAL" });
+  await seedDocument(`suscripciones/${tenantId}`, { empresaId: tenantId, revision: 1, estado: "trialing", snapshotContrato: contract });
+  await seedDocument(`clientes/${tenantId}-standard-acceptance`, { empresaId: tenantId, nombre: "Fixture estándar" });
+  await seedDocument(receiptPath, {
+    schemaVersion: 3, empresaId: tenantId, aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
+    relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO", facultadRepresentacionDeclarada: true,
+    bundleId, referenciaContrato: "suscripcion:r1", sha256CondicionesComerciales: conditionsHash,
+    sha256AnexoTenant: annexHash,
+    anexoTenant: { schemaVersion: 2, empresaId: tenantId, bundleId, documento: annex },
+    modoAnexo: "ESTANDAR", documentos: documents,
+  });
+  await seedDocument(releasePath, control);
+
+  await expectAllowed(admin.doc(`clientes/${tenantId}-standard-acceptance`).get());
+  await expectAllowed(seller.doc(`clientes/${tenantId}-standard-acceptance`).get());
+  await expectDenied(neighbor.doc(`clientes/${tenantId}-standard-acceptance`).get());
+
+  await seedDocument(releasePath, {
+    ...control,
+    fuentesAnexoTenant: { ...annexSources, instrucciones: "no debe persistirse aquí" },
+  });
+  await expectDenied(admin.doc(`clientes/${tenantId}-standard-acceptance`).get());
+
+  await seedDocument(releasePath, control);
+  await seedDocument(receiptPath, {
+    schemaVersion: 3, empresaId: tenantId, aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
+    relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO", facultadRepresentacionDeclarada: true,
+    bundleId, referenciaContrato: "suscripcion:r1", sha256CondicionesComerciales: conditionsHash,
+    sha256AnexoTenant: annexHash,
+    anexoTenant: { schemaVersion: 2, empresaId: tenantId, bundleId, documento: annex, instrucciones: "dato indebido" },
+    modoAnexo: "ESTANDAR", documentos: documents,
+  });
+  await expectDenied(admin.doc(`clientes/${tenantId}-standard-acceptance`).get());
+});
+
 test("ADR-SAAS-107/108/112: autoridad, destino de contacto y ficha específica son inaccesibles desde clientes", async () => {
   await clearRulesData();
   const suffix = randomUUID();

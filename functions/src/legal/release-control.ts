@@ -180,7 +180,7 @@ export async function transicionarExigibilidadLegal(
         now: (dependencies.now ?? (() => new Date()))(),
       })) failed("LEGAL_COMMERCIAL_TERM_NOT_CURRENT");
       const annex = await leerSnapshotAnexoTenant({
-        db, tx, empresaId: input.empresaId, capacidadesContrato: contract.snapshot.capacidades, projectId: dependencies.projectId,
+        db, tx, empresaId: input.empresaId, capacidadesContrato: contract.snapshot.capacidades, projectId: dependencies.projectId, bundle,
       });
       if (!annex.disponible) failed("LEGAL_TENANT_ANNEX_NOT_READY");
       const condiciones = proyectarCondiciones(contract);
@@ -189,12 +189,13 @@ export async function transicionarExigibilidadLegal(
       bundleId = bundle.id;
       release = {
         bundleId,
+        ...(annex.modo === "ESTANDAR" ? { fuentesAnexoTenant: annex.fuentes } : {}),
         referenciaContrato: contract.referencia,
         sha256CondicionesComerciales: hashCondicionesComerciales(condiciones),
         sha256AnexoTenant: annex.sha256,
-        revisionAnexoTenant: annex.fuentes.revisionAnexoTenant,
-        revisionAutoridadContacto: annex.fuentes.revisionAutoridadContacto,
-        revisionDesignacionContacto: annex.fuentes.revisionDesignacionContacto,
+        revisionAnexoTenant: annex.modo === "FICHA_VERIFICADA" ? annex.fuentes.revisionAnexoTenant : null,
+        revisionAutoridadContacto: annex.modo === "FICHA_VERIFICADA" ? annex.fuentes.revisionAutoridadContacto : null,
+        revisionDesignacionContacto: annex.modo === "FICHA_VERIFICADA" ? annex.fuentes.revisionDesignacionContacto : null,
         documentos,
         revisionContrato: contract.revision,
         relacionVigenteId: contract.relacionVigenteId,
@@ -211,9 +212,11 @@ export async function transicionarExigibilidadLegal(
       && current?.referenciaContrato === release.referenciaContrato
       && current?.sha256CondicionesComerciales === release.sha256CondicionesComerciales
       && current?.sha256AnexoTenant === release.sha256AnexoTenant
-      && current?.revisionAnexoTenant === release.revisionAnexoTenant
-      && current?.revisionAutoridadContacto === release.revisionAutoridadContacto
-      && current?.revisionDesignacionContacto === release.revisionDesignacionContacto
+      && (release.fuentesAnexoTenant
+        ? JSON.stringify(current?.fuentesAnexoTenant) === JSON.stringify(release.fuentesAnexoTenant)
+        : current?.revisionAnexoTenant === release.revisionAnexoTenant
+          && current?.revisionAutoridadContacto === release.revisionAutoridadContacto
+          && current?.revisionDesignacionContacto === release.revisionDesignacionContacto)
       && JSON.stringify(current?.documentos) === JSON.stringify(release.documentos);
     const nextControl: Record<string, any> = {
       schemaVersion: 1,
@@ -225,6 +228,7 @@ export async function transicionarExigibilidadLegal(
         referenciaContrato: current.referenciaContrato ?? null,
         sha256CondicionesComerciales: current.sha256CondicionesComerciales ?? null,
         sha256AnexoTenant: current.sha256AnexoTenant ?? null,
+        ...(current.fuentesAnexoTenant ? { fuentesAnexoTenant: current.fuentesAnexoTenant } : {}),
         revisionAnexoTenant: current.revisionAnexoTenant ?? null,
         revisionAutoridadContacto: current.revisionAutoridadContacto ?? null,
         revisionDesignacionContacto: current.revisionDesignacionContacto ?? null,

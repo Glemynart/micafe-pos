@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import test from "node:test";
 import { BUNDLE_LEGAL_ACTUAL, obtenerDocumentoLegalPublico } from "../../functions/src/legal/catalog";
@@ -28,6 +28,22 @@ test("cada huella del bundle publicado coincide con su fuente y descarga exactas
   }
   assert.equal(BUNDLE_LEGAL_ACTUAL.estado, "EXIGIBLE");
   assert.ok(BUNDLE_LEGAL_ACTUAL.documentos.every((document) => document.estado === "PUBLICADO"));
+});
+
+test("el candidato 0.19 conserva sus huellas de revisión sin activarse como bundle publicado", () => {
+  const candidate: Readonly<Record<string, string>> = {
+    "terminos-servicio.md": "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
+    "politica-tratamiento.md": "fa91d3ca331419469803985a130c867f668b604ceb5cdaf3e4a097a7b1cf33f9",
+    "aviso-autorizacion.md": "d0ed5e03813d49a75117e5bed9db04f26106536580a83fe526990d64df84e3a1",
+    "anexo-tratamiento.md": "63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e",
+  };
+
+  for (const [file, expectedHash] of Object.entries(candidate)) {
+    const source = bytesLf(resolve(repository, "docs/legal/candidato-v0.19", file));
+    assert.equal(createHash("sha256").update(source).digest("hex"), expectedHash, `${file} v0.19 debe coincidir con su huella interna`);
+  }
+  assert.equal(BUNDLE_LEGAL_ACTUAL.id, "dusema-pos-2026-12-v0.18");
+  assert.equal(existsSync(resolve(repository, "public/legal/v0.19")), false, "el candidato no debe publicarse en este cambio");
 });
 
 test("las páginas públicas resuelven la misma versión y ruta del bundle vigente", () => {

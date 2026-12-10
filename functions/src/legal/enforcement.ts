@@ -3,7 +3,7 @@ import { esFechaComercial, esSnapshotContratoCompatible } from "../../../lib/sus
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import { hashCondicionesComerciales, proyectarCondiciones, proyectarVigenciaComercial, type ContratoVigente } from "./contract-conditions";
 import { leerSnapshotAnexoTenantActual } from "./current-annex";
-import type { TenantAnnexResult } from "./tenant-annex";
+import { validarSnapshotAnexoPersistido, type TenantAnnexResult } from "./tenant-annex";
 import { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
 
 export { LEGAL_RELEASE_CONTROL_COLLECTION } from "./release-invalidation";
@@ -28,6 +28,7 @@ type ControlLegal = {
   referenciaContrato?: string;
   sha256CondicionesComerciales?: string;
   sha256AnexoTenant?: string;
+  fuentesAnexoTenant?: Extract<TenantAnnexResult, { disponible: true }>['fuentes'];
   revisionAnexoTenant?: number;
   revisionAutoridadContacto?: number;
   revisionDesignacionContacto?: number;
@@ -44,6 +45,7 @@ type ControlLegal = {
     referenciaContrato: string;
     sha256CondicionesComerciales: string;
     sha256AnexoTenant: string;
+    modoAnexo?: "ESTANDAR";
     documentos: DocumentoControl[];
     revisionExigibilidad: number;
   } | null;
@@ -54,6 +56,7 @@ export type EstadoExigibilidadResuelto = {
   estado: EstadoExigibilidadLegal;
   revision: number | null;
   bundleId: string | null;
+  anexoModo?: "FICHA_VERIFICADA" | "ESTANDAR";
   aceptacionRequerida: boolean;
   aceptacionValida: boolean;
 };
@@ -175,13 +178,19 @@ function currentReleaseMatches(
 ): boolean {
   if (!contract) return false;
   const commercialEnd = fechaFinComercial(contract);
+  const annexSourceMatches = annexSources.modo === "ESTANDAR"
+    ? JSON.stringify(control.fuentesAnexoTenant) === JSON.stringify(annexSources)
+      && control.revisionAnexoTenant == null
+      && control.revisionAutoridadContacto == null
+      && control.revisionDesignacionContacto == null
+    : control.revisionAnexoTenant === annexSources.revisionAnexoTenant
+      && control.revisionAutoridadContacto === annexSources.revisionAutoridadContacto
+      && control.revisionDesignacionContacto === annexSources.revisionDesignacionContacto;
   return control.bundleId === bundle.id
     && control.referenciaContrato === contract.referencia
     && control.sha256CondicionesComerciales === contract.hashCondiciones
     && control.sha256AnexoTenant === annexHash
-    && control.revisionAnexoTenant === annexSources.revisionAnexoTenant
-    && control.revisionAutoridadContacto === annexSources.revisionAutoridadContacto
-    && control.revisionDesignacionContacto === annexSources.revisionDesignacionContacto
+    && annexSourceMatches
     && JSON.stringify(control.documentos) === JSON.stringify(documents)
     && control.revisionContrato === contract.revision
     && control.relacionVigenteId === contract.relacionVigenteId
@@ -197,14 +206,14 @@ export async function resolverExigibilidadLegalTenant(
     tx?: any;
     bundle?: BundleLegal;
     projectId?: string;
-    loadTenantAnnex?: (input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string }) => Promise<TenantAnnexResult>;
+    loadTenantAnnex?: (input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string; bundle?: BundleLegal }) => Promise<TenantAnnexResult>;
   } = {},
 ): Promise<EstadoExigibilidadResuelto> {
   const bundle = options.bundle ?? BUNDLE_LEGAL_ACTUAL;
   const controlRef = db.collection(LEGAL_RELEASE_CONTROL_COLLECTION).doc(empresaId);
   const controlSnap = options.tx ? await options.tx.get(controlRef) : await controlRef.get();
   if (!controlSnap.exists) return {
-    empresaId, estado: "NO_APLICA", revision: null, bundleId: null, aceptacionRequerida: false, aceptacionValida: false,
+    empresaId, estado: "NO_APLICA", revision: null, bundleId: null, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: false, aceptacionValida: false,
   };
   const control = controlSnap.data() as ControlLegal;
   if (control?.schemaVersion !== 1 || control.empresaId !== empresaId
@@ -215,35 +224,36 @@ export async function resolverExigibilidadLegalTenant(
   if (control.estado !== "EXIGIBLE") return {
     empresaId, estado: control.estado, revision: control.revision,
     bundleId: typeof control.bundleId === "string" ? control.bundleId : null,
+    anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA",
     aceptacionRequerida: false, aceptacionValida: false,
   };
 
   const publishedDocuments = listaDocumentosPublicados(bundle);
   if (!publishedDocuments || !control.referenciaContrato || !sha256(control.sha256CondicionesComerciales)
     || !sha256(control.sha256AnexoTenant) || !Array.isArray(control.documentos)) {
-    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, aceptacionRequerida: true, aceptacionValida: false };
+    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false };
   }
   const contract = await leerContratoActual(db, empresaId, options.tx);
   if (!contract?.referencia || !esSnapshotContratoCompatible(contract.snapshot)) {
-    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, aceptacionRequerida: true, aceptacionValida: false };
+    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false };
   }
   const commercialEnd = fechaFinComercial(contract);
   if (!commercialEnd || !["trialing", "active"].includes(contract.estado)
     || commercialEnd <= new Date().toISOString().slice(0, 10)) {
-    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, aceptacionRequerida: true, aceptacionValida: false };
+    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false };
   }
   const annex = await (options.loadTenantAnnex ?? leerSnapshotAnexoTenantActual)({
-    db, tx: options.tx, empresaId, capacidadesContrato: contract.snapshot.capacidades, projectId: options.projectId,
+    db, tx: options.tx, empresaId, capacidadesContrato: contract.snapshot.capacidades, projectId: options.projectId, bundle,
   });
   if (!annex.disponible || !currentReleaseMatches(
     control, bundle, publishedDocuments, contract, annex.sha256, annex.fuentes,
   )) {
-    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, aceptacionRequerida: true, aceptacionValida: false };
+    return { empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId ?? null, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false };
   }
 
   const projection = control.aceptacion;
   if (!esRecord(projection)) return {
-    empresaId, estado: "EXIGIBLE", revision: control.revision, bundleId: control.bundleId!, aceptacionRequerida: true, aceptacionValida: false,
+    empresaId, estado: "EXIGIBLE", revision: control.revision, bundleId: control.bundleId!, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false,
   };
   const validProjection = projection.revisionExigibilidad === control.revision
     && projection.bundleId === control.bundleId
@@ -254,14 +264,17 @@ export async function resolverExigibilidadLegalTenant(
     && typeof projection.uid === "string" && projection.uid.length > 0
     && typeof projection.aceptacionId === "string"
     && projection.aceptacionId === idAceptacion(empresaId, projection.referenciaContrato, projection.uid, projection.bundleId, projection.sha256AnexoTenant);
-  if (!validProjection) return {
-    empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId!, aceptacionRequerida: true, aceptacionValida: false,
+  const annexModeMatches = bundle.anexoModo === "ESTANDAR"
+    ? projection.modoAnexo === "ESTANDAR"
+    : projection.modoAnexo === undefined;
+  if (!validProjection || !annexModeMatches) return {
+    empresaId, estado: "BLOQUEADA", revision: control.revision, bundleId: control.bundleId!, anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA", aceptacionRequerida: true, aceptacionValida: false,
   };
   const receiptRef = db.collection("empresas").doc(empresaId).collection("aceptacionesLegales").doc(projection.aceptacionId);
   const receiptSnap = options.tx ? await options.tx.get(receiptRef) : await receiptRef.get();
   const receipt = receiptSnap.data();
   const validReceipt = receiptSnap.exists
-    && receipt?.schemaVersion === 2
+    && receipt?.schemaVersion === (bundle.anexoModo === "ESTANDAR" ? 3 : 2)
     && receipt?.empresaId === empresaId
     && receipt?.aceptacionId === projection.aceptacionId
     && receipt?.uid === projection.uid
@@ -271,6 +284,8 @@ export async function resolverExigibilidadLegalTenant(
     && receipt?.referenciaContrato === projection.referenciaContrato
     && receipt?.sha256CondicionesComerciales === projection.sha256CondicionesComerciales
     && receipt?.sha256AnexoTenant === projection.sha256AnexoTenant
+    && (bundle.anexoModo === "ESTANDAR" ? receipt?.modoAnexo === "ESTANDAR" : receipt?.modoAnexo === undefined)
+    && validarSnapshotAnexoPersistido(receipt?.anexoTenant, empresaId, projection.sha256AnexoTenant, bundle.anexoModo ?? "FICHA_VERIFICADA")
     && JSON.stringify(receipt?.documentos) === JSON.stringify(projection.documentos)
     && fechaReciboValida(receipt?.aceptadoEn);
   return {
@@ -278,6 +293,7 @@ export async function resolverExigibilidadLegalTenant(
     estado: "EXIGIBLE",
     revision: control.revision,
     bundleId: control.bundleId!,
+    anexoModo: bundle.anexoModo ?? "FICHA_VERIFICADA",
     aceptacionRequerida: !validReceipt,
     aceptacionValida: !!validReceipt,
   };

@@ -8,8 +8,8 @@ import { leerRelacionContractualVigente } from "../suscripciones/relacion-vigent
 import { BUNDLE_LEGAL_ACTUAL, type BundleLegal } from "./catalog";
 import {
   validarSnapshotAnexoPersistido,
+  type LegalTenantAnnexSnapshot,
   type TenantAnnexResult,
-  type TenantAnnexSnapshot,
 } from "./tenant-annex";
 import { leerSnapshotAnexoTenantActual } from "./current-annex";
 import { LEGAL_RELEASE_CONTROL_COLLECTION, resolverExigibilidadLegalTenant } from "./enforcement-functions";
@@ -32,7 +32,7 @@ type Dependencies = {
   getUser?: (uid: string) => Promise<UserRecordLike>;
   bundle?: BundleLegal;
   projectId?: string;
-  loadTenantAnnex?: (input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[] }) => Promise<TenantAnnexResult>;
+  loadTenantAnnex?: (input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; bundle?: BundleLegal }) => Promise<TenantAnnexResult>;
   serverTimestamp?: () => unknown;
 };
 
@@ -57,7 +57,7 @@ function leerEntradaAceptacion(value: unknown) {
     || data.aceptoTerminos !== true
     || data.aceptoAnexo !== true
     || data.declaroFacultad !== true
-    || data.confirmoInstruccionesAnexo !== true
+    || (data.confirmoInstruccionesAnexo !== undefined && data.confirmoInstruccionesAnexo !== true)
     || typeof data.sha256AnexoTenant !== "string"
     || !/^[a-f0-9]{64}$/.test(data.sha256AnexoTenant)
     || typeof data.bundleId !== "string"
@@ -67,7 +67,7 @@ function leerEntradaAceptacion(value: unknown) {
     || !CONTRACT_REFERENCE.test(data.referenciaContrato)) {
     fail("invalid-argument", "Debes aceptar los documentos contractuales y declarar tu facultad de representación.");
   }
-  return { bundleId: data.bundleId, correlationId: data.correlationId, referenciaContrato: data.referenciaContrato, sha256AnexoTenant: data.sha256AnexoTenant };
+  return { bundleId: data.bundleId, correlationId: data.correlationId, referenciaContrato: data.referenciaContrato, sha256AnexoTenant: data.sha256AnexoTenant, confirmoInstruccionesAnexo: data.confirmoInstruccionesAnexo === true };
 }
 
 async function leerContratoVigente(db: any, empresaId: string): Promise<ContratoVigente | null> {
@@ -153,7 +153,7 @@ function refAceptacion(db: any, empresaId: string, referenciaContrato: string, u
   return { id, ref: db.collection("empresas").doc(empresaId).collection("aceptacionesLegales").doc(id) };
 }
 
-export async function leerSnapshotAnexoTenant(input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string }): Promise<TenantAnnexResult> {
+export async function leerSnapshotAnexoTenant(input: { db: any; tx?: any; empresaId: string; capacidadesContrato: string[]; projectId?: string; bundle?: BundleLegal }): Promise<TenantAnnexResult> {
   return leerSnapshotAnexoTenantActual(input);
 }
 
@@ -187,10 +187,13 @@ async function consultarHistorialLegal(db: any, empresaId: string, cursor: strin
   const historial = documentos.map((snap: any) => {
     const r = snap.data();
     const fecha = fechaReciboValida(r?.aceptadoEn);
-    const schemaValido = r?.schemaVersion === 1 || r?.schemaVersion === 2
-      && typeof r.sha256AnexoTenant === "string"
-      && validarSnapshotAnexoPersistido(r.anexoTenant, empresaId, r.sha256AnexoTenant);
-    const expectedId = r?.schemaVersion === 2
+    const schemaValido = r?.schemaVersion === 1
+      || (r?.schemaVersion === 2 || r?.schemaVersion === 3)
+        && typeof r.sha256AnexoTenant === "string"
+        && validarSnapshotAnexoPersistido(r.anexoTenant, empresaId, r.sha256AnexoTenant,
+          r.schemaVersion === 3 ? "ESTANDAR" : "FICHA_VERIFICADA")
+        && (r.schemaVersion !== 3 || r.modoAnexo === "ESTANDAR");
+    const expectedId = r?.schemaVersion === 2 || r?.schemaVersion === 3
       ? idAceptacion(empresaId, r.referenciaContrato, r.uid, r.bundleId, r.sha256AnexoTenant)
       : idAceptacion(empresaId, r.referenciaContrato, r.uid, r.bundleId);
     if (!schemaValido || r.empresaId !== empresaId || typeof r.uid !== "string" || !r.uid
@@ -205,7 +208,8 @@ async function consultarHistorialLegal(db: any, empresaId: string, cursor: strin
       || !fecha) fail("data-loss", "No fue posible verificar el historial de aceptaciones.");
     return { aceptacionId: snap.id, uid: r.uid, bundleId: r.bundleId, referenciaContrato: r.referenciaContrato,
       aceptadoEn: fecha.toISOString(), documentos: r.documentos.map((doc: any) => ({ id: doc.id, version: doc.version, sha256: doc.sha256 })),
-      ...(r.schemaVersion === 2 ? { sha256AnexoTenant: r.sha256AnexoTenant } : {}) };
+      ...(r.schemaVersion === 2 || r.schemaVersion === 3 ? { sha256AnexoTenant: r.sha256AnexoTenant } : {}),
+      ...(r.schemaVersion === 3 && r.modoAnexo === "ESTANDAR" ? { modoAnexo: "ESTANDAR" as const } : {}) };
   });
   historial.sort((a: { aceptadoEn: string }, b: { aceptadoEn: string }) => b.aceptadoEn.localeCompare(a.aceptadoEn));
   return { historial, historialLimitado: resultado.docs.length > 50,
@@ -235,7 +239,7 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
   const hashCondiciones = condicionesComerciales ? hashCondicionesComerciales(condicionesComerciales) : null;
   const anexoTenant: TenantAnnexResult = contract
     ? await (dependencies.loadTenantAnnex ?? ((input) => leerSnapshotAnexoTenant({ ...input, projectId: dependencies.projectId })))(
-      { db, empresaId, capacidadesContrato: contract.snapshot.capacidades },
+      { db, empresaId, capacidadesContrato: contract.snapshot.capacidades, bundle },
     )
     : { disponible: false, faltantes: ["snapshot contractual vigente"] };
   const acceptanceRef = habilitado && contract && anexoTenant.disponible
@@ -243,7 +247,8 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
     : null;
   const acceptance = acceptanceRef ? await acceptanceRef.ref.get() : null;
   const receipt = acceptance?.exists ? acceptance.data() : undefined;
-  if (receipt && (receipt.schemaVersion !== 2
+  const schemaVersion = bundle.anexoModo === "ESTANDAR" ? 3 : 2;
+  if (receipt && (receipt.schemaVersion !== schemaVersion
     || receipt.aceptacionId !== acceptanceRef?.id
     || !fechaReciboValida(receipt.aceptadoEn)
     || receipt.empresaId !== empresaId
@@ -256,7 +261,8 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
     || !snapshotCondicionesCoincide(receipt.condicionesComerciales, receipt.sha256CondicionesComerciales)
     || !anexoTenant.disponible
     || receipt.sha256AnexoTenant !== anexoTenant.sha256
-    || !validarSnapshotAnexoPersistido(receipt.anexoTenant, empresaId, receipt.sha256AnexoTenant)
+    || !validarSnapshotAnexoPersistido(receipt.anexoTenant, empresaId, receipt.sha256AnexoTenant, bundle.anexoModo ?? "FICHA_VERIFICADA")
+    || (schemaVersion === 3 && receipt.modoAnexo !== "ESTANDAR")
     || JSON.stringify(receipt.documentos) !== JSON.stringify(documentosContratados(bundle)))) {
     fail("data-loss", "La aceptación guardada no coincide con el contrato o documentos vigentes.");
   }
@@ -278,6 +284,7 @@ export async function consultarEstadoLegalTenant(request: Request, dependencies:
     sha256CondicionesComerciales: receipt?.sha256CondicionesComerciales ?? null,
     documentosAceptados: receipt?.documentos ?? null,
     condicionesComerciales,
+    anexoModo: anexoTenant.disponible ? anexoTenant.modo : bundle.anexoModo ?? "FICHA_VERIFICADA",
     anexoTenant: anexoTenant.disponible ? anexoTenant.snapshot : null,
     sha256AnexoTenant: anexoTenant.disponible ? anexoTenant.sha256 : null,
     faltantesAnexoTenant: anexoTenant.disponible ? [] : anexoTenant.faltantes,
@@ -293,6 +300,9 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
   const { db, empresaId, uid } = await exigirAdminTenant(request, dependencies);
   const bundle = dependencies.bundle ?? BUNDLE_LEGAL_ACTUAL;
   if (input.bundleId !== bundle.id || !aceptaBundle(bundle)) fail("failed-precondition", "Los documentos legales todavía no están aprobados para aceptación.");
+  if (bundle.anexoModo !== "ESTANDAR" && !input.confirmoInstruccionesAnexo) {
+    fail("invalid-argument", "Debes confirmar las instrucciones particulares verificadas del anexo.");
+  }
 
   const { id, ref } = refAceptacion(db, empresaId, input.referenciaContrato, uid, bundle.id, input.sha256AnexoTenant);
   const empresaRef = db.collection("empresas").doc(empresaId);
@@ -325,17 +335,18 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
       || membership?.activo !== true) fail("permission-denied", ERROR_ACCESS);
 
     const anexoTenant = await (dependencies.loadTenantAnnex ?? ((parameters) => leerSnapshotAnexoTenant({ ...parameters, projectId: dependencies.projectId })))(
-      { db, tx, empresaId, capacidadesContrato: contract.snapshot.capacidades },
+      { db, tx, empresaId, capacidadesContrato: contract.snapshot.capacidades, bundle },
     );
     if (!anexoTenant.disponible || anexoTenant.sha256 !== input.sha256AnexoTenant) {
-      fail("failed-precondition", "La ficha del anexo cambió o aún tiene datos sin verificar. Actualiza la pantalla antes de aceptar.");
+      fail("failed-precondition", "El Anexo cambió o no pudo verificarse para este bundle. Actualiza la pantalla antes de aceptar.");
     }
 
     const condicionesComerciales = proyectarCondiciones(contract);
     const hashCondiciones = hashCondicionesComerciales(condicionesComerciales);
     const documentos = documentosContratados(bundle);
+    const schemaVersion = anexoTenant.modo === "ESTANDAR" ? 3 : 2;
     const documento = {
-      schemaVersion: 2,
+      schemaVersion,
       aceptacionId: id,
       empresaId,
       uid,
@@ -345,6 +356,7 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
       condicionesComerciales,
       sha256AnexoTenant: anexoTenant.sha256,
       anexoTenant: anexoTenant.snapshot,
+      ...(anexoTenant.modo === "ESTANDAR" ? { modoAnexo: "ESTANDAR" } : {}),
       facultadRepresentacionDeclarada: true,
       bundleId: bundle.id,
       documentos,
@@ -369,6 +381,7 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
       referenciaContrato: contract.referencia,
       sha256CondicionesComerciales: hashCondiciones,
       sha256AnexoTenant: anexoTenant.sha256,
+      ...(anexoTenant.modo === "ESTANDAR" ? { modoAnexo: "ESTANDAR" } : {}),
       documentos,
       revisionExigibilidad: control.revision,
     };
@@ -379,14 +392,15 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
         && previous?.aceptacionId === id
         && !!fechaReciboValida(previous?.aceptadoEn)
         && previous?.uid === uid
-        && previous?.schemaVersion === 2
+        && previous?.schemaVersion === schemaVersion
         && previous?.relacion === "ADMIN_TENANT_REPRESENTANTE_DECLARADO"
         && previous?.bundleId === bundle.id
         && previous?.referenciaContrato === contract.referencia
         && previous?.sha256CondicionesComerciales === hashCondiciones
         && snapshotCondicionesCoincide(previous?.condicionesComerciales, hashCondiciones)
         && previous?.sha256AnexoTenant === anexoTenant.sha256
-        && validarSnapshotAnexoPersistido(previous?.anexoTenant, empresaId, anexoTenant.sha256)
+        && validarSnapshotAnexoPersistido(previous?.anexoTenant, empresaId, anexoTenant.sha256, anexoTenant.modo)
+        && (anexoTenant.modo !== "ESTANDAR" || previous?.modoAnexo === "ESTANDAR")
         && previous?.facultadRepresentacionDeclarada === true
         && JSON.stringify(previous?.documentos) === JSON.stringify(documento.documentos);
       if (!same) fail("data-loss", "El registro de aceptación no coincide con la versión vigente.");
@@ -411,7 +425,8 @@ export async function aceptarDocumentosLegalesTenant(request: Request, dependenc
     sha256CondicionesComerciales: receipt?.sha256CondicionesComerciales,
     condicionesComerciales: receipt?.condicionesComerciales,
     sha256AnexoTenant: receipt?.sha256AnexoTenant,
-    anexoTenant: receipt?.anexoTenant,
+    anexoModo: receipt?.modoAnexo === "ESTANDAR" ? "ESTANDAR" : bundle.anexoModo ?? "FICHA_VERIFICADA",
+    anexoTenant: receipt?.anexoTenant as LegalTenantAnnexSnapshot,
     documentos: receipt?.documentos,
   };
 }

@@ -25,6 +25,7 @@ function descargarRecibo(estado: EstadoLegalTenant, recibo: ReciboAceptacionLega
     sha256CondicionesComerciales: recibo.sha256CondicionesComerciales,
     condicionesComerciales: recibo.condicionesComerciales,
     sha256AnexoTenant: recibo.sha256AnexoTenant,
+    anexoModo: recibo.anexoModo,
     anexoTenant: recibo.anexoTenant,
     documentos: recibo.documentos,
   };
@@ -37,7 +38,7 @@ function descargarRecibo(estado: EstadoLegalTenant, recibo: ReciboAceptacionLega
   URL.revokeObjectURL(url);
 }
 
-export function AdminLegalDocuments() {
+export function AdminLegalDocuments({ vista = "completa", onAccepted }: { vista?: "completa" | "aceptacion"; onAccepted?: () => void }) {
   const { usuario } = useAuthContext();
   const [estado, setEstado] = useState<EstadoLegalTenant | null>(null);
   const [recibo, setRecibo] = useState<ReciboAceptacionLegal | null>(null);
@@ -70,6 +71,7 @@ export function AdminLegalDocuments() {
             condicionesComerciales: current.condicionesComerciales,
             documentos: current.documentosAceptados,
             sha256AnexoTenant: current.sha256AnexoTenant,
+            anexoModo: current.anexoModo,
             anexoTenant: current.anexoTenant,
           }
         : null);
@@ -99,8 +101,9 @@ export function AdminLegalDocuments() {
 
   const enviar = async (event: React.FormEvent) => {
     event.preventDefault();
+    const requiereFicha = estado?.anexoModo !== "ESTANDAR";
     if (!estado?.condicionesComerciales || !estado.anexoTenant || !estado.sha256AnexoTenant || !estado.aceptacionDisponible
-      || !terminos || !anexo || !facultad || !instrucciones) return;
+      || !terminos || !anexo || !facultad || (requiereFicha && !instrucciones)) return;
     setSaving(true);
     setError(null);
     try {
@@ -109,12 +112,13 @@ export function AdminLegalDocuments() {
         aceptoTerminos: true,
         aceptoAnexo: true,
         declaroFacultad: true,
-        confirmoInstruccionesAnexo: true,
+        ...(requiereFicha ? { confirmoInstruccionesAnexo: true as const } : {}),
         sha256AnexoTenant: estado.sha256AnexoTenant,
         correlationId: crypto.randomUUID(),
         referenciaContrato: estado.condicionesComerciales.referenciaContrato,
       });
       setRecibo(result);
+      onAccepted?.();
       setEstado((previous) => previous ? {
         ...previous,
         aceptado: true,
@@ -124,6 +128,7 @@ export function AdminLegalDocuments() {
         documentosAceptados: result.documentos,
         sha256CondicionesComerciales: result.sha256CondicionesComerciales,
         sha256AnexoTenant: result.sha256AnexoTenant,
+        anexoModo: result.anexoModo,
         anexoTenant: result.anexoTenant,
       } : previous);
     } catch (cause) {
@@ -140,18 +145,24 @@ export function AdminLegalDocuments() {
     <section className="mx-auto max-w-4xl space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Documentos del negocio</p>
-          <h1 className="mt-1 text-2xl font-bold">Términos y privacidad</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Revisa las versiones, su estado y la evidencia de aceptación contractual de {estado?.nombreEmpresa ?? "tu empresa"}.</p>
+          {vista === "aceptacion" && !estado?.aceptado ? <>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Antes de continuar</p>
+            <h1 className="mt-1 text-2xl font-bold">Revisa y acepta los documentos</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Administrador de {estado?.nombreEmpresa ?? "tu negocio"}: consulta los documentos y confirma tu aceptación.</p>
+          </> : <>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Documentos del negocio</p>
+            <h1 className="mt-1 text-2xl font-bold">Términos y privacidad</h1>
+            <p className="mt-2 text-sm text-muted-foreground">Revisa las versiones, su estado y la evidencia de aceptación contractual de {estado?.nombreEmpresa ?? "tu empresa"}.</p>
+          </>}
         </div>
 
-        <button type="button" onClick={() => void cargar()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"><RefreshCw className="size-4" />Actualizar</button>
+        {vista === "completa" && <button type="button" onClick={() => void cargar()} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold"><RefreshCw className="size-4" />Actualizar</button>}
       </header>
 
       {error && <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-900">{error}</div>}
 
       {estado && <>
-        <div className={`flex gap-3 rounded-xl border p-4 ${estado.estado === "PREPARACION" ? "border-amber-300 bg-amber-50 text-amber-950" : estado.aceptado ? "border-emerald-300 bg-emerald-50 text-emerald-950" : "border-blue-300 bg-blue-50 text-blue-950"}`}>
+        {vista === "completa" && <div className={`flex gap-3 rounded-xl border p-4 ${estado.estado === "PREPARACION" ? "border-amber-300 bg-amber-50 text-amber-950" : estado.aceptado ? "border-emerald-300 bg-emerald-50 text-emerald-950" : "border-blue-300 bg-blue-50 text-blue-950"}`}>
           {estado.estado === "PREPARACION" ? <AlertTriangle className="mt-0.5 size-5 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-5 shrink-0" />}
           <div>
             <p className="font-semibold">{estado.estado === "PREPARACION" ? "Los textos siguen en revisión" : estado.aceptado ? "Aceptación registrada" : "Aceptación pendiente"}</p>
@@ -161,11 +172,11 @@ export function AdminLegalDocuments() {
                 ? `Recibo ${estado.aceptacionId}${estado.aceptadoEn ? ` · ${new Date(estado.aceptadoEn).toLocaleString("es-CO")}` : ""}.`
                 : "La persona administradora debe revisar los documentos contractuales y declarar que puede representar a la empresa."}</p>
           </div>
-        </div>
+        </div>}
 
-        <div className="rounded-xl border bg-card p-5">
+        {vista === "completa" && estado.anexoModo !== "ESTANDAR" && <div className="rounded-xl border bg-card p-5">
           <h2 className="font-semibold">Ficha de tratamiento de este negocio</h2>
-          {estado.anexoTenant ? <>
+          {estado.anexoTenant?.schemaVersion === 1 ? <>
             <p className="mt-2 text-sm text-muted-foreground">Revisión {estado.anexoTenant.revision} · {estado.anexoTenant.perfil.nombreComercial} · {estado.anexoTenant.perfil.tipoPersona === "NATURAL" ? "Persona natural" : "Persona jurídica"}</p>
             <dl className="mt-4 grid gap-3 sm:grid-cols-2 text-sm">
               <div><dt className="text-muted-foreground">Módulos contratados incluidos</dt><dd className="font-medium">{estado.anexoTenant.capacidades.join(", ")}</dd></div>
@@ -177,13 +188,15 @@ export function AdminLegalDocuments() {
             </dl>
             <div className="mt-4"><p className="text-sm font-medium">Subencargados y regiones</p><ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">{estado.anexoTenant.subencargados.entradas.map((item) => <li key={item.id}>{item.producto} · {item.paisIso2} · {item.finalidad}</li>)}</ul></div>
             <p className="mt-3 text-xs text-muted-foreground">Huella SHA-256 de la ficha: <code className="break-all">{estado.sha256AnexoTenant}</code></p>
+          </> : estado.anexoTenant?.schemaVersion === 2 ? <>
+            <p className="mt-2 text-sm text-muted-foreground">Anexo estándar v{estado.anexoTenant.documento.version} · SHA-256 {estado.anexoTenant.documento.sha256}</p>
           </> : <>
             <p className="mt-2 text-sm text-amber-900">La ficha específica no está completa o verificada. No se permite aceptar el anexo hasta resolver estos puntos:</p>
             <ul className="mt-2 list-disc pl-5 text-sm text-amber-900">{estado.faltantesAnexoTenant.map((item) => <li key={item}>{item}</li>)}</ul>
           </>}
-        </div>
+        </div>}
 
-        <div className="rounded-xl border bg-card p-5">
+        {vista === "completa" && <div className="rounded-xl border bg-card p-5">
           <h2 className="font-semibold">Condiciones comerciales actuales</h2>
           {estado.condicionesComerciales ? <>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -198,7 +211,7 @@ export function AdminLegalDocuments() {
             {Object.keys(estado.condicionesComerciales.limites).length > 0 && <p className="mt-3 text-sm"><span className="font-medium">Límites:</span> {Object.entries(estado.condicionesComerciales.limites).map(([key, value]) => `${key}: ${value.valor} ${value.unidad}`).join(" · ")}</p>}
             <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-950">El snapshot no indica si el precio incluye IVA u otros cargos. Ese detalle debe confirmarse y quedar definido antes de publicar condiciones exigibles.</p>
           </> : <p className="mt-2 text-sm text-amber-900">No hay un snapshot contractual vigente que pueda verificarse. La aceptación quedará bloqueada hasta corregir o completar ese dato.</p>}
-        </div>
+        </div>}
 
         <div className="overflow-hidden rounded-xl border bg-card">
           <div className="border-b p-4"><h2 className="font-semibold">Bundle {estado.bundleId}</h2><p className="mt-1 text-xs text-muted-foreground">Identificador estable; cada archivo se publica y descarga en su versión exacta.</p></div>
@@ -210,25 +223,27 @@ export function AdminLegalDocuments() {
           </ul>
         </div>
 
+        {vista === "completa" && estado.anexoModo === "ESTANDAR" && <Link href="/admin/documentos-legales/ficha" className="inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-semibold">Gestionar instrucciones particulares (opcional)</Link>}
+
         {estado.requiereAceptacion && !estado.aceptado && estado.condicionesComerciales && estado.aceptacionDisponible && estado.anexoTenant && <form onSubmit={enviar} className="space-y-4 rounded-xl border bg-card p-5">
-          <h2 className="font-semibold">Aceptar condiciones del negocio</h2>
+          <h2 className="font-semibold">{estado.anexoModo === "ESTANDAR" ? "Aceptar el contrato base" : "Aceptar condiciones del negocio"}</h2>
           <label className="flex gap-3 text-sm"><input type="checkbox" checked={terminos} onChange={(e) => setTerminos(e.target.checked)} /><span>He leído y acepto los <Link className="underline" href="/terminos">Términos del servicio</Link>.</span></label>
           <label className="flex gap-3 text-sm"><input type="checkbox" checked={anexo} onChange={(e) => setAnexo(e.target.checked)} /><span>He leído y acepto el <Link className="underline" href="/anexo-tratamiento">Anexo de tratamiento de datos por cuenta del negocio</Link>.</span></label>
-          <label className="flex gap-3 text-sm"><input type="checkbox" checked={instrucciones} onChange={(e) => setInstrucciones(e.target.checked)} /><span>Confirmo que las instrucciones, finalidades, categorías, módulos y subencargados mostrados en la ficha corresponden a este negocio.</span></label>
+          {estado.anexoModo !== "ESTANDAR" && <label className="flex gap-3 text-sm"><input type="checkbox" checked={instrucciones} onChange={(e) => setInstrucciones(e.target.checked)} /><span>Confirmo que las instrucciones, finalidades, categorías, módulos y subencargados mostrados en la ficha corresponden a este negocio. <Link className="underline" href="/admin/documentos-legales/ficha">Consultar ficha</Link>.</span></label>}
           <label className="flex gap-3 text-sm"><input type="checkbox" checked={facultad} onChange={(e) => setFacultad(e.target.checked)} /><span>Declaro que tengo facultad para aceptar estos documentos en representación de esta empresa.</span></label>
-          <p className="text-xs leading-5 text-muted-foreground">La política de privacidad y el aviso de autorización se consultan por separado. Esta aceptación contractual no sustituye la autorización de cada titular ni consiente publicidad.</p>
-          <button disabled={!terminos || !anexo || !facultad || !instrucciones || saving} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-5 font-semibold text-white disabled:opacity-50">{saving && <Loader2 className="size-4 animate-spin" />}Aceptar y guardar recibo</button>
+          <p className="text-xs leading-5 text-muted-foreground">La Política de tratamiento y el Aviso de privacidad están disponibles para consulta y son informativos. Esta aceptación empresarial no registra autorizaciones de clientes, empleados ni otros titulares.</p>
+          <button disabled={!terminos || !anexo || !facultad || (estado.anexoModo !== "ESTANDAR" && !instrucciones) || saving} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-900 px-5 font-semibold text-white disabled:opacity-50">{saving && <Loader2 className="size-4 animate-spin" />}Aceptar y continuar</button>
         </form>}
 
-        {recibo && estado.aceptado && <div className="flex flex-wrap gap-2">
+        {recibo && estado.aceptado && vista === "completa" && <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => descargarRecibo(estado, recibo)} className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-4 text-sm font-semibold"><Download className="size-4" />Descargar recibo de aceptación</button>
           <Link href="/admin" className="inline-flex min-h-10 items-center rounded-lg border px-4 text-sm font-semibold">Volver al panel</Link>
         </div>}
-        <section className="rounded-xl border bg-card p-5" aria-label="Historial de aceptaciones">
+        {vista === "completa" && <section className="rounded-xl border bg-card p-5" aria-label="Historial de aceptaciones">
           <h2 className="font-semibold">Historial de aceptaciones</h2>
           {!Array.isArray(estado.historial) ? <p className="mt-2 text-sm text-amber-900">El historial aún no está disponible. Inténtalo más tarde.</p> : estado.historial.length === 0 ? <p className="mt-2 text-sm text-muted-foreground">Aún no hay aceptaciones registradas.</p> : <ul className="mt-3 space-y-3">{estado.historial.map((item) => <li key={item.aceptacionId} className="rounded-lg border p-3 text-sm"><p className="font-medium">{new Date(item.aceptadoEn).toLocaleString("es-CO")} · {item.bundleId}</p><p>Administrador: {item.uid} · Contrato: {item.referenciaContrato}</p><ul className="mt-2 space-y-1">{item.documentos.map((doc) => { const path = rutaDocumentoAceptado(doc); return <li key={`${doc.id}:${doc.version}`}>{path ? <a className="underline" href={path} download>{LABELS[doc.id] ?? doc.id} v{doc.version}</a> : <span>{LABELS[doc.id] ?? doc.id} v{doc.version} · Archivo histórico no disponible; solicita una copia a soporte.</span>}</li>; })}</ul></li>)}</ul>}
           {estado.siguienteCursor && <button type="button" disabled={loadingHistory} onClick={() => void cargarMas()} className="mt-3 rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{loadingHistory ? "Cargando…" : "Cargar más aceptaciones"}</button>}
-        </section>
+        </section>}
       </>}
     </section>
   );

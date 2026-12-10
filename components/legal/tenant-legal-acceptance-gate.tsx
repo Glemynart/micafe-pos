@@ -7,6 +7,7 @@ import { LockKeyhole, LogOut, RefreshCw, ShieldAlert } from 'lucide-react'
 import { useAuthContext } from '@/contexts/auth-context'
 import { useSaaS } from '@/contexts/saas-context'
 import { Button } from '@/components/ui/button'
+import { AdminLegalDocuments } from '@/components/legal/admin-legal-documents'
 import { consultarExigibilidadLegalTenant, type EstadoExigibilidadLegalTenant } from '@/lib/legal/legal-acceptance-service'
 
 const RUTAS_EXCEPTUADAS = ['/admin/documentos-legales', '/admin/soporte-saas', '/admin/login', '/privacidad/solicitudes']
@@ -54,16 +55,24 @@ export function TenantLegalAcceptanceGate({ children }: { children: ReactNode })
   const mensaje = estado.estado === 'BLOQUEADA'
     ? 'La versión contractual o los datos verificados cambiaron. El acceso de negocio quedará pausado hasta que el equipo responsable revise el release.'
     : 'El responsable del negocio debe revisar los documentos vigentes y aceptarlos desde su propia sesión de administrador.'
+  const aceptacionInline = estado.estado === 'EXIGIBLE' && usuario.rol === 'admin' && estado.anexoModo === 'ESTANDAR'
 
   return (
-    <main className="grid min-h-[75dvh] place-items-center p-5" data-testid="tenant-legal-acceptance-required">
-      <section className="w-full max-w-lg rounded-2xl border bg-card p-7 text-center shadow-sm">
-        {estado.estado === 'BLOQUEADA'
+    <main className={aceptacionInline
+      ? "mx-auto min-h-[75dvh] w-full max-w-5xl p-4 sm:p-6"
+      : "grid min-h-[75dvh] place-items-center p-5"} data-testid="tenant-legal-acceptance-required">
+      <section className={aceptacionInline
+        ? "mx-auto w-full rounded-2xl border bg-card p-4 shadow-sm sm:p-7"
+        : "w-full max-w-lg rounded-2xl border bg-card p-7 text-center shadow-sm"}>
+        {!aceptacionInline && (estado.estado === 'BLOQUEADA'
           ? <ShieldAlert className="mx-auto mb-4 size-10 text-amber-600" />
-          : <LockKeyhole className="mx-auto mb-4 size-10 text-primary" />}
-        <h1 className="text-xl font-bold">{titulo}</h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">{mensaje}</p>
-        {estado.estado === 'EXIGIBLE' && usuario.rol === 'admin' && (
+          : <LockKeyhole className="mx-auto mb-4 size-10 text-primary" />)}
+        {!aceptacionInline && <><h1 className="text-xl font-bold">{titulo}</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">{mensaje}</p></>}
+        {aceptacionInline ? (
+          <div className="mt-6 text-left">
+            <AdminLegalDocuments vista="aceptacion" onAccepted={() => setIntento(value => value + 1)} />
+          </div>
+        ) : estado.estado === 'EXIGIBLE' && usuario.rol === 'admin' && (
           <Button asChild className="mt-6 min-h-11 w-full">
             <Link href="/admin/documentos-legales">Revisar documentos del negocio</Link>
           </Button>
