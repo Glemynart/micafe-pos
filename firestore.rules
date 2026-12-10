@@ -138,7 +138,7 @@ service cloud.firestore {
             && control.documentos[0].sha256 == 'b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0'
             && control.documentos[1].id == 'anexo-tratamiento'
             && control.documentos[1].version == '0.19'
-            && control.documentos[1].sha256 == '7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c'));
+            && control.documentos[1].sha256 == '63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e'));
     }
     function legalStandardAnnexSourceMatches(control) {
       let sources = control.fuentesAnexoTenant;

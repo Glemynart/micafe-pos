@@ -236,8 +236,7 @@ preliminar:
 | Vercel — `saa-s-web` separado del POS | App laboral/educativa; Functions en `iad1` (Washington, D. C.). El código reenvía solicitudes autenticadas a `API_URL`/`NEXT_PUBLIC_API_URL` y contempla datos de empleados, expedientes y nómina. | Endpoint/API, región PostgreSQL, configuración compatible con R2, actividad real y relación con clientes POS no se pudieron verificar sin leer secretos. Hobby no se declara subencargado autorizado; términos no comerciales y DPA Pro/Enterprise. |
 | Google Gmail personal del prestador | Canal de contacto designado para solicitudes y comunicaciones manuales; no hay integración del POS ni envío automático desde la plataforma. Un mensaje del titular podría contener datos personales y una descripción de la petición. | El prestador informó que es una cuenta Gmail personal y que la monitorea como canal manual. No hay integración automática ni radicado. Sus propias condiciones de acceso, retención y respaldo no se verificaron. No enviar bases completas, credenciales, tokens o documentos de identidad completos. Si una solicitud incluye datos del tenant, se debe registrar y atender en el expediente restringido; el correo no es el repositorio del caso. |
 | GitHub | Repositorio, CI, código y metadatos de construcción. | Cuenta/contrato y retenciones aplicables no se vincularon; no almacenar datos/expedientes reales en PRs, Issues o artefactos. |
-| Wompi | Widget y callable para reservas públicas, disponible solo si se habilita `RESERVAS_PUBLICAS_ENABLED` y se configuran credenciales; no es parte del flujo Bodega observado. | No se comprobó configuración runtime, cuenta ni contrato. Si se habilita, confirmar los datos que recibe el widget y las condiciones aplicables antes de tratarlo como subencargado autorizado. |
-| Make.com | Webhook opcional del módulo de eventos, activado si existe `NEXT_PUBLIC_MAKE_WEBHOOK_URL`; transmite identificadores, contenido del evento, fecha/hora, categoría y URL de imagen. | No se verificaron variable, destino, titularidad del escenario, contrato ni región. Puede transportar datos personales en texto o imágenes; no se autoriza por esta tabla. |
+| Make.com | El código conserva un webhook opcional para eventos. | La revisión de solo lectura del build de App Hosting que sirve el 100 % del tráfico el 2026-12-10 no encontró `NEXT_PUBLIC_MAKE_WEBHOOK_URL` en su configuración efectiva; por ello ese POST no se activa en el build observado. El código permite que un administrador lo reactive por configuración. Make no recibe datos del servicio estándar mientras permanezca ausente; cualquier activación exige revisar destinatario, datos, ubicación, contrato y este Anexo antes del cambio. |
 | Google Maps Platform | Componente del mapa de la ruta heredada `/landing` de Café Atrato; no se identificó su uso en las pantallas operativas del POS. | No se comprobó disponibilidad de la ruta, llave ni restricciones de la cuenta. Se clasifica como dependencia de la landing, no como subencargado autorizado de datos del tenant. |
 | Google Fonts | `next/font/google` descarga fuentes durante la compilación y la aplicación sirve esos archivos; `/landing` incluye además una solicitud directa a Google Fonts. | No se comprobó qué ruta sigue publicada en cada entorno. La solicitud directa puede exponer a Google metadatos ordinarios de conexión del navegador; no se identificó envío de datos del tenant desde la landing. |
 | DIAN, consulta de documento | El QR de un tiquete con CUFE abre la página de consulta pública con ese identificador. | Es una navegación directa del usuario, no un servicio server-side de Dusema ni un subencargo por sí solo. No debe confundirse el QR con prueba de que Dusema emite facturación electrónica habilitada. |
@@ -255,6 +254,13 @@ No se agregará un proveedor solo por aparecer en código ni se habilitará un
 destinatario desconocido. El envío del CUFE al sitio de consulta de la DIAN es un
 flujo de validación documental; por sí solo no demuestra una relación de
 subencargo de datos para Dusema.
+
+Wompi no se utiliza ni forma parte del servicio estándar por decisión del
+prestador. La revisión del build productivo que servía el 100 % del tráfico el
+2026-12-10 no encontró las variables de App Hosting que habilitarían el checkout
+heredado. El código de reservas aún conserva esa integración inactiva; no debe
+habilitarse ni enviarse información a Wompi sin una revisión previa del flujo,
+proveedor, aviso y Anexo.
 
 Para la circulación internacional se distinguirá: (i) transmisión a un encargado
 que trata datos por cuenta del responsable, que requiere contrato con el alcance,

@@ -33,9 +33,9 @@ test("cada huella del bundle publicado coincide con su fuente y descarga exactas
 test("el candidato 0.19 conserva sus huellas de revisión sin activarse como bundle publicado", () => {
   const candidate: Readonly<Record<string, string>> = {
     "terminos-servicio.md": "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
-    "politica-tratamiento.md": "7959affba986f197701cfbb909384c2882399bcfa92bb8906ed6d3630f4d50f9",
+    "politica-tratamiento.md": "fa91d3ca331419469803985a130c867f668b604ceb5cdaf3e4a097a7b1cf33f9",
     "aviso-autorizacion.md": "d0ed5e03813d49a75117e5bed9db04f26106536580a83fe526990d64df84e3a1",
-    "anexo-tratamiento.md": "7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c",
+    "anexo-tratamiento.md": "63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e",
   };
 
   for (const [file, expectedHash] of Object.entries(candidate)) {

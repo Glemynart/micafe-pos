@@ -220,7 +220,7 @@ test("ADR-SAAS-121: el recibo estándar valida el Anexo mínimo sin depender de 
   const receiptId = "9".repeat(64);
   const bundleId = "dusema-pos-2026-12-v0.19";
   const terms = { id: "terminos", version: "0.19", sha256: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0" };
-  const annex = { id: "anexo-tratamiento", version: "0.19", sha256: "7a3c36f896c8b7ab20c60001673468036b765dd8997f077ba44beeef887b7b1c" };
+  const annex = { id: "anexo-tratamiento", version: "0.19", sha256: "63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e" };
   const documents = [terms, annex];
   const annexSources = { modo: "ESTANDAR", bundleId, documento: annex };
   const receiptPath = `empresas/${tenantId}/aceptacionesLegales/${receiptId}`;
