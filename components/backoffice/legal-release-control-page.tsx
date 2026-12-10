@@ -18,7 +18,7 @@ function textoError(error: unknown): string {
   const raw = error instanceof Error ? error.message : "";
   if (raw.includes("LEGAL_BUNDLE_NOT_PUBLISHED")) return "No se puede activar: el bundle contractual todavía no está publicado.";
   if (raw.includes("LEGAL_COMMERCIAL_TERM_NOT_CURRENT")) return "No se puede activar: el contrato o Trial no está vigente.";
-  if (raw.includes("LEGAL_TENANT_ANNEX_NOT_READY")) return "No se puede activar: falta completar y verificar el anexo del negocio.";
+  if (raw.includes("LEGAL_TENANT_ANNEX_NOT_READY")) return "No se puede activar: el Anexo estándar no está publicado o la ficha particular requerida no está verificada.";
   if (raw.includes("PLATFORM_ACCESS_DENIED")) return "Tu operador no tiene la facultad vigente para esta acción.";
   if (raw.includes("PLATFORM_CONTEXT_STALE")) return "La autorización del operador cambió. Actualiza la sesión.";
   if (raw.includes("LEGAL_RELEASE_REVISION_CONFLICT")) return "El control cambió en otra sesión. Actualiza el estado antes de continuar.";
@@ -110,7 +110,7 @@ export function LegalReleaseControlPage() {
                     : "El control no exige aceptación en este momento."}</p>
           </div>
         </div>
-        <p className="rounded-lg bg-muted/50 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mr-1 inline size-3.5" />La transición a EXIGIBLE se vuelve a validar en servidor: requiere bundle publicado, tenant activo, contrato vigente y ficha verificada. Este control no extiende el Trial ni cambia precio o plan.</p>
+        <p className="rounded-lg bg-muted/50 p-3 text-xs leading-5 text-muted-foreground"><ShieldCheck className="mr-1 inline size-3.5" />La transición a EXIGIBLE se vuelve a validar en servidor: requiere bundle publicado, tenant activo, contrato vigente y Anexo estándar o ficha particular verificada, según el modo aplicable. Este control no extiende el Trial ni cambia precio o plan.</p>
         <div className="flex flex-wrap gap-2">
           {canPrepare && <Button type="button" variant="outline" disabled={busy} onClick={() => void transition("PREPARACION")}>{status.estado === "NO_APLICA" ? "Inicializar en preparación" : "Volver a preparación"}</Button>}
           {canActivate && <Button type="button" disabled={busy} onClick={() => void transition("EXIGIBLE")}>Hacer exigible</Button>}
