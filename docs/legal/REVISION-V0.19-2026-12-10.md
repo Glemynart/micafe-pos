@@ -1,7 +1,7 @@
 # Revisión interna final del release legal v0.19
 
-**Fecha de revisión:** 10 de diciembre de 2026  
-**Dictamen interno de contenido:** **APROBADO PARA PUBLICACIÓN DOCUMENTAL**, con los límites de este informe.  
+**Fecha de revisión:** 10 de diciembre de 2026
+**Dictamen interno de contenido:** **APROBADO PARA PUBLICACIÓN DOCUMENTAL**, con los límites de este informe.
 **Estado operativo:** la publicación depende de integrar y desplegar el mismo SHA en App Hosting, `saas-legal` y Firestore Rules, y verificar las huellas en producción. La aceptación contractual se habilita solo mediante control por tenant para `distribuidora-las-jimenez`; Diana debe aceptarlo personalmente.
 
 Esta es una revisión interna del responsable del proyecto, no un dictamen de un abogado externo, una certificación de cumplimiento integral ni una garantía de que cada negocio cumpla sus obligaciones. No se registró ni se simula una aceptación de Diana.
