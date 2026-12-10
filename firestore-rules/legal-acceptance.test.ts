@@ -30,10 +30,13 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
   const neighbor = (await contextFor(fixtures.tenantB.admin)).firestore();
   const releasePath = "saas_legal_release_controls/empresa-a";
   const receiptId = "a".repeat(64);
-  const docs = BUNDLE_LEGAL_ACTUAL.documentosContractualesRequeridos.map((id) => {
-    const doc = BUNDLE_LEGAL_ACTUAL.documentos.find((item) => item.id === id)!;
-    return { id: doc.id, version: doc.version, sha256: doc.sha256 };
-  });
+  // Este escenario conserva el contrato de recibo v2 y la ficha de tenant
+  // del release 0.18. El flujo estándar v0.19 se cubre en ADR-SAAS-121.
+  const bundleId = "dusema-pos-2026-12-v0.18";
+  const docs = [
+    { id: "terminos", version: "0.18", sha256: "e30ddea9e541af3cb21c15a959a0885bf8bcf1e604bb055dc1e62a2ae96074e0" },
+    { id: "anexo-tratamiento", version: "0.18", sha256: "7364792855bc5593ba7ce960408ffb3a078d1523753c7272e67ffc5e36261487" },
+  ];
   const sourceRevisions = { revisionAnexoTenant: 3, revisionAutoridadContacto: 4, revisionDesignacionContacto: 5 };
   await seedDocument("configuraciones/empresa-a", { empresaId: "empresa-a", vertical: "GENERAL" });
   await seedDocument("saas_legal_tenant_annexes/empresa-a", { empresaId: "empresa-a", estado: "VERIFICADO", revision: sourceRevisions.revisionAnexoTenant });
@@ -64,7 +67,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     empresaId: "empresa-a",
     estado: "EXIGIBLE",
     revision: 4,
-    bundleId: BUNDLE_LEGAL_ACTUAL.id,
+    bundleId,
     referenciaContrato: "relacion:contrato-sintetico",
     revisionContrato: 1,
     relacionVigenteId: relationId,
@@ -90,7 +93,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     uid: fixtures.tenantA.admin.uid,
     relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO",
     facultadRepresentacionDeclarada: true,
-    bundleId: BUNDLE_LEGAL_ACTUAL.id,
+    bundleId,
     referenciaContrato: "relacion:contrato-sintetico",
     sha256CondicionesComerciales: "c".repeat(64),
     sha256AnexoTenant: "d".repeat(64),
@@ -101,7 +104,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     empresaId: "empresa-a",
     estado: "EXIGIBLE",
     revision: 4,
-    bundleId: BUNDLE_LEGAL_ACTUAL.id,
+    bundleId,
     referenciaContrato: "relacion:contrato-sintetico",
     revisionContrato: 1,
     relacionVigenteId: relationId,
@@ -115,7 +118,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
     aceptacion: {
       aceptacionId: receiptId,
       uid: fixtures.tenantA.admin.uid,
-      bundleId: BUNDLE_LEGAL_ACTUAL.id,
+      bundleId,
       referenciaContrato: "relacion:contrato-sintetico",
       sha256CondicionesComerciales: "c".repeat(64),
       sha256AnexoTenant: "d".repeat(64),
@@ -130,7 +133,7 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
   await expectDenied(admin.doc(releasePath).get());
   await expectDenied(admin.doc(releasePath).set({ estado: "PAUSADA" }));
 
-  const staleBundleId = `${BUNDLE_LEGAL_ACTUAL.id}-stale`;
+  const staleBundleId = `${bundleId}-stale`;
   const staleDocs = docs.map((doc) => ({ ...doc, sha256: "e".repeat(64) }));
   await seedDocument(receiptPath, {
     schemaVersion: 2, empresaId: "empresa-a", aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
@@ -156,17 +159,17 @@ test("ADR-SAAS-115: el release exigible bloquea el tenant sin recibo y acepta la
   const validReceipt = {
     schemaVersion: 2, empresaId: "empresa-a", aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid,
     relacion: "ADMIN_TENANT_REPRESENTANTE_DECLARADO", facultadRepresentacionDeclarada: true,
-    bundleId: BUNDLE_LEGAL_ACTUAL.id, referenciaContrato: "relacion:contrato-sintetico",
+    bundleId, referenciaContrato: "relacion:contrato-sintetico",
     sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64), documentos: docs,
   };
   const validAcceptance = {
-    aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid, bundleId: BUNDLE_LEGAL_ACTUAL.id,
+    aceptacionId: receiptId, uid: fixtures.tenantA.admin.uid, bundleId,
     referenciaContrato: "relacion:contrato-sintetico", sha256CondicionesComerciales: "c".repeat(64),
     sha256AnexoTenant: "d".repeat(64), documentos: docs, revisionExigibilidad: 4,
   };
   const validControl = {
     schemaVersion: 1, empresaId: "empresa-a", estado: "EXIGIBLE", revision: 4,
-    bundleId: BUNDLE_LEGAL_ACTUAL.id, referenciaContrato: "relacion:contrato-sintetico",
+    bundleId, referenciaContrato: "relacion:contrato-sintetico",
     revisionContrato: 1, relacionVigenteId: relationId, estadoContrato: "trialing", snapshotContrato,
     vigenciaComercialFin: new Date("2027-11-01T00:00:00.000Z"),
     sha256CondicionesComerciales: "c".repeat(64), sha256AnexoTenant: "d".repeat(64),
@@ -219,8 +222,8 @@ test("ADR-SAAS-121: el recibo estándar valida el Anexo mínimo sin depender de 
   const releasePath = `saas_legal_release_controls/${tenantId}`;
   const receiptId = "9".repeat(64);
   const bundleId = "dusema-pos-2026-12-v0.19";
-  const terms = { id: "terminos", version: "0.19", sha256: "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0" };
-  const annex = { id: "anexo-tratamiento", version: "0.19", sha256: "63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e" };
+  const terms = { id: "terminos", version: "0.19", sha256: "ef89f35b6b10309124cd9b4ef13e9ae607f325f7b34210dc556c5315049a052b" };
+  const annex = { id: "anexo-tratamiento", version: "0.19", sha256: "a386a7dd80951a5677cb5cbbb2622088d1b93b3ceaa4a7f37505d54494005031" };
   const documents = [terms, annex];
   const annexSources = { modo: "ESTANDAR", bundleId, documento: annex };
   const receiptPath = `empresas/${tenantId}/aceptacionesLegales/${receiptId}`;

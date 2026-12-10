@@ -1,8 +1,10 @@
 # Anexo de tratamiento por cuenta del negocio — Dusema POS
 
-**Versión 0.18 · 6 de diciembre de 2026.** Este Anexo regula el tratamiento de datos por cuenta de cada negocio desde la aceptación del documento y de la ficha privada del tenant que identifica sus instrucciones y tratamientos.
+> **Versión 0.19 · publicada el 10 de diciembre de 2026.**
 
-Este Anexo establece el marco general de transmisión de datos entre Dusema POS y el negocio. Antes de aceptarlo, el tenant debe contar con una ficha privada completa y verificada que identifique al responsable y su representante, instrucciones, módulos y datos tratados, proveedores aplicables, ubicaciones, canales de atención y salida. La ficha y su huella se vinculan al recibo de aceptación. Un campo requerido incompleto o no verificado impide activar la exigibilidad del tenant. La publicación de este texto no significa que ya exista un anexo particular completo para todos los negocios.
+**Versión 0.19.** Este Anexo regula el tratamiento de datos por cuenta de cada negocio desde la aceptación expresa del documento estándar por una persona administradora autenticada que declare tener facultad para representar al negocio. La declaración no equivale a una verificación externa de identidad o representación.
+
+Este Anexo establece el marco estándar de transmisión de datos entre Dusema POS y el negocio. La aceptación del contrato base no depende de completar una ficha particular del tenant. El anexo describe solo funciones y flujos comunes documentados en esta versión. Un tratamiento o función fuera de ese alcance debe evaluarse y acordarse por separado antes de habilitarse; no se presume autorizado por la aceptación estándar.
 ## 1. Partes y objeto
 
 El negocio que figure en el contrato y en la configuración del tenant determina
@@ -43,7 +45,7 @@ de niñas, niños o adolescentes, ni nuevas finalidades.
 Las operaciones del encargado se limitan a recibir, alojar, consultar, organizar,
 transmitir, actualizar, respaldar y devolver o suprimir los datos en la medida
 necesaria para prestar las funciones contratadas y conforme a instrucciones
-documentadas. La lista concreta de productos y subencargados se confirma en la ficha privada del tenant antes de aceptar este anexo.
+documentadas. Los proveedores, productos y regiones que soporten el servicio estándar deben identificarse en este Anexo con evidencia suficiente antes de publicarlo como vigente. Una dependencia no confirmada o un flujo fuera de ese inventario no se considera cubierto por la aceptación estándar y debe permanecer deshabilitado para datos personales hasta su revisión.
 
 El POS registra internamente ventas a crédito, abonos y saldos; el código
 revisado no mostró integración con operadores de información ni un proceso de
@@ -52,31 +54,26 @@ fuente u operador de información. Cualquier integración, consulta, perfil,
 circulación externa o reporte exige analizar de nuevo los roles, la finalidad,
 la base jurídica, la instrucción y las obligaciones ante el titular.
 
-La Ley 2573 de 2026 rige desde noviembre de 2026. El artículo 52 de la Ley 4
-de 1913 define promulgación por la fecha de publicación en el Diario Oficial
-(20 de mayo), por lo que la lectura más sólida del plazo general de seis meses
-es el 20 de noviembre. El radicado oficial 2026539543 de la CRC señala el 19 de
-noviembre; se registra la discrepancia como interpretación razonable, no como
-certeza incontrovertible. La expresión «demás establecimientos comerciales
-con esta competencia» no está definida ni delimitada en general para comercios
-no vigilados. En el Concepto 2026159628-004, publicado en su Boletín Jurídico
-124, la SFC señaló que para los artículos 7 y 8 es relevante si el sujeto es
-fuente de información respecto de la obligación cuestionada; remitió a la SIC
-las preguntas sobre el alcance general. Esa orientación se refiere a entidades
-vigiladas y no determina por sí sola la cobertura de cada comercio no vigilado.
+La Ley 2573 de 2026 fue publicada en el Diario Oficial el 20 de mayo de 2026 y
+su artículo 13 difirió la vigencia general por seis meses. Al 10 de diciembre de
+2026 ese plazo ya transcurrió. La ley incluye establecimientos comerciales con
+competencia para ofrecer bienes o servicios a crédito. Como postura preventiva,
+el negocio que efectivamente concede crédito debe aplicar las salvaguardas de
+suplantación al recibir una alegación, salvo delimitación distinta de autoridad
+competente. La SFC observó que, para los artículos 7 y 8, la calidad de fuente
+es relevante en el contexto que analizó; esa orientación no resuelve por sí sola
+la cobertura general de comercios no vigilados ni sustituye el análisis de cada
+flujo.
 
 El POS revisado registra cartera internamente y no integra un operador de
-información. No se verificó si el negocio reporta externamente obligaciones de
-sus compradores. El texto legal incluye establecimientos comerciales con
-competencia para ofrecer bienes o servicios a crédito; a la vez, la SFC señaló
-que la calidad de fuente es relevante para los artículos 7 y 8 en el contexto
-consultado y remitió el alcance general a la SIC. No hay una delimitación
-general oficial verificada para comercios no vigilados. Por ello este anexo no
-afirma cobertura ni exclusión por el solo hecho de vender a crédito o por no
-integrar un operador en el POS. Ante una alegación, el negocio debe recibirla,
-preservar su fecha y evaluar el supuesto; aplicará los deberes especiales si la
-operación queda comprendida. Debe comunicar a Dusema si incorpora consultas o
-reportes externos para revisar instrucciones, roles y medidas de ese tratamiento.
+información. No se verificó si cada negocio reporta externamente obligaciones
+de sus compradores. La interpretación preventiva de este Anexo es aplicar las
+salvaguardas de la Ley 2573 a los negocios que conceden crédito; la aplicación
+de las obligaciones de reporte de la Ley 1266 requiere además establecer si el
+negocio actúa como fuente u otro sujeto en ese flujo. Ante una alegación, el
+negocio debe recibirla, preservar su fecha y cumplir las medidas que correspondan.
+Debe comunicar a Dusema si incorpora consultas o reportes externos para revisar
+las instrucciones, roles y medidas de ese tratamiento.
 
 La Sentencia C-413/25 condicionó los artículos 8 y 9. Si el negocio está
 comprendido, al recibir una alegación debe suspender inmediatamente el cobro de
@@ -94,23 +91,23 @@ de suplantación, el artículo 10 permite exonerar sin exigir denuncia a la
 persona; el negocio no puede declarar que no hubo suplantación. Dusema no decide
 si ocurrió suplantación ni sustituye al negocio en el análisis y la cobranza.
 
-El artículo 5.4 de la Ley 2573 fija diez días hábiles para dar trámite a las
-solicitudes o quejas de personas suplantadas si el negocio está comprendido.
-Dusema conservará la fecha de recepción y cooperará con el negocio dentro de
-sus funciones de encargado, sin asumir la decisión crediticia ni demorar una
-instrucción lícita. Como control prudente, el negocio debe documentar la gestión
-sustantiva antes del día diez y procurar responder en ese término. La Corte
-precisó que el parágrafo 3 del artículo 5 remite al numeral 4 aunque el texto
-publicado conserva el yerro «numeral 3»; la elusión de respuesta tiene los
-efectos de silencio previstos por la Ley 2157. La persona puede pedir copia de
-los datos y documentos utilizados para aprobar el producto/servicio sin
-presentar denuncia penal; la entrega no se condicionará a ella, con verificación
-proporcional de identidad. Cuando correspondan, el negocio también debe evaluar
-el reporte a DIAN, la investigación interna y los deberes de denuncia de la
-fuente por discrepancias. Si aplica Ley 1266, se registran por separado los
-plazos de cotejo/modificación de diez días y el plazo de resolución de quince
-días hábiles, prorrogable por ocho. La referencia a asistencia del encargado
-no certifica que el POS automatice estos plazos o funciones.
+El numeral 4 del artículo 5 de la Ley 2573 fija diez días hábiles para dar trámite a las
+solicitudes o quejas de personas suplantadas. Dusema conservará la fecha de
+recepción y cooperará dentro de las funciones de encargado, sin asumir la
+decisión crediticia ni demorar una instrucción lícita. El negocio debe
+documentar y atender la gestión dentro del término. La Corte precisó que el
+parágrafo 3 del artículo 5 remite al numeral 4 aunque el texto publicado conserva
+el yerro «numeral 3»; la elusión de respuesta tiene los efectos de silencio
+previstos por la Ley 2157. La persona puede pedir copia de los datos y
+documentos utilizados para aprobar el producto o servicio sin presentar
+denuncia penal; la entrega no se condiciona a ella, con verificación
+proporcional de identidad. Si la persona notificada debe aportar denuncia y
+soportes dentro de veinte días hábiles, la Sentencia C-413/25 condicionó el
+artículo 8 para que el establecimiento comprendido también formule la denuncia
+correspondiente dentro del mismo término. Si aplica la Ley 1266, se registran
+por separado los plazos de cotejo/modificación de diez días y el de resolución
+de quince días hábiles, prorrogable por ocho. El POS no automatiza estos plazos
+ni certifica la cobertura de cada negocio.
 
 La Ley 2300 de 2023 regula la cobranza frente a consumidores y alcanza a quienes
 la realizan directa o indirectamente. La calidad de consumidor en ventas para
@@ -229,7 +226,7 @@ preliminar:
 
 | Proveedor/servicio identificado en código o metadatos | Función, datos y ubicación observada | Estado; no es autorización contractual |
 |---|---|---|
-| Google Firebase / Google Cloud: Firestore | Registros operativos del tenant. Producción `southamerica-east1` (Brasil). | El prestador informa que aceptó en línea los términos de Google/Firebase y que no celebró un contrato negociado separado; no se recuperó el recibo que identifica versión o entidad contractual. La ficha del tenant debe indicar el producto y flujo que usa. |
+| Google Firebase / Google Cloud: Firestore | Registros operativos del tenant. Producción `southamerica-east1` (Brasil). | El prestador informa que aceptó en línea los términos de Google/Firebase y que no celebró un contrato negociado separado; no se recuperó el recibo que identifica versión o entidad contractual. La configuración del tenant no sustituye la verificación del proveedor, del producto y del flujo cubiertos por el Anexo. |
 | Firebase Authentication | Identidades de acceso y datos técnicos de autenticación; Google publica procesamiento exclusivo en Estados Unidos. | La ubicación del servicio está confirmada por Google; el prestador informa aceptación en línea de términos, pero no se recuperó el recibo o versión contractual de la cuenta. |
 | Cloud Functions y Cloud Scheduler | Ejecución de lógica POS y tareas; recursos observados en `us-central1` (Iowa). | Región y recursos observados; no equivale a residencia de las bases. La migración a mínimo privilegio es gradual: el codebase legal usa identidad runtime dedicada y otras funciones conservan una identidad compartida con permisos de proyecto amplios. |
 | Firebase Storage | Archivos del negocio. Bucket productivo `US-CENTRAL1` (Iowa); staging no tiene bucket Firebase de aplicación. | Bucket y región observados; ACL históricas siguen sin atribución completa. No se ha probado un bucket aislado de staging ni la eliminación/restauración de archivos. |
@@ -239,8 +236,7 @@ preliminar:
 | Vercel — `saa-s-web` separado del POS | App laboral/educativa; Functions en `iad1` (Washington, D. C.). El código reenvía solicitudes autenticadas a `API_URL`/`NEXT_PUBLIC_API_URL` y contempla datos de empleados, expedientes y nómina. | Endpoint/API, región PostgreSQL, configuración compatible con R2, actividad real y relación con clientes POS no se pudieron verificar sin leer secretos. Hobby no se declara subencargado autorizado; términos no comerciales y DPA Pro/Enterprise. |
 | Google Gmail personal del prestador | Canal de contacto designado para solicitudes y comunicaciones manuales; no hay integración del POS ni envío automático desde la plataforma. Un mensaje del titular podría contener datos personales y una descripción de la petición. | El prestador informó que es una cuenta Gmail personal y que la monitorea como canal manual. No hay integración automática ni radicado. Sus propias condiciones de acceso, retención y respaldo no se verificaron. No enviar bases completas, credenciales, tokens o documentos de identidad completos. Si una solicitud incluye datos del tenant, se debe registrar y atender en el expediente restringido; el correo no es el repositorio del caso. |
 | GitHub | Repositorio, CI, código y metadatos de construcción. | Cuenta/contrato y retenciones aplicables no se vincularon; no almacenar datos/expedientes reales en PRs, Issues o artefactos. |
-| Wompi | Widget y callable para reservas públicas, disponible solo si se habilita `RESERVAS_PUBLICAS_ENABLED` y se configuran credenciales; no es parte del flujo Bodega observado. | No se comprobó configuración runtime, cuenta ni contrato. Si se habilita, confirmar los datos que recibe el widget y las condiciones aplicables antes de tratarlo como subencargado autorizado. |
-| Make.com | Webhook opcional del módulo de eventos, activado si existe `NEXT_PUBLIC_MAKE_WEBHOOK_URL`; transmite identificadores, contenido del evento, fecha/hora, categoría y URL de imagen. | No se verificaron variable, destino, titularidad del escenario, contrato ni región. Puede transportar datos personales en texto o imágenes; no se autoriza por esta tabla. |
+| Make.com | El código conserva un webhook opcional para eventos. | La revisión de solo lectura del build de App Hosting que sirve el 100 % del tráfico el 2026-12-10 no encontró `NEXT_PUBLIC_MAKE_WEBHOOK_URL` en su configuración efectiva; por ello ese POST no se activa en el build observado. El código permite que un administrador lo reactive por configuración. Make no recibe datos del servicio estándar mientras permanezca ausente; cualquier activación exige revisar destinatario, datos, ubicación, contrato y este Anexo antes del cambio. |
 | Google Maps Platform | Componente del mapa de la ruta heredada `/landing` de Café Atrato; no se identificó su uso en las pantallas operativas del POS. | No se comprobó disponibilidad de la ruta, llave ni restricciones de la cuenta. Se clasifica como dependencia de la landing, no como subencargado autorizado de datos del tenant. |
 | Google Fonts | `next/font/google` descarga fuentes durante la compilación y la aplicación sirve esos archivos; `/landing` incluye además una solicitud directa a Google Fonts. | No se comprobó qué ruta sigue publicada en cada entorno. La solicitud directa puede exponer a Google metadatos ordinarios de conexión del navegador; no se identificó envío de datos del tenant desde la landing. |
 | DIAN, consulta de documento | El QR de un tiquete con CUFE abre la página de consulta pública con ese identificador. | Es una navegación directa del usuario, no un servicio server-side de Dusema ni un subencargo por sí solo. No debe confundirse el QR con prueba de que Dusema emite facturación electrónica habilitada. |
@@ -258,6 +254,13 @@ No se agregará un proveedor solo por aparecer en código ni se habilitará un
 destinatario desconocido. El envío del CUFE al sitio de consulta de la DIAN es un
 flujo de validación documental; por sí solo no demuestra una relación de
 subencargo de datos para Dusema.
+
+Wompi no se utiliza ni forma parte del servicio estándar por decisión del
+prestador. La revisión del build productivo que servía el 100 % del tráfico el
+2026-12-10 no encontró las variables de App Hosting que habilitarían el checkout
+heredado. El código de reservas aún conserva esa integración inactiva; no debe
+habilitarse ni enviarse información a Wompi sin una revisión previa del flujo,
+proveedor, aviso y Anexo.
 
 Para la circulación internacional se distinguirá: (i) transmisión a un encargado
 que trata datos por cuenta del responsable, que requiere contrato con el alcance,
@@ -282,7 +285,7 @@ irrestricto a infraestructura compartida, inspección de secretos o auditoría
 presencial no acordada. Las partes deben acordar el canal, el alcance y las
 condiciones de verificación antes de hacer una promesa de auditoría.
 
-La aceptación de este Anexo no cambia plan, precio, fechas de Trial ni vigencia del contrato del negocio. La ficha privada del tenant completa las condiciones particulares de la tabla anterior; sin ficha verificada no se activa la exigibilidad para ese tenant.
+La aceptación de este Anexo no cambia plan, precio, fechas de Trial ni vigencia del contrato del negocio. La ficha particular puede documentar instrucciones adicionales, pero no es un requisito para aceptar el contrato base estándar. La aceptación no habilita por sí sola funciones o flujos ajenos al alcance descrito.
 
 ## Fuentes normativas de referencia
 
@@ -290,31 +293,16 @@ La aceptación de este Anexo no cambia plan, precio, fechas de Trial ni vigencia
 - [Decreto 1074 de 2015, arts. 2.2.2.25.4.4, 2.2.2.25.5.1 y 2.2.2.25.5.2](https://cancilleria.gov.co/sites/default/files/Normograma/docs/pdf/decreto_1074_2015_pr026.pdf).
 - [SIC, concepto sobre Firebase y tratamiento por cuenta de responsable](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/uso-de-firebase-en-almacenamiento-de-datos-y-cumplimiento-normativo-en-colombia).
 - [SIC, alcance de Circular Externa 002 de 2025](https://sedeelectronica.sic.gov.co/publicaciones/boletin-juridico/concepto/alcance-de-la-circular-002-de-2025-sobre-transferencias-internacionales-de-datos).
-- [Ley 2573 de 2026, Diario Oficial 53.496](https://sidn.ramajudicial.gov.co/SIDN/NORMATIVA/TEXTOS_COMPLETOS/7_LEYES/LEYES%202026/Ley%202573%20de%202026.pdf), [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm), [radicado CRC 2026539543](https://www.crcom.gov.co/sites/default/files/webcrc/documents/2026-11/Radicado-2026539543-Comentarios-Proyecto-Ley-407-26.pdf) y [Boletín Jurídico 124 de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/); el alcance para comercios no vigilados permanece interpretativo.
+- [Ley 2573 de 2026, texto promulgado en la compilación jurídica del MinTIC](https://normograma.mintic.gov.co/mintic/compilacion/docs/ley_2573_2026.htm), [Sentencia C-413/25](https://www.corteconstitucional.gov.co/relatoria/2025/C-413-25.htm) y [Boletín Jurídico 124 de la SFC](https://www.superfinanciera.gov.co/publicaciones/10116313/boletin-juridico-no-124/). La interpretación preventiva de este Anexo no sustituye la evaluación de cada flujo ni una delimitación de autoridad competente.
 - [Ley 2300 de 2023](https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=213990), aplicable a las gestiones de cobranza frente a consumidores dentro de su ámbito.
 
-## Ficha de tratamiento por tenant — completar antes de aceptar
+## Tratamientos particulares fuera del estándar
 
-Esta ficha hace parte del anexo de cada negocio y debe llenarse con información
-verificada. Un campo pendiente impide presentar el anexo como completo o como una
-instrucción suficiente para activar el tratamiento correspondiente. La ficha
-verificada se presenta al representante dentro de su cuenta antes de aceptar,
-y su versión queda vinculada al recibo del negocio. Las referencias a soportes
-se conservan en el expediente privado. Los documentos de identificación e
-instrucciones particulares quedan fuera del ejemplar público del anexo.
-
-| Elemento | Información que debe acordarse y conservarse |
-|---|---|
-| Negocio responsable | Nombre legal e identificación del titular del negocio, nombre comercial si aplica, tenant y persona autorizada verificados. Si contrata una sociedad, razón social, NIT y representante autorizado. |
-| Contacto de privacidad del negocio | Persona o área designada y canal probado; contacto suplente recomendado como control de continuidad. |
-| Titulares y categorías de datos | Clientes, proveedores, usuarios u otros grupos; campos efectivamente habilitados y datos que no se tratarán. |
-| Finalidad e instrucciones | Finalidad específica por módulo, operaciones permitidas, fuente de instrucciones y representantes que pueden modificarlas. |
-| Naturaleza y duración | Operaciones, frecuencia, plazo de servicio y eventos de inicio/terminación del tratamiento. |
-| Subencargados y circulación | Proveedor, producto, finalidad, categorías, país/región, instrumento aplicable y condición de cada flujo. |
-| Seguridad y atención | Medidas comprobadas, canales para consultas/reclamos e incidentes, responsables y tiempos de aviso acordados. |
-| Salida | Formato, alcance, mecanismo, plazo y costo de entrega; instrucción de devolución, supresión o conservación legal; tratamiento de respaldos. |
-
-La ficha no amplía los permisos del producto ni acredita por sí sola una
-autorización personal. Cualquier dato sensible, datos de menores, nueva finalidad,
-subencargado o flujo internacional requiere evaluación previa y, cuando proceda,
-una instrucción y base jurídica documentadas antes de habilitarlo.
+La ficha privada es un canal separado para documentar una instrucción o condición
+particular; no forma parte del recibo de aceptación del contrato base. Su
+existencia no amplía automáticamente los permisos del producto ni acredita una
+autorización personal. Si un módulo requiere datos sensibles, datos de menores,
+una nueva finalidad, un subencargado o un flujo internacional que no esté cubierto
+por este Anexo, el módulo se mantiene deshabilitado para el tenant hasta que se
+complete la evaluación y, cuando corresponda, se formalice el instrumento
+particular y la base jurídica aplicable.

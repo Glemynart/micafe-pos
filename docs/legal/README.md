@@ -1,69 +1,68 @@
 # Dusema POS — documentos legales versionados
 
-El bundle versionado actual es v0.18. Las cuatro fuentes legales y sus copias
-públicas deben conservar la misma huella, comprobada por
-npm run test:legal-bundle.
+El bundle publicado que prepara este release es v0.19. Las fuentes legales y
+los cuatro archivos de `public/legal/v0.19` deben conservar la misma huella;
+`npm run test:legal-bundle` comprueba esa integridad.
 
 ## Documentos
 
 - [Términos del servicio](terminos-servicio.md).
 - [Política de tratamiento de datos personales](politica-tratamiento.md).
-- [Aviso de privacidad y autorización](aviso-autorizacion.md).
+- [Aviso de privacidad](aviso-autorizacion.md).
 - [Anexo de tratamiento por cuenta del negocio](anexo-tratamiento.md).
-- [Revisión interna y fuentes jurídicas de v0.18](REVISION-V0.18-2026-12-06.md).
+- [Revisión interna final v0.19](REVISION-V0.19-2026-12-10.md).
+- [Revisión histórica del primer candidato v0.19](candidato-v0.19/REVISION.md).
 
-Los cuatro documentos se sirven bajo public/legal/v0.18. El Término y el
-Anexo son contractuales; la Política y el Aviso informan y no registran por sí
-solos consentimiento de titulares terceros.
+Las cuatro rutas públicas del release son `/legal/v0.19/terminos-servicio.md`,
+`/legal/v0.19/politica-tratamiento.md`, `/legal/v0.19/aviso-autorizacion.md`
+y `/legal/v0.19/anexo-tratamiento.md`. Términos y Anexo son contractuales. La
+Política y el Aviso informan; mostrarlos o descargarlos no registra por sí solo
+consentimiento de titulares terceros.
 
-## Exigibilidad por negocio
+## Vigencia y aceptación por negocio
 
-El bundle publicado no cambia por sí solo contratos previos ni habilita
-aceptación a todos los negocios. El servidor requiere un control de release
-específico para el tenant, ligado al contrato vigente, los documentos exactos y
-la ficha particular verificada. Para Distribuidora Las Jiménez, Diana debe
-declarar la ficha en su sesión; una persona verificadora de Dusema distinta
-contrasta las referencias; después Diana acepta desde su propia cuenta. El pago
-anual ya conciliado no equivale a aceptar una versión posterior.
+La publicación de documentos informativos no significa que todos los negocios
+hayan aceptado un contrato nuevo. La exigibilidad contractual requiere un
+control específico del tenant ligado al contrato comercial vigente, al bundle
+exacto y a las huellas de Términos y Anexo. Para Distribuidora Las Jiménez, el
+control se activa únicamente para ese tenant. Diana debe revisar y aceptar la
+versión desde su propia sesión; ni el pago anual ni una acción de Dusema cuentan
+como aceptación en su nombre.
 
-## Próxima experiencia de aceptación — ADR-SAAS-121
+ADR-SAAS-121 define el click-wrap: el administrador autenticado revisa los
+cuatro documentos; acepta expresamente Términos y Anexo estándar; el sistema
+guarda un recibo ligado a versión, hashes, contrato, tenant y sesión. El Anexo
+estándar no requiere completar una ficha particular para contratar el servicio
+base. Funciones o tratamientos fuera de su alcance requieren evaluación e
+instrumento separado antes de habilitarse.
 
-ADR-SAAS-121 fue aceptado el 2026-12-10. Para una siguiente versión, define
-mostrar al administrador autenticado los cuatro documentos, pedir aceptación
-expresa de Términos y Anexo estándar y guardar un recibo ligado a la versión,
-hash, contrato, tenant y sesión. La Política y el Aviso se presentan como
-informativos; la aceptación empresarial no representa consentimiento de
-clientes, empleados ni otros titulares.
+El bundle global anterior v0.18 se conserva en `public/legal/v0.18` para
+preservar evidencia histórica. Aceptaciones existentes no se reescriben. Los
+cambios a v0.19 no alteran plan, precio, pagos ni período contratado.
 
-El bundle v0.18 que hoy está publicado no se modifica retroactivamente y su
-Anexo todavía exige una ficha particular. No se debe pedir que Diana acepte
-v0.18 con la experiencia simplificada. Una versión candidata corregida debe
-resolver esa contradicción y superar la revisión factual/legal antes de que el
-control de release del tenant pueda exigirla. La ficha y las adendas de
-tratamientos particulares dejarán de bloquear el contrato base, pero las
-funciones que queden fuera del Anexo estándar requerirán su instrumento
-particular.
+## Alcance y límites
 
-El paquete de trabajo [candidato v0.19](candidato-v0.19/REVISION.md) aplica ese
-cambio a borradores, pero sigue **NO APROBADO PARA PUBLICAR**: no está en
-`public/legal`, no está configurado como bundle vigente y conserva verificaciones
-factuales y jurídicas pendientes.
+La revisión interna describe los flujos observados, las responsabilidades de
+Dusema y del negocio, los proveedores identificados y las incertidumbres que no
+se pudieron comprobar. No es un dictamen de abogado externo ni certifica el
+cumplimiento integral de todos los clientes.
 
-La publicación no certifica exportación integral, supresión, restauración,
-eliminación de copias de proveedores ni cumplimiento integral de cada cliente.
-Esas capacidades y responsabilidades se describen con sus límites en los
-documentos.
+La exportación integral, supresión, expiración de copias y restauración no están
+certificadas con datos reales. La migración IAM productiva tampoco está completa.
+Los documentos no prometen una purga integral ni una fecha global de borrado y
+describen el riesgo de privilegio pendiente. La publicación no elimina estas
+limitaciones.
 
 ## Fuentes y evidencia
 
-- [Revisión interna y dictamen de publicación v0.18](REVISION-V0.18-2026-12-06.md).
-- [Auditoría Data Access de Firestore en producción](evidence/FIRESTORE-DATA-ACCESS-PRODUCCION-2026-12-06.md).
+- [Revisión interna y fuentes jurídicas v0.19](REVISION-V0.19-2026-12-10.md).
+- [Revisión histórica v0.18](REVISION-V0.18-2026-12-06.md).
+- [Postflight de publicación v0.18](evidence/PRODUCCION-LEGAL-V018-POSTDEPLOY-2026-12-06.md).
+- [Auditoría Data Access Firestore](evidence/FIRESTORE-DATA-ACCESS-PRODUCCION-2026-12-06.md).
 - [ADR-SAAS-115: exigibilidad legal por tenant](../../ADR-SAAS-115-activacion-legal-por-tenant.md).
-- [ADR-SAAS-116: ficha y verificación del anexo](../../ADR-SAAS-116-ficha-anexo-tratamiento-tenant.md).
+- [ADR-SAAS-116: ficha y verificación del Anexo](../../ADR-SAAS-116-ficha-anexo-tratamiento-tenant.md).
 - [ADR-SAAS-120: integridad del control de plazos](../../ADR-SAAS-120-integridad-control-plazos.md).
 - [ADR-SAAS-121: aceptación simple del bundle por tenant](../../ADR-SAAS-121-aceptacion-simple-documentos-tenant.md).
 
 La conciliación histórica v0.17 se conserva en
-[README-HISTORICO-V0.17-2026-12-03](README-HISTORICO-V0.17-2026-12-03.md);
-sus snapshots y afirmaciones operativas son históricos y no describen el corte
-actual.
+[README-HISTORICO-V0.17-2026-12-03](README-HISTORICO-V0.17-2026-12-03.md).

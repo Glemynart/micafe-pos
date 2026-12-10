@@ -1,5 +1,7 @@
 /** Rutas explícitas de archivos archivados; una versión futura se agrega al publicar. */
 const ARCHIVO: Record<string, { sha256: string; path: string }> = {
+  "terminos:0.19": { sha256: "ef89f35b6b10309124cd9b4ef13e9ae607f325f7b34210dc556c5315049a052b", path: "/legal/v0.19/terminos-servicio.md" },
+  "anexo-tratamiento:0.19": { sha256: "a386a7dd80951a5677cb5cbbb2622088d1b93b3ceaa4a7f37505d54494005031", path: "/legal/v0.19/anexo-tratamiento.md" },
   "terminos:0.2": { sha256: "d1af0b746a61e93bfaae505eced6359d4f807d9f62f952dce8b94e4918feca7c", path: "/legal/v0.2/terminos-servicio.md" },
   "anexo-tratamiento:0.2": { sha256: "058f97dab35538c9e657b84ae778d3b1abb641a4f29e5ed73a891caebe12b9b2", path: "/legal/v0.2/anexo-tratamiento.md" },
   "terminos:0.3": { sha256: "9ff861615098ec8a6f569ac2a66514fdee4a9c37a7bdee09fb47257b126b09d4", path: "/legal/v0.3/terminos-servicio.md" },

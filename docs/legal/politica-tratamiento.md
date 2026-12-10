@@ -1,6 +1,8 @@
 # Política de tratamiento de datos personales — Dusema POS
 
-**Versión 0.18 · 6 de diciembre de 2026.** Esta política informa los tratamientos propios de Dusema POS y los que realiza por cuenta de cada negocio; su publicación no equivale a aceptar un contrato ni a autorizar tratamientos de terceros.
+> **Versión 0.19 · publicada el 10 de diciembre de 2026.**
+
+**Versión 0.19.** Esta política informa los tratamientos propios de Dusema POS y los que realiza por cuenta de cada negocio; su publicación no equivale a aceptar un contrato ni a autorizar tratamientos de terceros.
 
 ## 1. Identidad y roles
 
@@ -52,7 +54,7 @@ finalidad distinta.
 | Vendedores, empleados y operadores | Nombre, identificador de acceso, rol, código operativo y actividad atribuida a la cuenta. | Habilitar acceso por funciones y atribuir ventas y actuaciones. Las credenciales de autenticación se tratan para validar el acceso; el negocio no debe compartir PIN o contraseñas. |
 | Inventario, catálogo y operaciones | Referencias a productos, existencias, movimientos, compras, ventas, recibos y auditoría que pueden quedar vinculadas a un cliente, proveedor o usuario. | Controlar catálogo, inventario y operación comercial del negocio. Los datos empresariales no personales también están sujetos a confidencialidad. |
 | Eventos y material publicado | Título, descripción, fecha, hora, categoría, imagen y usuario creador cuando el negocio use el módulo de eventos. | Publicar información de eventos del negocio. La imagen puede identificar personas y quedar visible/descargable públicamente hasta que se retire el archivo por separado. |
-| Reservas públicas y pagos | Si se habilita esa capacidad: nombre, correo, teléfono, horario reservado e identificadores de la transacción procesada por Wompi. | Gestionar la reserva y confirmar el pago solicitado. Wompi interviene solo cuando la capacidad pública está habilitada y el checkout se usa. |
+| Reservas públicas y pagos | No se recopilan datos para esta finalidad en el servicio estándar actual. | Esta capacidad no se ofrece ni se usa con Wompi. Cualquier proveedor de pagos futuro requiere evaluación y actualización previa de los documentos. |
 | Notificaciones | Token de notificación del navegador/dispositivo y estado del permiso cuando se activan notificaciones push. | Enviar avisos operativos solicitados por el usuario. No se usan para publicidad. |
 | Documentos fiscales | Si el negocio habilita la emisión fiscal: datos del comprador y de la operación incluidos en el documento, CUFE y QR de consulta. | Generar y consultar los documentos fiscales que el negocio emita. El QR puede abrir el portal de consulta de la DIAN con el CUFE. |
 
@@ -141,22 +143,17 @@ servicio no se condiciona a presentar denuncia penal; se aplica una comprobació
 de identidad proporcional para evitar entregas a terceros, conforme a la
 Sentencia C-413/25.
 
-Cuando el responsable esté dentro del ámbito de la Ley 2573 de 2026, el artículo
-5.4 establece diez días hábiles para dar trámite a las solicitudes o quejas de
-personas suplantadas. Se procurará iniciar y documentar la gestión sustantiva en
-ese término y responder dentro de él cuando sea posible. Ese plazo especial no
-se confunde con los veinte días hábiles comunicados a la persona para presentar
-denuncia y soportes, ni con el término de quince días hábiles, prorrogable por
-ocho, de los reclamos de información crediticia bajo la Ley 1266. Si ambos
-regímenes concurren se registran y cumplen los plazos aplicables en paralelo;
-su interacción no se presenta como resuelta de manera vinculante. Dusema no
-califica la deuda ni declara si hubo suplantación. La cobertura de comerciantes
-no vigilados continúa siendo interpretativa: el texto legal alude a establecimientos
-comerciales con competencia para vender a crédito, y la SFC destaca la calidad de
-fuente para los artículos 7 y 8 en el contexto que analizó. La falta de una
-integración del POS con operadores, por sí sola, no se presenta como una exclusión
-categórica. El negocio debe preservar la recepción, clasificar el supuesto y
-activar las medidas especiales si su operación queda comprendida.
+La Ley 2573 de 2026 incluye establecimientos comerciales con competencia para
+ofrecer bienes o servicios a crédito. Como el POS habilita ventas a crédito, la
+postura operativa preventiva es que el negocio que efectivamente las concede
+aplique las salvaguardas de suplantación al recibir una alegación, salvo que una
+autoridad competente delimite el caso de otro modo. La clasificación de reportes
+externos bajo la Ley 1266 se analiza aparte: depende de los roles y de la relación
+real con fuentes y operadores. Dusema no es acreedor del comprador, no califica
+la deuda ni decide si hubo suplantación. El POS no automatiza estos plazos ni
+decisiones. Si concurren la Ley 2573 y la Ley 1266, se registran y cumplen los
+plazos aplicables en paralelo; esta política no presenta su interacción como una
+decisión judicial vinculante.
 
 ## 5. Proveedores, seguridad y circulación
 
@@ -203,16 +200,21 @@ El código contiene otras integraciones condicionales o heredadas; su presencia 
 demuestra que estén habilitadas en producción ni que formen parte de la oferta
 actual del POS:
 
-- **Wompi:** el checkout está en la ruta heredada de reservas. El servidor lo
-  rechaza si `RESERVAS_PUBLICAS_ENABLED` no está activo y también exige sus
-  credenciales; no se comprobó la configuración efectiva del entorno. Si se
-  habilita, el POS registra datos de contacto y de la reserva en Firestore y
-  entrega al widget de Wompi los datos de la transacción indicados en el código.
+- **Wompi:** no se utiliza ni forma parte del servicio estándar. La consulta
+  de solo lectura del build productivo que servía el 100 % del tráfico el
+  2026-12-10 no encontró las variables que habilitan el checkout heredado. El
+  código conserva la ruta, pero no se activa en el build observado. No se
+  entregan datos a Wompi; cualquier habilitación futura requiere revisar el
+  flujo, el proveedor y estos documentos antes del cambio.
 - **Make.com:** el módulo de eventos envía un webhook solo si se configura
   `NEXT_PUBLIC_MAKE_WEBHOOK_URL`. El payload incluye identificadores de evento y
   tenant, título, descripción, fecha, hora, categoría y URL de imagen; texto o
-  imágenes pueden contener datos personales. No se verificaron el destino ni la
-  configuración de producción.
+  imágenes pueden contener datos personales. El build productivo que servía el
+  100 % del tráfico el 2026-12-10 no contiene esa variable en su configuración
+  efectiva, por lo que el webhook no está activo en el corte observado. El
+  código conserva la integración; si se configura en el futuro, deben revisarse
+  previamente el destino, los datos, la ubicación y las condiciones del
+  proveedor, y actualizarse estos documentos.
 - **Google Maps y Google Fonts:** el mapa y la solicitud directa de Pacifico
   aparecen en la ruta heredada `/landing` de Café Atrato, no en las pantallas
   operativas del POS. El layout usa además `next/font/google`; esas fuentes se
@@ -239,7 +241,7 @@ confundir ese término con una regla general de aviso a titulares. El análisis
 de inscripción en el RNBD es independiente del reporte de incidentes. El
 procedimiento debe identificar responsable, fechas relevantes, alcance,
 medidas y seguimiento, sin exponer datos adicionales a los afectados. El
-El prestador recibe manualmente reportes por el correo y el teléfono/WhatsApp
+prestador recibe manualmente reportes por el correo y el teléfono/WhatsApp
 publicados. Estos canales no están integrados a la plataforma ni generan
 confirmación automática. El prestador registra y revisa el aviso, limita la
 evidencia recopilada y lo deriva al procedimiento de privacidad cuando
