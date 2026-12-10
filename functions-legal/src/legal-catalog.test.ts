@@ -30,7 +30,7 @@ test("cada huella del bundle publicado coincide con su fuente y descarga exactas
   assert.ok(BUNDLE_LEGAL_ACTUAL.documentos.every((document) => document.estado === "PUBLICADO"));
 });
 
-test("el candidato 0.19 conserva sus huellas de revisión sin activarse como bundle publicado", () => {
+test("el candidato original conserva sus huellas y el release 0.19 publica una copia revisada", () => {
   const candidate: Readonly<Record<string, string>> = {
     "terminos-servicio.md": "b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0",
     "politica-tratamiento.md": "fa91d3ca331419469803985a130c867f668b604ceb5cdaf3e4a097a7b1cf33f9",
@@ -42,8 +42,14 @@ test("el candidato 0.19 conserva sus huellas de revisión sin activarse como bun
     const source = bytesLf(resolve(repository, "docs/legal/candidato-v0.19", file));
     assert.equal(createHash("sha256").update(source).digest("hex"), expectedHash, `${file} v0.19 debe coincidir con su huella interna`);
   }
-  assert.equal(BUNDLE_LEGAL_ACTUAL.id, "dusema-pos-2026-12-v0.18");
-  assert.equal(existsSync(resolve(repository, "public/legal/v0.19")), false, "el candidato no debe publicarse en este cambio");
+  assert.equal(BUNDLE_LEGAL_ACTUAL.id, "dusema-pos-2026-12-v0.19");
+  assert.equal(BUNDLE_LEGAL_ACTUAL.anexoModo, "ESTANDAR");
+  assert.equal(existsSync(resolve(repository, "public/legal/v0.19")), true, "el bundle publicado debe incluir el release 0.19");
+  for (const document of BUNDLE_LEGAL_ACTUAL.documentos) {
+    const published = bytesLf(resolve(repository, "public", document.rutaPublica.slice(1)));
+    assert.equal(createHash("sha256").update(published).digest("hex"), document.sha256, `${document.id} publicado debe coincidir con su huella`);
+    assert.doesNotMatch(published.toString("utf8").split("\n").slice(0, 8).join("\n"), /BORRADOR|NO VIGENTE|no publicar/i);
+  }
 });
 
 test("las páginas públicas resuelven la misma versión y ruta del bundle vigente", () => {

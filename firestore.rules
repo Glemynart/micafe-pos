@@ -135,10 +135,10 @@ service cloud.firestore {
           || (control.bundleId == 'dusema-pos-2026-12-v0.19'
             && control.documentos[0].id == 'terminos'
             && control.documentos[0].version == '0.19'
-            && control.documentos[0].sha256 == 'b069fba726e6d69920d9732044136669a6bcac91b0108d5d3bc57d347a5097e0'
+              && control.documentos[0].sha256 == 'ef89f35b6b10309124cd9b4ef13e9ae607f325f7b34210dc556c5315049a052b'
             && control.documentos[1].id == 'anexo-tratamiento'
             && control.documentos[1].version == '0.19'
-            && control.documentos[1].sha256 == '63c2b8ee0a4a4883d7c4652f766f1264fbfc81ecc59e7fcabedba83ff79dae0e'));
+            && control.documentos[1].sha256 == 'a386a7dd80951a5677cb5cbbb2622088d1b93b3ceaa4a7f37505d54494005031'));
     }
     function legalStandardAnnexSourceMatches(control) {
       let sources = control.fuentesAnexoTenant;

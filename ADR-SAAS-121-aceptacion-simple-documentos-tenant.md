@@ -6,6 +6,10 @@
 
 Goal: G-SAAS-02 → M2 → E2.2. Aprobado para reemplazar, en la aceptación base del servicio, los requisitos de captura y verificación previa de la ficha establecidos por ADR-SAAS-108, ADR-SAAS-115 y ADR-SAAS-116. Esta decisión autoriza la adaptación documental y de código, las pruebas sintéticas locales/Emulator y la preparación del preflight; no autoriza publicaciones, despliegues ni activación de exigibilidad.
 
+### Autorización posterior de publicación — 2026-12-10
+
+Después de revisar los documentos y pedir que se corrija lo faltante, el responsable autorizó continuar con la publicación del bundle v0.19 y las acciones técnicas necesarias. Esta autorización posterior amplía el alcance operativo que inicialmente se había limitado en ADR-SAAS-121: permite abrir el PR, integrar tras sus gates y desplegar App Hosting, Firestore Rules y solo `saas-legal` a producción si el preflight final confirma el SHA, las huellas y el estado del tenant. La exigibilidad se habilitará únicamente para `distribuidora-las-jimenez` mediante el comando auditado; el responsable no acepta en nombre de Diana y no se escribirá el recibo por ella. No se alteran su plan, precio, pago ni vigencia. Wompi permanece excluido.
+
 ## Contexto
 
 El bundle legal publicado como v0.18 contiene cuatro documentos: Términos del servicio y Anexo de tratamiento contractual; Política y Aviso son informativos. La experiencia existente condiciona la aceptación a que el tenant complete una ficha privada de tratamiento y una persona de Dusema verifique sus fuentes. Esa condición hace que Diana tenga que llenar un flujo adicional antes de poder aceptar.
@@ -73,3 +77,7 @@ El despliegue del código no cambia los recibos existentes ni exige aceptación 
 ## Aprobación
 
 Aceptado el 2026-12-10: alternativa A, click-wrap del contrato base y Anexo estándar. La aprobación permite corregir el bundle, implementar y probar en local/Emulator, y preparar el preflight de staging. No autoriza despliegues en staging o producción, activar exigibilidad para Diana, publicar una nueva versión legal como vigente ni registrar su aceptación. Esos pasos mantienen sus gates operativos independientes.
+
+### Autorización operativa posterior — 2026-12-10
+
+Después de aprobar ADR-SAAS-121, el responsable autorizó explícitamente continuar la revisión/corrección y, al superar el preflight, publicar el bundle v0.19 y desplegar lo necesario para habilitar su exigibilidad exclusivamente para `distribuidora-las-jimenez`. Wompi queda fuera del servicio. Esta autorización operativa no reemplaza los gates de integridad de documentos, CI, Functions, Rules, aislamiento ni verificación del contrato; tampoco registra la aceptación del tenant. Diana debe aceptar personalmente desde su cuenta. No se alteran plan, precio ni vigencia pagada.

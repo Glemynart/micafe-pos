@@ -1,6 +1,8 @@
-# Revisión del candidato legal 0.19
+# Revisión histórica del primer candidato legal 0.19
 
-**Estado: BORRADOR INTERNO · NO APROBADO PARA PUBLICAR NI EXIGIR.**
+**Estado de este registro histórico:** revisión preliminar del primer candidato. Fue sustituida por el dictamen final de [release v0.19](../REVISION-V0.19-2026-12-10.md); no describe el estado actual del paquete.
+
+> La recomendación preliminar de no publicar, consignada abajo, reflejaba los gates existentes en ese momento. La autorización operativa posterior y la revisión final están registradas en el dictamen enlazado. El release no se considera desplegado hasta que el postflight confirme el SHA y las huellas servidas.
 
 Este paquete conserva el contenido de trabajo de v0.18 y cambia la descripción
 de aceptación del Anexo para reflejar ADR-SAAS-121: el contrato base estándar no

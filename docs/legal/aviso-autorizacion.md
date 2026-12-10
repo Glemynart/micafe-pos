@@ -1,6 +1,8 @@
-# Aviso de privacidad y autorización — Dusema POS
+# Aviso de privacidad — Dusema POS
 
-**Versión 0.18 · 6 de diciembre de 2026.** Este aviso explica los tratamientos propios de Dusema POS y cómo ejercer derechos. Su publicación informa; no es por sí misma una autorización ni registra consentimientos.
+> **Versión 0.19 · publicada el 10 de diciembre de 2026.**
+
+**Versión 0.19.** Este aviso explica los tratamientos propios de Dusema POS y cómo ejercer derechos. Su publicación informa; no es un formulario de autorización, no registra consentimientos ni reemplaza la aceptación separada de los Términos y del Anexo.
 
 ## Responsable y contacto
 

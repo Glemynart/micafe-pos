@@ -1,6 +1,8 @@
 # Términos del servicio — Dusema POS
 
-**Versión 0.18 · 6 de diciembre de 2026.** Estos términos se aplican a cada negocio desde que su representante autorizado acepta expresamente la versión exacta dentro del sistema. La publicación no modifica ni sustituye por sí sola contratos anteriores, condiciones comerciales, pagos o períodos vigentes.
+> **Versión 0.19 · publicada el 10 de diciembre de 2026.**
+
+**Versión 0.19.** Estos términos aplican a cada negocio desde que su representante autorizado acepte expresamente la versión exacta dentro del sistema. La publicación no modifica ni sustituye por sí sola contratos anteriores, condiciones comerciales, pagos o períodos vigentes.
 
 ## 1. Prestador y contacto
 
@@ -159,33 +161,20 @@ cuenta se incorporan a la operación de Dusema en lo que corresponda.
 El POS permite al negocio registrar ventas a crédito, abonos y saldos. El negocio
 decide si concede el plazo, verifica al comprador, pacta vencimientos, conserva
 soportes y realiza la cobranza. Dusema no es parte de esa venta ni acreedor del
-comprador. La funcionalidad actual no consulta ni reporta obligaciones a
-operadores de información y no autoriza comunicar esos datos a terceros. La
-clasificación bajo la Ley 1266 de 2008 y sus modificaciones depende de quién
-recoge, administra, usa y comunica los datos en cada flujo; guardar saldos en el
-POS no basta para afirmar que Dusema sea fuente u operador ni para excluir la ley.
-Esta distribución no elimina deberes propios de Dusema como proveedor o
-encargado. Si una persona disputa una deuda y alega suplantación, el negocio
-debe recibirla, preservar la fecha y los soportes, y evaluar si la operación está
-comprendida en la Ley 2573 de 2026; Dusema coordinará la solicitud dentro de sus
-roles y no decidirá por el negocio ni por las autoridades si ocurrió una
-suplantación. Si el negocio resulta comprendido,
-debe dar trámite a la solicitud o queja especial dentro de los diez días hábiles
-del artículo 5.4, informar el plazo legal de veinte días para la denuncia y los
-soportes, suspender inmediatamente el cobro discutido y analizar los demás
-deberes aplicables, entre ellos entregar documentos sin exigir denuncia,
-presentar la denuncia propia dentro del mismo plazo cuando lo ordena C-413/25,
-emitir el reporte a DIAN que corresponda e investigar internamente cuando se
-activen esos supuestos. El texto legal incluye establecimientos comerciales con
-competencia para ofrecer bienes o servicios a crédito; la SFC identifica la
-calidad de fuente como elemento relevante para los artículos 7 y 8 en el contexto
-que analizó. El alcance general para comercios no vigilados no está delimitado.
-No se presume cobertura ni exclusión por el solo hecho de vender a crédito o por
-no integrar un operador en el POS. El negocio debe comunicar si consulta o
-reporta externamente obligaciones para reevaluar el alcance y los roles. El POS
-no automatiza esos plazos ni decisiones.
-Dusema evaluará por separado cualquier alegación sobre la adquisición de su
-propio servicio y no presume quedar excluido solo por ser proveedor de software.
+comprador. La funcionalidad revisada no consulta ni reporta obligaciones a
+operadores de información. La clasificación bajo la Ley 1266 de 2008 depende del
+tratamiento real y de la relación con fuentes y operadores; guardar saldos en el
+POS no basta para atribuir a Dusema el papel de acreedor, fuente u operador, ni
+para descartar deberes del negocio. Si el negocio otorga crédito por bienes o
+servicios, debe aplicar las salvaguardas de suplantación de la Ley 2573 de 2026
+cuando correspondan. Como postura preventiva, este servicio asume que un negocio
+que efectivamente vende a crédito debe seguir esas salvaguardas para recibir y
+tramitar alegaciones; la clasificación de reportes externos bajo la Ley 1266 se
+evalúa aparte. El negocio conserva la responsabilidad de sus ventas y cobranza;
+Dusema no decide si ocurrió una suplantación ni automatiza esos plazos. La
+aceptación de estos Términos no autoriza comunicar datos de cartera a terceros.
+Dusema evalúa por separado cualquier alegación sobre la adquisición de su propio
+servicio, sin presumir que queda excluido de la ley por ser proveedor de software.
 
 Si el negocio realiza gestiones de cobranza frente a consumidores, debe respetar
 los canales autorizados, horarios, periodicidad y demás límites de la Ley 2300
