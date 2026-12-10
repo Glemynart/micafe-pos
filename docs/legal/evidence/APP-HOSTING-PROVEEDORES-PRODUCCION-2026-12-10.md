@@ -33,4 +33,3 @@ repetir la verificación.
 
 - [App Hosting traffic API](https://firebase.google.com/docs/reference/apphosting/rest/v1/projects.locations.backends.traffic)
 - [App Hosting builds API (`effectiveEnv`)](https://firebase.google.com/docs/reference/apphosting/rest/v1beta/projects.locations.backends.builds)
-
